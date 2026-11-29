@@ -1,0 +1,391 @@
+@model QuanLyQuanBida.ViewModels.PersonalScheduleViewModel
+@using QuanLyQuanBida.Utilities
+@{
+    ViewData["Title"] = "Lịch trực & Công cá nhân - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var weekDays = Model.WeekDays;
+    var prevWeek = Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd");
+    var nextWeek = Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd");
+    bool isAdminAccount = Model.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+    bool isCashierAccount = Model.RoleName.Equals("Cashier", StringComparison.OrdinalIgnoreCase);
+    decimal totalHoursMonth = Model.Timekeepings
+        .Where(t => t.WorkDate.Month == DateTime.Today.Month && t.WorkDate.Year == DateTime.Today.Year)
+        .Sum(t => t.WorkHours ?? 0m);
+    int totalShiftsWeek = Model.WeekSchedules.Count;
+    var latestPayroll = Model.Payrolls.FirstOrDefault();
+    var pendingPenalties = Model.Penalties.Where(p => !p.IsSettled).ToList();
+    string[] dayNamesVi = { "CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7" };
+}
+
+<div class="container-fluid px-0">
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Pos" asp-action="Index">Vận hành POS</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Lịch trực &amp; Công cá nhân</span>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-white mb-1 font-heading d-flex align-items-center gap-2">
+                <i class="bi bi-calendar2-week-fill" style="color: var(--primary-neon);"></i>
+                LỊCH TRỰC, CHẤM CÔNG &amp; LƯƠNG CÁ NHÂN
+            </h2>
+            <div class="text-muted small d-flex flex-wrap align-items-center gap-2">
+                <span>Tài khoản: <strong class="text-info">@Model.FullName</strong> (<span class="font-monospace">@Model.Username</span>)</span>
+                <span>• Vai trò: <span class="badge bg-black border border-warning text-warning">@Model.RoleTitleVi</span></span>
+                <span class="badge bg-black border border-success border-opacity-50 text-success"><i class="bi bi-wifi me-1"></i>@Model.ClientNetworkLabel</span>
+                @if (Model.AttendanceRules.DemoModeBypassTimeLock)
+                {
+                    <span class="badge bg-info text-dark fw-bold"><i class="bi bi-flask me-1"></i>Chế độ Demo đang bật</span>
+                }
+            </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (Model.OpenTimekeeping != null)
+            {
+                if (isCashierAccount && Model.ActiveOpenPosShift != null && Model.ActiveOpenPosShift.UserId == Model.UserId)
+                {
+                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold" style="border-radius: 2px;">
+                        <i class="bi bi-safe2-fill me-1"></i>Đang giữ két POS (từ @Model.OpenTimekeeping.CheckInTime.ToString("HH:mm")) — Kết ca tại POS
+                    </span>
+                }
+                else
+                {
+                    <form asp-controller="Login" asp-action="MyScheduleCheckOut" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm px-3" style="border-radius: 2px !important;">
+                            <i class="bi bi-box-arrow-right me-1"></i>Check-out Tan Ca (Đang làm từ @Model.OpenTimekeeping.CheckInTime.ToString("HH:mm"))
+                        </button>
+                    </form>
+                }
+            }
+            else if (isCashierAccount)
+            {
+                <span class="badge bg-black border border-info text-info px-3 py-2" style="border-radius: 2px;">
+                    <i class="bi bi-shield-check me-1"></i>Thu ngân tự động chấm công khi Mở / Kết ca POS
+                </span>
+            }
+            else
+            {
+                <form asp-controller="Login" asp-action="MyScheduleCheckIn" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            class="btn btn-success fw-bold btn-sm px-3 @(!string.IsNullOrEmpty(Model.SelfCheckInBlockReason) ? "opacity-75" : "")"
+                            style="border-radius: 2px !important;"
+                            title="@(Model.SelfCheckInBlockReason ?? "Xác nhận Check-in vào ca theo lịch")">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Check-in Vào Ca (@DateTime.Now.ToString("HH:mm"))
+                    </button>
+                </form>
+            }
+            <a asp-controller="Pos" asp-action="Index" class="btn btn-bolt-neon btn-sm">
+                <i class="bi bi-grid-3x3-gap-fill me-1"></i> Về Sơ đồ bàn (POS)
+            </a>
+        </div>
+    </div>
+
+    @if (!isCashierAccount && Model.OpenTimekeeping == null && !string.IsNullOrEmpty(Model.SelfCheckInBlockReason))
+    {
+        <div class="alert alert-warning border-warning border py-2 px-3 mb-3 small" style="border-radius: 2px;">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>Trạng thái Check-in:</strong> @Model.SelfCheckInBlockReason
+        </div>
+    }
+
+    @if (Model.RoleName == "Waiter")
+    {
+        <div class="alert @(Model.ActiveOpenPosShift != null ? "alert-success border-success" : "alert-warning border-warning") border py-2 px-3 mb-3 small" style="border-radius: 2px;">
+            @if (Model.ActiveOpenPosShift != null)
+            {
+                <div>
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Quầy POS hiện đang mở ca: <strong>@Model.ActiveOpenPosShift.ShiftName</strong> do <strong>@Model.ActiveOpenPosShift.StaffName</strong> giữ két. Bạn có thể mở bàn &amp; order món trên điện thoại/POS ngay.
+                </div>
+            }
+            else
+            {
+                <div>
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    Hiện chưa có Thu ngân mở ca POS. Vai trò Waiter xem lịch trực &amp; tự bấm Check-in bình thường; tính năng mở bàn POS sẽ kích hoạt ngay khi Thu ngân vào ca.
+                </div>
+            }
+        </div>
+    }
+
+    <!-- KPI cá nhân -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card p-3 bg-dark border border-secondary border-opacity-50 h-100">
+                <div class="text-uppercase text-secondary small fw-bold mb-1" style="font-size: 0.72rem;">CA TRỰC TUẦN NÀY</div>
+                <div class="h3 fw-bold text-white mb-0 font-heading">@totalShiftsWeek <small class="fs-6 text-muted fw-normal">Ca</small></div>
+                <div class="small text-info mt-1">@Model.WeekStart.ToString("dd/MM") → @Model.WeekStart.AddDays(6).ToString("dd/MM")</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card p-3 bg-dark border border-secondary border-opacity-50 h-100">
+                <div class="text-uppercase text-secondary small fw-bold mb-1" style="font-size: 0.72rem;">@(isAdminAccount ? $"GIỜ ĐỨNG QUẦY T{DateTime.Today.Month}" : $"GIỜ CÔNG THÁNG {DateTime.Today.Month}")</div>
+                <div class="h3 fw-bold mb-0 font-heading" style="color: var(--primary-neon);">@totalHoursMonth.ToString("0.#") <small class="fs-6 text-muted fw-normal">giờ</small></div>
+                <div class="small text-muted mt-1">@Model.Timekeepings.Count(t => t.WorkDate.Month == DateTime.Today.Month && t.WorkDate.Year == DateTime.Today.Year) lượt chấm công @(isAdminAccount ? "(Hỗ trợ quầy)" : "")</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card p-3 bg-dark border border-secondary border-opacity-50 h-100">
+                <div class="text-uppercase text-secondary small fw-bold mb-1" style="font-size: 0.72rem;">MỨC LƯƠNG CƠ BẢN</div>
+                @if (isAdminAccount)
+                {
+                    <div class="h3 fw-bold text-info mb-0 font-heading">0 <small class="fs-6 text-muted fw-normal">đ/giờ</small></div>
+                    <div class="small text-info mt-1"><i class="bi bi-award me-1"></i>Chủ quán (Không tính lương giờ)</div>
+                }
+                else
+                {
+                    <div class="h3 fw-bold text-warning mb-0 font-heading">@Model.BaseHourlyRate.ToString("N0") <small class="fs-6 text-muted fw-normal">đ/giờ</small></div>
+                    <div class="small text-muted mt-1">Miễn phạt ≤ @Model.AttendanceRules.GraceMinutes p • Trễ &gt;@Model.AttendanceRules.GraceMinutes p: -@Model.AttendanceRules.LatePenaltyPerMinute.ToString("N0")đ/p</div>
+                }
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card p-3 bg-dark border border-secondary border-opacity-50 h-100">
+                <div class="text-uppercase text-secondary small fw-bold mb-1" style="font-size: 0.72rem;">PHIẾU LƯƠNG GẦN NHẤT</div>
+                @if (isAdminAccount)
+                {
+                    <div class="h3 fw-bold text-secondary mb-0 font-heading">0 <small class="fs-6 text-muted fw-normal">đ</small></div>
+                    <div class="small text-muted mt-1">Không trừ vào chi phí vận hành CLB</div>
+                }
+                else
+                {
+                    <div class="h3 fw-bold text-success mb-0 font-heading">@(latestPayroll != null ? latestPayroll.NetSalary.ToString("N0") : "0") <small class="fs-6 text-muted fw-normal">đ</small></div>
+                    <div class="small text-muted mt-1">@(latestPayroll != null ? $"Tháng {latestPayroll.SalaryMonth}/{latestPayroll.SalaryYear} ({latestPayroll.TotalHours:0.#}h)" : (pendingPenalties.Any() ? $"Đang có {pendingPenalties.Count} phiếu phạt chờ chốt (-{pendingPenalties.Sum(x => x.Amount):N0}đ)" : "Chưa chốt kỳ lương"))</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- LỊCH PHÂN CA TUẦN CỦA TÔI -->
+    <div class="card bg-dark border-secondary border-opacity-50 mb-4 overflow-hidden">
+        <div class="card-header bg-black bg-opacity-40 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-bold text-white small text-uppercase font-heading">
+                <i class="bi bi-calendar3 text-info me-1"></i>LỊCH PHÂN CA CỦA TÔI (@Model.WeekStart.ToString("dd/MM/yyyy") — @Model.WeekStart.AddDays(6).ToString("dd/MM/yyyy"))
+            </span>
+            <div class="btn-group btn-group-sm">
+                <a href="/MySchedule?weekStart=@prevWeek" class="btn btn-outline-secondary text-light"><i class="bi bi-chevron-left"></i> Tuần trước</a>
+                <a href="/MySchedule" class="btn btn-outline-info">Tuần này</a>
+                <a href="/MySchedule?weekStart=@nextWeek" class="btn btn-outline-secondary text-light">Tuần sau <i class="bi bi-chevron-right"></i></a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-bordered border-secondary border-opacity-25 align-middle mb-0 small">
+                <thead class="bg-black text-secondary text-uppercase text-center" style="font-size: 0.72rem;">
+                    <tr>
+                        <th style="min-width: 120px;">CA TRỰC</th>
+                        @foreach (var d in weekDays)
+                        {
+                            bool isToday = d.Date == DateTime.Today;
+                            <th style="min-width: 125px; @(isToday ? "background: rgba(166,255,0,0.08); color: var(--primary-neon);" : "")">
+                                @dayNamesVi[(int)d.DayOfWeek] (@d.ToString("dd/MM"))
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sh in Model.Shifts)
+                    {
+                        <tr>
+                            <td class="bg-black bg-opacity-50 fw-bold text-info">
+                                <div>@sh.Name</div>
+                                <div class="text-muted font-monospace" style="font-size: 0.72rem;">@sh.StartTime.ToString(@"hh\:mm") - @sh.EndTime.ToString(@"hh\:mm")</div>
+                            </td>
+                            @foreach (var d in weekDays)
+                            {
+                                var assigned = Model.WeekSchedules.Where(w => w.ShiftId == sh.Id && w.WorkDate.Date == d.Date).ToList();
+                                bool isToday = d.Date == DateTime.Today;
+                                <td class="text-center" style="@(isToday ? "background: rgba(166,255,0,0.04);" : "")">
+                                    @if (assigned.Any())
+                                    {
+                                        <div class="d-flex flex-column gap-1">
+                                        @foreach (var a in assigned)
+                                        {
+                                            string stCls = a.Status == StaffOperationsUtility.StatusActive ? "bg-warning text-dark"
+                                                : a.Status == StaffOperationsUtility.StatusHandedOver ? "bg-success text-dark"
+                                                : a.Status == StaffOperationsUtility.StatusAbsent ? "bg-danger text-white"
+                                                : "bg-secondary text-white";
+                                            <div class="p-1 bg-black" style="border-radius: 2px; border: @(a.IsOutOfSchedule ? "1.5px dashed #f59e0b" : a.IsSubstitute ? "1px solid #38bdf8" : "1px solid rgba(148,163,184,0.35)"); @(a.IsOutOfSchedule ? "background: rgba(245,158,11,0.08) !important;" : "")">
+                                                @if (a.IsOutOfSchedule && !string.IsNullOrWhiteSpace(a.OutOfScheduleTitle))
+                                                {
+                                                    <div class="text-warning fw-bold mb-1" style="font-size: 0.68rem;">@a.OutOfScheduleTitle</div>
+                                                }
+                                                <span class="badge @stCls fw-bold" style="font-size: 0.68rem;">@a.Status</span>
+                                                @if (a.IsSubstitute && !a.IsOutOfSchedule)
+                                                {
+                                                    <span class="badge bg-info text-dark fw-bold ms-1" style="font-size: 0.62rem;">Trực thay</span>
+                                                }
+                                                else if (a.IsLateUnlocked)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1" style="font-size: 0.62rem;">Làm bù</span>
+                                                }
+                                                <div class="text-muted font-monospace mt-1" style="font-size: 0.68rem;">@(isAdminAccount ? "Chủ quán • 0đ/h" : $"{a.EffectiveHourlyRate:N0}đ/h")</div>
+                                                @if (a.IsOutOfSchedule)
+                                                {
+                                                    <div class="text-warning fw-semibold mt-1" style="font-size: 0.68rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Ngoài lịch phân ca</div>
+                                                }
+                                                else if (!string.IsNullOrWhiteSpace(a.Notes))
+                                                {
+                                                    <div class="text-light opacity-75 fst-italic mt-1" style="font-size: 0.68rem;">@a.Notes</div>
+                                                }
+                                            </div>
+                                        }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- LỊCH SỬ CHẤM CÔNG CÁ NHÂN -->
+        <div class="col-12 col-xl-7">
+            <div class="card bg-dark border-secondary border-opacity-50 h-100 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-2 px-3 fw-bold small text-white text-uppercase font-heading">
+                    <i class="bi bi-clock-history text-warning me-1"></i>LỊCH SỬ CHẤM CÔNG CỦA TÔI (30 LƯỢT GẦN NHẤT)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                            <tr><th class="ps-3">NGÀY</th><th>GIỜ VÀO</th><th>GIỜ RA</th><th class="text-end">SỐ GIỜ</th><th class="pe-3 text-end">GHI CHÚ</th></tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Timekeepings.Any())
+                            {
+                                foreach (var tk in Model.Timekeepings)
+                                {
+                                    int lateMin = tk.LateMinutes ?? 0;
+                                    int otMin = StaffOperationsUtility.ComputeOvertimeMinutesAfterMidnight(tk.WorkDate, tk.CheckInTime, tk.CheckOutTime);
+                                    decimal lateFineEst = (!isAdminAccount && lateMin > Model.AttendanceRules.GraceMinutes) ? lateMin * Model.AttendanceRules.LatePenaltyPerMinute : 0m;
+                                    <tr>
+                                        <td class="ps-3 font-monospace text-white">@tk.WorkDate.ToString("dd/MM/yyyy")</td>
+                                        <td class="font-monospace text-success">@tk.CheckInTime.ToString("HH:mm")</td>
+                                        <td class="font-monospace @(tk.CheckOutTime.HasValue ? "text-info" : "text-warning")">@(tk.CheckOutTime?.ToString("HH:mm") ?? "Đang trực")@(otMin > 0 ? " (+1)" : "")</td>
+                                        <td class="text-end fw-bold">@((tk.WorkHours ?? 0m).ToString("0.##"))h</td>
+                                        <td class="pe-3 text-end" style="font-size: 0.72rem;">
+                                            @if (lateMin > 0)
+                                            {
+                                                <span class="badge bg-danger bg-opacity-75 text-white">Trễ @lateMin p @(lateFineEst > 0 ? $"(-{lateFineEst:N0}đ)" : "")</span>
+                                            }
+                                            else if ((tk.EarlyLeaveMinutes ?? 0) > 0)
+                                            {
+                                                <span class="text-warning">Về sớm @tk.EarlyLeaveMinutes p</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success">Đúng giờ</span>
+                                            }
+                                            @if (otMin > 0)
+                                            {
+                                                <span class="badge bg-info text-dark ms-1 fw-semibold">@StaffOperationsUtility.FormatOvertimeDuration(otMin)</span>
+                                            }
+                                            @if (Model.TimekeepingMetaMap.TryGetValue(tk.Id, out var tkm) && tkm.IsOutOfSchedule)
+                                            {
+                                                <span class="badge ms-1 fw-semibold" style="background: rgba(249,115,22,0.2); color: #fb923c; border: 1px solid #f97316; font-size: 0.64rem;">Ngoài lịch phân ca</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu chấm công cá nhân.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢNG LƯƠNG & CHI TIẾT LÝ DO PHẠT CÁ NHÂN -->
+        <div class="col-12 col-xl-5 d-flex flex-column gap-3">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-2 px-3 fw-bold small text-white text-uppercase font-heading">
+                    <i class="bi bi-wallet2 text-success me-1"></i>BẢNG LƯƠNG CÁ NHÂN
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                            <tr><th class="ps-3">KỲ LƯƠNG</th><th class="text-center">GIỜ</th><th class="text-end">PHỤ/THƯỞNG</th><th class="text-end">PHẠT &amp; LÝ DO</th><th class="text-end pe-3">THỰC LĨNH</th></tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Payrolls.Any())
+                            {
+                                foreach (var pr in Model.Payrolls)
+                                {
+                                    var periodPenalties = Model.Penalties.Where(p => p.SalaryMonth == pr.SalaryMonth && p.SalaryYear == pr.SalaryYear).ToList();
+                                    string penTooltip = periodPenalties.Any()
+                                        ? string.Join(" | ", periodPenalties.Select(p => $"{p.SourceType}: {p.Reason} (-{p.Amount:N0}đ)"))
+                                        : "Khoản khấu trừ kỷ luật / hụt két do Quản lý duyệt";
+                                    <tr>
+                                        <td class="ps-3 font-monospace text-info fw-bold">@pr.SalaryMonth.ToString("00")/@pr.SalaryYear</td>
+                                        <td class="text-center">@pr.TotalHours.ToString("0.#")h</td>
+                                        <td class="text-end text-success">+@((pr.Allowance + pr.Bonus).ToString("N0"))đ</td>
+                                        <td class="text-end">
+                                            @if (pr.Penalty > 0)
+                                            {
+                                                <div class="text-danger fw-bold" title="@penTooltip">
+                                                    -@pr.Penalty.ToString("N0")đ
+                                                    <i class="bi bi-question-circle-fill ms-1 text-warning" style="cursor: help;" title="@penTooltip"></i>
+                                                </div>
+                                                @if (periodPenalties.Any())
+                                                {
+                                                    foreach (var pItem in periodPenalties.Take(2))
+                                                    {
+                                                        <div class="text-muted text-wrap text-end" style="font-size: 0.66rem; line-height: 1.25;">• @pItem.Reason</div>
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">0đ</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-3 fw-bold" style="color: var(--primary-neon);">@pr.NetSalary.ToString("N0")đ</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="5" class="text-center text-muted py-4">Chưa có kỳ lương nào được chốt cho tài khoản này.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (pendingPenalties.Any())
+            {
+                <div class="card bg-dark border-danger border-opacity-50 overflow-hidden">
+                    <div class="card-header bg-black bg-opacity-50 py-2 px-3 fw-bold small text-danger text-uppercase font-heading">
+                        <i class="bi bi-exclamation-octagon me-1"></i>CHI TIẾT CÁC KHOẢN PHẠT CHỜ ĐỐI SOÁT (@pendingPenalties.Count)
+                    </div>
+                    <div class="list-group list-group-flush small">
+                        @foreach (var pp in pendingPenalties)
+                        {
+                            <div class="list-group-item bg-dark border-secondary border-opacity-25 px-3 py-2 d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <span class="badge bg-black border border-danger text-danger me-1">@pp.SourceType</span>
+                                    <span class="text-light">@pp.Reason</span>
+                                    <div class="text-muted" style="font-size: 0.68rem;">Kỳ T@(pp.SalaryMonth)/@pp.SalaryYear • @pp.CreatedAt.ToString("dd/MM HH:mm") (@pp.CreatedByName)</div>
+                                </div>
+                                <strong class="text-danger font-monospace text-nowrap">-@pp.Amount.ToString("N0")đ</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

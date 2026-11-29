@@ -1,0 +1,431 @@
+@model QuanLyQuanBida.ViewModels.AiAssistantPageViewModel
+@using QuanLyQuanBida.Utilities
+@using Microsoft.Extensions.Configuration
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _aiViewDb
+@inject IConfiguration _aiViewCfg
+@{
+    ViewData["Title"] = "AI Trợ lý Bida - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    double occPct = Model.TotalTables > 0 ? Math.Round(Model.PlayingTables * 100.0 / Model.TotalTables, 1) : 0;
+    double vipPct = Model.VipTotalTables > 0 ? Math.Round(Model.VipPlayingTables * 100.0 / Model.VipTotalTables, 1) : 0;
+    var perms = PermissionUtility.GetUserPermissions(_aiViewDb, User);
+    bool canViewRev = perms.Contains(PermissionUtility.ViewReports);
+    bool canHr = perms.Contains(PermissionUtility.HrManagement);
+    bool canStock = perms.Contains(PermissionUtility.StockImport);
+    bool isAdminRole = User.IsInRole("Admin");
+    var aiProviderCfg = BoltAiService.GetEffectiveConfig(_aiViewDb, _aiViewCfg);
+    bool isGeminiActive = BoltAiService.HasConfiguredKey(aiProviderCfg);
+}
+
+<style>
+    .ai-slim-kpi {
+        background: #0d131f;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 2px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+    }
+    .ai-slim-kpi-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .ai-topic-pills .nav-link {
+        padding: 3px 7px;
+        font-size: 0.71rem;
+        white-space: nowrap;
+        color: #94a3b8;
+        background: #090d16;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 2px;
+    }
+    .ai-topic-pills .nav-link.active {
+        background: var(--primary-neon);
+        color: #05080c !important;
+        border-color: var(--primary-neon);
+        font-weight: 700;
+    }
+    .ai-prompt-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        background: #090d16;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        color: #e2e8f0;
+        padding: 7px 10px;
+        border-radius: 2px;
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+        transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .ai-prompt-btn:hover {
+        border-color: var(--primary-neon);
+        color: var(--primary-neon);
+    }
+    .ai-chat-feed {
+        height: 410px;
+        overflow-y: auto;
+        background: #080d16;
+        padding: 16px;
+    }
+    .ai-session-item {
+        background: #090d16 !important;
+        color: #cbd5e1 !important;
+        border: 1px solid rgba(148, 163, 184, 0.16) !important;
+        border-radius: 3px !important;
+        margin-bottom: 6px;
+        transition: all 0.16s ease;
+    }
+    .ai-session-item:hover {
+        background: #11192a !important;
+        border-color: rgba(166, 255, 0, 0.4) !important;
+        color: #ffffff !important;
+    }
+    .ai-session-item.is-active-session {
+        background: linear-gradient(90deg, rgba(166, 255, 0, 0.20) 0%, rgba(15, 23, 42, 0.96) 100%) !important;
+        border: 1px solid rgba(166, 255, 0, 0.75) !important;
+        border-left: 4px solid var(--primary-neon) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 14px rgba(166, 255, 0, 0.16);
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <!-- Breadcrumb + Header Gọn -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <div class="pos-breadcrumb d-flex align-items-center mb-1">
+                <i class="bi bi-geo-alt text-warning me-2"></i>
+                <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+                <span class="mx-2 text-muted">/</span>
+                <span class="text-white fw-semibold">AI Trợ lý Điều Hành Bida</span>
+            </div>
+            <h4 class="fw-bold text-white mb-0 font-heading d-flex flex-wrap align-items-center gap-2">
+                <i class="bi bi-robot" style="color: var(--primary-neon);"></i>
+                TRUNG TÂM TRỢ LÝ AI <span style="color: var(--primary-neon);">BOLT BILLIARDS</span>
+                <span class="badge bg-black border @(isGeminiActive ? "border-success text-success" : "border-warning text-warning") fw-semibold" style="font-size: 0.72rem;">
+                    @(isGeminiActive ? $"● Gemini RAG ({aiProviderCfg.Model})" : "● SQL Rule Engine (Sẵn sàng API Key)")
+                </span>
+                @if (User.IsInRole("Admin") && !isGeminiActive)
+                {
+                    <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-warning btn-sm py-0 px-2" style="font-size: 0.72rem;">
+                        <i class="bi bi-gear me-1"></i>Gắn Gemini Key
+                    </a>
+                }
+                <span class="badge bg-black border border-secondary text-muted fw-normal" style="font-size: 0.7rem;">Cập nhật: @Model.LastTrainedAt</span>
+            </h4>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form asp-action="NewSession" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-info btn-sm"><i class="bi bi-plus-lg me-1"></i>Phiên mới</button>
+            </form>
+            <form asp-action="RetrainSnapshot" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="sessionId" value="@Model.ActiveSession.Id" />
+                <button type="submit" class="btn btn-bolt-neon btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Đồng bộ dữ liệu AI</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4 CHỈ SỐ TÓM TẮT GỌN NHẸ (GIỮ KHUNG CHAT LÊN CAO NGAY TẦM MẮT) -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="ai-slim-kpi">
+                <div class="ai-slim-kpi-icon" style="color: #f87171; background: rgba(248, 113, 113, 0.12);"><i class="bi bi-grid-3x3-gap"></i></div>
+                <div class="min-w-0">
+                    <div class="text-muted small text-truncate">Công suất &amp; Đặt bàn</div>
+                    <div class="fw-bold text-white">@Model.PlayingTables/@Model.TotalTables bàn (@occPct%) <small class="text-warning fw-normal">&bull; @Model.PendingReservationsCount đặt</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ai-slim-kpi">
+                <div class="ai-slim-kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.12);"><i class="bi bi-cash-coin"></i></div>
+                <div class="min-w-0">
+                    <div class="text-muted small text-truncate">Doanh thu hôm nay</div>
+                    <div class="fw-bold text-white">@(canViewRev ? $"{Model.TodayRevenue:N0} đ ({Model.TodayInvoiceCount} bill)" : "Ẩn (Thiếu VIEW_REPORTS)")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ai-slim-kpi">
+                <div class="ai-slim-kpi-icon" style="color: #fbbf24; background: rgba(251, 191, 36, 0.12);"><i class="bi bi-box-seam"></i></div>
+                <div class="min-w-0">
+                    <div class="text-muted small text-truncate">Kho &amp; Bảo trì bàn</div>
+                    <div class="fw-bold text-white">@(canStock ? $"{Model.LowStockCount} sắp hết" : "Ẩn kho") <small class="text-info fw-normal">&bull; @Model.MaintenanceTableCount bảo trì</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="ai-slim-kpi">
+                <div class="ai-slim-kpi-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.12);"><i class="bi bi-award"></i></div>
+                <div class="min-w-0">
+                    <div class="text-muted small text-truncate">Hội viên &amp; Top bán chạy</div>
+                    <div class="fw-bold text-white text-truncate">@Model.TotalCustomers KH <small class="text-success fw-normal">&bull; @Model.VipCount VIP+</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THANH PHẠM VI QUYỀN DỮ LIỆU AI ĐANG KÍCH HOẠT -->
+    <div class="p-2 px-3 mb-3 bg-dark border border-secondary border-opacity-50 d-flex flex-wrap align-items-center justify-content-between gap-2 small" style="border-radius: 2px;">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted fw-semibold"><i class="bi bi-shield-check text-info me-1"></i>Phạm vi dữ liệu AI của bạn (@(isAdminRole ? "Admin" : "Manager")):</span>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Bàn &amp; Giải đấu ✅</span>
+            <span class="badge @(canStock ? "bg-success bg-opacity-25 text-success border-success" : "bg-secondary bg-opacity-25 text-muted border-secondary") border border-opacity-50">Kho &amp; MAC @(canStock ? "✅" : "🔒")</span>
+            <span class="badge @(canHr ? "bg-success bg-opacity-25 text-success border-success" : "bg-secondary bg-opacity-25 text-muted border-secondary") border border-opacity-50">Phân ca &amp; Nhân sự @(canHr ? "✅" : "🔒")</span>
+            <span class="badge @(canViewRev ? "bg-success bg-opacity-25 text-success border-success" : "bg-danger bg-opacity-25 text-danger border-danger") border border-opacity-50">Doanh thu &amp; Lãi @(canViewRev ? "✅" : "🔒 Thiếu VIEW_REPORTS")</span>
+        </div>
+        <span class="text-info" style="font-size: 0.74rem;">
+            <i class="bi bi-clock-history me-1"></i>Phiên chat: @(isAdminRole ? "Xem toàn bộ 4 vai trò" : "Xem Chính mình + Thu ngân + Phục vụ (Ẩn Admin & Quản lý khác)")
+        </span>
+    </div>
+
+    <!-- WORKSPACE CHÍNH 2 CỘT: TRÁI = HỘI THOẠI TRỰC TIẾP | PHẢI = KHO CÂU HỎI THEO MỤC + PHIÊN CHAT -->
+    <div class="row g-3">
+        <!-- CỘT TRÁI: HỘP THOẠI AI -->
+        <div class="col-12 col-lg-8">
+            <div class="card bg-dark border-secondary border-opacity-50 h-100 d-flex flex-column">
+                <div class="card-header bg-black bg-opacity-50 border-secondary border-opacity-25 py-2 px-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-1 px-2 bg-black border border-success"><i class="bi bi-chat-square-text" style="color: var(--primary-neon);"></i></div>
+                        <div>
+                            <div class="font-heading fw-bold text-white small">@Model.ActiveSession.Title</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Nhận diện từ khóa tiếng Việt không dấu/có dấu &amp; truy vấn trực tiếp SQL Server</div>
+                        </div>
+                    </div>
+                    <form asp-action="ClearSession" method="post" data-confirm="Xóa toàn bộ lịch sử tin nhắn trong phiên AI này?" data-confirm-tone="danger">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="sessionId" value="@Model.ActiveSession.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm" style="font-size: 0.74rem;"><i class="bi bi-trash me-1"></i>Xóa lịch sử</button>
+                    </form>
+                </div>
+
+                <div class="ai-chat-feed flex-grow-1" id="aiChatBox">
+                    @foreach (var msg in Model.Messages)
+                    {
+                        if (msg.Role == "user")
+                        {
+                            <div class="d-flex gap-2 justify-content-end mb-3">
+                                <div class="p-3 border text-light small" style="background: rgba(166, 255, 0, 0.11); border-color: rgba(166, 255, 0, 0.35) !important; border-radius: 4px; max-width: 82%;">
+                                    <div class="fw-bold text-white mb-1" style="font-size: 0.75rem;">@Model.ActiveSessionOwnerName <span class="text-muted fw-normal">(@msg.CreatedAt.ToString("HH:mm"))</span></div>
+                                    <div>@msg.Content</div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-2 mb-3">
+                                <div class="avatar-badge" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <div class="p-3 bg-dark border border-secondary border-opacity-50 text-light small" style="border-radius: 4px; max-width: 85%; line-height: 1.55;">
+                                    <div class="fw-bold mb-1" style="color: var(--primary-neon); font-size: 0.75rem;">BOLT AI ASSISTANT <span class="text-muted fw-normal">(@msg.CreatedAt.ToString("HH:mm"))</span></div>
+                                    @Html.Raw(msg.Content)
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="card-footer bg-black bg-opacity-50 border-secondary border-opacity-25 p-3">
+                    <form id="aiChatForm" class="d-flex gap-2">
+                        <input type="text" id="aiUserInput" class="form-control bg-dark text-light border-secondary" placeholder="Nhập câu hỏi nghiệp vụ (VD: doanh thu, bàn trống, giải đấu...)" autocomplete="off" required />
+                        <button type="submit" class="btn btn-bolt-neon px-4 text-nowrap"><i class="bi bi-send me-1"></i>Gửi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: KHO CÂU HỎI NGHIỆP VỤ THEO MỤC & LỊCH SỬ PHIÊN -->
+        <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+            <!-- Kho Câu Hỏi Nhanh Theo Nhóm Nghiệp Vụ -->
+            <div class="card bg-dark border-secondary border-opacity-50 p-3">
+                <h6 class="fw-bold text-white mb-2 font-heading d-flex align-items-center gap-2">
+                    <i class="bi bi-lightning-charge text-warning"></i>CÂU HỎI NHANH THEO MỤC
+                </h6>
+                <ul class="nav nav-pills ai-topic-pills gap-1 mb-3" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#q-ban" type="button">Bàn &amp; POS</button></li>
+                    @if (canViewRev)
+                    {
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#q-rev" type="button">Doanh thu</button></li>
+                    }
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#q-kho" type="button">Kho &amp; Giá</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#q-giai" type="button">Giải &amp; VIP</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#q-hr" type="button">Nhân sự</button></li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="q-ban">
+                        <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Hiện còn bao nhiêu bàn trống và công suất các khu vực?');"><span class="text-truncate">Bàn trống &amp; công suất từng khu vực</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                        <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Danh sách lịch đặt bàn trước chờ Check-in hôm nay?');"><span class="text-truncate">Lịch đặt bàn chờ Check-in</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                        <button type="button" class="ai-prompt-btn mb-0" onclick="askAiQuestion('Kiểm tra bàn đang bảo trì và lịch sử bảo trì gần nhất?');"><span class="text-truncate">Bàn bảo trì &amp; nhật ký sửa chữa</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                    </div>
+                    @if (canViewRev)
+                    {
+                        <div class="tab-pane fade" id="q-rev">
+                            <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Phân tích doanh thu hôm nay, hôm qua, tháng này và lợi nhuận gộp?');"><span class="text-truncate">Doanh thu ngày / tháng &amp; lợi nhuận</span><i class="bi bi-arrow-right-short text-success"></i></button>
+                            <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Thống kê hóa đơn đang mở bàn và tiền mặt / VietQR hôm nay?');"><span class="text-truncate">Hóa đơn đang mở &amp; Tiền mặt / VietQR</span><i class="bi bi-arrow-right-short text-success"></i></button>
+                            <button type="button" class="ai-prompt-btn mb-0" onclick="askAiQuestion('Báo cáo nhanh tình hình tổng quan toàn CLB?');"><span class="text-truncate">Báo cáo nhanh toàn CLB</span><i class="bi bi-arrow-right-short text-success"></i></button>
+                        </div>
+                    }
+                    <div class="tab-pane fade" id="q-kho">
+                        @if (canStock)
+                        {
+                            <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Cảnh báo tồn kho sắp hết và phiếu nhập hàng gần nhất?');"><span class="text-truncate">Tồn kho sắp hết &amp; phiếu nhập</span><i class="bi bi-arrow-right-short text-warning"></i></button>
+                        }
+                        <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Top 5 món F&amp;B bán chạy nhất hiện nay?');"><span class="text-truncate">Top 5 món F&amp;B bán chạy</span><i class="bi bi-arrow-right-short text-warning"></i></button>
+                        <button type="button" class="ai-prompt-btn mb-0" onclick="askAiQuestion('Bảng giá khung ngày tối các loại bàn và mã khuyến mãi?');"><span class="text-truncate">Bảng giá ngày/tối &amp; khuyến mãi</span><i class="bi bi-arrow-right-short text-warning"></i></button>
+                    </div>
+                    <div class="tab-pane fade" id="q-giai">
+                        <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Tình hình tất cả giải đấu và tỷ số hiện tại?');"><span class="text-truncate">Giải đấu &amp; tỷ số BO1/BO3/BO5</span><i class="bi bi-arrow-right-short text-danger"></i></button>
+                        <button type="button" class="ai-prompt-btn mb-0" onclick="askAiQuestion('Thống kê hội viên VIP, top điểm thưởng, cơ gửi và tủ đồ?');"><span class="text-truncate">Hội viên VIP, cơ gửi &amp; tủ đồ locker</span><i class="bi bi-arrow-right-short text-danger"></i></button>
+                    </div>
+                    <div class="tab-pane fade" id="q-hr">
+                        @if (canHr)
+                        {
+                            <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Tình hình nhân sự, ca trực hiện tại, người đang check-in và bảng lương?');"><span class="text-truncate">Nhân sự đang trực, ca làm &amp; bảng lương</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                        }
+                        else
+                        {
+                            <button type="button" class="ai-prompt-btn" onclick="askAiQuestion('Hiện tại đang ở ca trực nào?');"><span class="text-truncate">Ca trực hiện tại của CLB</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                        }
+                        <button type="button" class="ai-prompt-btn mb-0" onclick="askAiQuestion('Hướng dẫn quy trình vận hành mở bàn, gọi món và thanh toán POS?');"><span class="text-truncate">Hướng dẫn quy trình nghiệp vụ POS</span><i class="bi bi-arrow-right-short text-info"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chỉ số công suất + Phiên chat -->
+            <div class="card bg-dark border-secondary border-opacity-50 p-3 flex-grow-1">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Công suất toàn CLB:</span><span class="text-white fw-bold">@Model.PlayingTables/@Model.TotalTables bàn (@occPct%)</span></div>
+                    <div class="progress bg-black" style="height: 7px;"><div class="progress-bar bg-warning" style="width: @occPct%;"></div></div>
+                </div>
+                <div class="mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Lấp đầy Phòng VIP:</span><span class="text-info fw-bold">@Model.VipPlayingTables/@Model.VipTotalTables bàn (@vipPct%)</span></div>
+                    <div class="progress bg-black" style="height: 7px;"><div class="progress-bar bg-info" style="width: @vipPct%;"></div></div>
+                </div>
+
+                <h6 class="fw-bold text-white mb-2 small text-uppercase font-heading"><i class="bi bi-clock-history text-warning me-2"></i>Phiên hội thoại đã lưu (@Model.Sessions.Count)</h6>
+                <div class="list-group list-group-flush overflow-auto" style="max-height: 240px;">
+                    @foreach (var s in Model.Sessions)
+                    {
+                        bool isAct = s.Id == Model.ActiveSession.Id;
+                        bool isMine = s.UserId == Model.CurrentUserId;
+                        Model.SessionOwners.TryGetValue(s.UserId ?? 0, out var ownerInfo);
+                        <a asp-action="Index" asp-route-sessionId="@s.Id" class="list-group-item list-group-item-action ai-session-item small py-2 px-2 @(isAct ? "is-active-session fw-bold" : "")">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <span class="text-truncate @(isAct ? "text-white" : "")">
+                                    @if (isAct)
+                                    {
+                                        <i class="bi bi-chat-left-dots-fill me-1" style="color: var(--primary-neon);"></i>
+                                    }
+                                    @s.Title
+                                </span>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    @if (isAct)
+                                    {
+                                        <span class="badge text-dark fw-bold" style="background: var(--primary-neon); font-size: 0.6rem;">ĐANG CHỌN</span>
+                                    }
+                                    <span class="text-muted text-nowrap" style="font-size: 0.68rem;">@s.LastActiveAt.ToString("dd/MM HH:mm")</span>
+                                </div>
+                            </div>
+                            @if (!isMine && ownerInfo != null)
+                            {
+                                <div class="text-info mt-1" style="font-size: 0.68rem;">
+                                    <i class="bi bi-person-badge me-1"></i>@ownerInfo.RoleLabel: @ownerInfo.FullName
+                                </div>
+                            }
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const currentSessionId = @Model.ActiveSession.Id;
+        const chatBox = document.getElementById('aiChatBox');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+        function askAiQuestion(q) {
+            const inp = document.getElementById('aiUserInput');
+            if (inp) {
+                inp.value = q;
+                sendAiPrompt();
+            }
+        }
+
+        document.getElementById('aiChatForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            sendAiPrompt();
+        });
+
+        function sendAiPrompt() {
+            const input = document.getElementById('aiUserInput');
+            const text = (input.value || '').trim();
+            if (!text) return;
+
+            const safe = document.createElement('div');
+            safe.textContent = text;
+            chatBox.insertAdjacentHTML('beforeend', `
+                <div class="d-flex gap-2 justify-content-end mb-3">
+                    <div class="p-3 border text-light small" style="background: rgba(166, 255, 0, 0.11); border-color: rgba(166, 255, 0, 0.35) !important; border-radius: 4px; max-width: 82%;">
+                        <div class="fw-bold text-white mb-1" style="font-size: 0.75rem;">@Model.CurrentUserName</div>
+                        <div>${safe.innerHTML}</div>
+                    </div>
+                </div>`);
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const typingId = 'aiTyping_' + Date.now();
+            chatBox.insertAdjacentHTML('beforeend', `
+                <div id="${typingId}" class="d-flex gap-2 mb-3">
+                    <div class="avatar-badge" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="bi bi-robot"></i></div>
+                    <div class="p-2 px-3 bg-dark border border-secondary border-opacity-50 text-muted small bolt-typing-indicator" style="border-radius: 4px;"><span class="bolt-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>Đang soạn tin</span></div>
+                </div>`);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const body = new URLSearchParams();
+            body.append('sessionId', currentSessionId);
+            body.append('prompt', text);
+
+            fetch('/AiAssistant/SendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            })
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById(typingId)?.remove();
+                    const eng = data && data.engine ? `<span class="badge bg-black border border-secondary text-info ms-2 fw-normal">${data.engine}</span>` : '';
+                    chatBox.insertAdjacentHTML('beforeend', `
+                        <div class="d-flex gap-2 mb-3">
+                            <div class="avatar-badge" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="bi bi-robot"></i></div>
+                            <div class="p-3 bg-dark border border-secondary border-opacity-50 text-light small" style="border-radius: 4px; max-width: 85%; line-height: 1.55;">
+                                <div class="fw-bold mb-1 d-flex align-items-center" style="color: var(--primary-neon); font-size: 0.75rem;">BOLT AI ASSISTANT${eng}</div>
+                                ${data.answer}
+                            </div>
+                        </div>`);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                })
+                .catch(() => {
+                    document.getElementById(typingId)?.remove();
+                });
+        }
+    </script>
+}

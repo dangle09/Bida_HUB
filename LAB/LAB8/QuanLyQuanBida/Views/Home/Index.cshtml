@@ -1,0 +1,1826 @@
+﻿@model QuanLyQuanBida.ViewModels.HomePageViewModel
+@* ===================================================================================
+   WEB VÃNG LAI (DÀNH CHO KHÁCH HÀNG) - TRANG CHỦ LANDING PAGE & ĐẶT BÀN ONLINE
+   - Đồng bộ 100% SQL Server: Bảng giá 2 khung giờ, Tình trạng bàn trống trực tiếp,
+     Khuyến mãi, Thực đơn F&B & Shop phụ kiện, Giải đấu, Đặt bàn Online & Tra cứu VIP
+   =================================================================================== *@
+@{
+    Layout = "_CustomerLayout";
+    ViewData["Title"] = $"{Model.Settings.ClubName} - CLB Bida Hiện Đại & Đẳng Cấp";
+    var tour = Model.FeaturedTournament;
+    string prizeDisplay = tour != null ? $"{(tour.TotalPrize / 1000000m):0.#}Tr" : "15Tr";
+    string logoUrl = "/" + (Model.Settings.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+}
+
+<!-- 1. HERO SECTION -->
+<section class="bolt-hero" id="home">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-tagline">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    <span class="hero-tagline-text">@Model.Settings.ClubName • Trống ngay <strong>@Model.AvailableTables/@Model.TotalTables</strong> bàn</span>
+                </div>
+
+                <h1 class="hero-title">
+                    CHINH PHỤC ĐỈNH CAO<br />
+                    CÙNG <span class="neon">BOLT</span> BILLIARDS
+                </h1>
+
+                <p class="hero-desc">
+                    @Model.Settings.Slogan. Dàn bàn Aileex &amp; Gabriels chuẩn quốc tế, bi Aramith Pro Cup, phòng máy lạnh 100% cùng @Model.ActiveMenuCount món ẩm thực &amp; phụ kiện đồng bộ trực tiếp hệ thống POS.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#booking" class="btn btn-bolt-neon">
+                        <i class="bi bi-calendar-check"></i> ĐẶT BÀN NGAY
+                    </a>
+                    <a href="#pricing" class="btn btn-bolt-outline">
+                        <i class="bi bi-tag"></i> XEM BẢNG GIÁ
+                    </a>
+                    <a href="#member-lookup" class="btn btn-outline-info px-3 d-inline-flex align-items-center gap-2" style="border-radius: 2px; font-weight: 600; font-size: 0.88rem;">
+                        <i class="bi bi-search"></i> TRA CỨU ĐIỂM VIP
+                    </a>
+                </div>
+
+                <!-- Thống kê đồng bộ SQL Server -->
+                <div class="row hero-stats-row g-3">
+                    <div class="col-3 stat-box">
+                        <div class="stat-number">@Model.TotalTables</div>
+                        <div class="stat-label">Bàn Thi Đấu</div>
+                    </div>
+                    <div class="col-3 stat-box">
+                        <div class="stat-number" id="heroAvailableTables">@Model.AvailableTables</div>
+                        <div class="stat-label">Bàn Đang Trống</div>
+                    </div>
+                    <div class="col-3 stat-box">
+                        <div class="stat-number">@Model.TotalCustomers</div>
+                        <div class="stat-label">Hội Viên CLB</div>
+                    </div>
+                    <div class="col-3 stat-box">
+                        <div class="stat-number">@prizeDisplay</div>
+                        <div class="stat-label">Giải Thưởng</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center mt-5 mt-lg-0">
+                <div class="position-relative d-inline-block">
+                    <img src="@logoUrl" alt="@Model.Settings.ClubName" class="img-fluid" style="max-height: 380px; filter: drop-shadow(0 0 25px rgba(166, 255, 0, 0.35));" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. VÌ SAO CHỌN BOLT BILLIARDS -->
+<section class="section-pad" id="about">
+    <div class="container">
+        <div class="text-center">
+            <span class="section-badge">ƯU ĐIỂM VƯỢT TRỘI</span>
+            <h2 class="section-title">VÌ SAO CƠ THỦ CHỌN BOLT BILLIARDS?</h2>
+            <p class="section-subtitle">
+                @Model.Settings.ClubName mang đến trải nghiệm bida thể thao tiêu chuẩn cao nhất cho cả người chơi phong trào lẫn cơ thủ chuyên nghiệp.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="bolt-card">
+                    <div class="bolt-card-icon"><i class="bi bi-grid-3x3"></i></div>
+                    <h4>Bàn Chuẩn Thi Đấu</h4>
+                    <p class="text-secondary small mb-0">
+                        100% bàn Aileex 9020 và Gabriels nhập khẩu, mặt đá phiến tự nhiên siêu phẳng, băng cao su đàn hồi chuẩn xác từng góc đánh.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="bolt-card">
+                    <div class="bolt-card-icon"><i class="bi bi-award"></i></div>
+                    <h4>Bi &amp; Cơ Đạt Chuẩn</h4>
+                    <p class="text-secondary small mb-0">
+                        Bi Aramith Pro Cup TV nhập khẩu từ Bỉ cho độ đảo bi hoàn hảo. Dàn gậy bida carbon thẳng tắp, đầu Kamui &amp; lơ Master luôn sẵn sàng.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="bolt-card">
+                    <div class="bolt-card-icon"><i class="bi bi-cup-hot"></i></div>
+                    <h4>Ẩm Thực F&amp;B 24/7</h4>
+                    <p class="text-secondary small mb-0">
+                        Phục vụ đồ ăn nóng sốt và nước uống mát lạnh đồng bộ trực tiếp với kho hàng POS, gọi món tận bàn chỉ trong 5 phút.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="bolt-card">
+                    <div class="bolt-card-icon"><i class="bi bi-trophy"></i></div>
+                    <h4>Giải Đấu Hàng Tháng</h4>
+                    <p class="text-secondary small mb-0">
+                        Tổ chức các giải phong trào và mở rộng định kỳ với nhánh đấu Knock-Out trực tiếp, bảng xếp hạng cơ thủ minh bạch.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MỤC MỞ RỘNG 1: HỌC VIỆN & CÂU LẠC BỘ -->
+        <div class="row g-5 align-items-center mt-5 pt-4 border-top border-secondary border-opacity-25">
+            <div class="col-lg-6">
+                <span class="section-badge"><i class="bi bi-patch-check-fill me-1"></i> ABOUT US</span>
+                <h3 class="section-title text-start mb-3" style="font-size: 1.85rem; line-height: 1.3;">
+                    HỌC VIỆN &amp; CÂU LẠC BỘ BIDA ĐẲNG CẤP DÀNH CHO CÁC NHÀ VÔ ĐỊCH
+                </h3>
+                <p class="section-subtitle text-start mx-0 mb-4" style="font-size: 0.92rem; line-height: 1.7; max-width: none;">
+                    Được sáng lập và trực tiếp dẫn dắt bởi cơ thủ nổi tiếng <strong>Đào Ngọc Giang</strong>,
+                    <strong>@Model.Settings.ClubName</strong> không ngừng khẳng định vị thế dẫn đầu trong làng bida Đồng Nai.
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small text-light">
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Trang thiết bị chuẩn thi đấu</span></li>
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Huấn luyện viên kèm 1-1</span></li>
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Bảng giá công khai &amp; minh bạch</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-6">
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small text-light">
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Cam kết đặc quyền hội viên VIP</span></li>
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Tủ gửi cơ cá nhân bảo mật</span></li>
+                            <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill" style="color: var(--bolt-neon);"></i><span>Đặt bàn online thời gian thực</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small text-light mb-1">
+                        <span class="fw-semibold">Tỷ lệ học viên tiến bộ vượt bậc</span>
+                        <span class="fw-bold" style="color: var(--bolt-neon);">92%</span>
+                    </div>
+                    <div class="progress" style="height: 5px; background: rgba(255,255,255,0.08); border-radius: 2px;">
+                        <div class="progress-bar" role="progressbar" style="width: 92%; background-color: var(--bolt-neon); border-radius: 2px;"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between small text-light mb-1">
+                        <span class="fw-semibold">Đội ngũ HLV &amp; Tiêu chuẩn thi đấu</span>
+                        <span class="fw-bold" style="color: var(--bolt-neon);">90%</span>
+                    </div>
+                    <div class="progress" style="height: 5px; background: rgba(255,255,255,0.08); border-radius: 2px;">
+                        <div class="progress-bar" role="progressbar" style="width: 90%; background-color: var(--bolt-neon); border-radius: 2px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="position-relative ps-lg-3">
+                    <div class="border border-secondary border-opacity-25 shadow-lg position-relative" style="height: 580px; background: #0c101a; border-radius: 2px; overflow: hidden;">
+                        <img src="~/images/about/1.png" alt="Cơ thủ nổi tiếng Đào Ngọc Giang" class="w-100 h-100 d-block" style="object-fit: cover; object-position: center 10%; border-radius: 2px;" />
+                        <div class="about-vertical-pill d-none d-sm-flex">
+                            <span class="vertical-text">CƠ THỦ NỔI TIẾNG ĐÀO NGỌC GIANG</span>
+                            <span class="vertical-hotline"><i class="bi bi-telephone-fill me-1"></i> HOTLINE: @Model.Settings.Hotline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MỤC MỞ RỘNG 2: TẦM NHÌN, SỨ MỆNH -->
+        <div class="row g-5 align-items-center mt-5 pt-4">
+            <div class="col-lg-6 order-2 order-lg-1">
+                <div class="border border-secondary border-opacity-25 shadow-lg overflow-hidden" style="height: 480px; background: #0c101a; border-radius: 2px;">
+                    <img src="~/images/about/2.png" alt="Không gian bida chuyên nghiệp" class="w-100 h-100 d-block" style="object-fit: cover; border-radius: 2px;" />
+                </div>
+            </div>
+            <div class="col-lg-6 order-1 order-lg-2">
+                <span class="section-badge"><i class="bi bi-star-fill me-1"></i> WHO WE ARE</span>
+                <h3 class="section-title text-start mb-3" style="font-size: 1.85rem; line-height: 1.3;">
+                    KHÔNG GIAN THỂ THAO ĐỈNH CAO DÀNH RIÊNG CHO CƠ THỦ
+                </h3>
+                <p class="section-subtitle text-start mx-0 mb-4" style="font-size: 0.92rem; line-height: 1.7; max-width: none;">
+                    Tại <strong>@Model.Settings.ClubName</strong>, chúng tôi kiến tạo không gian kết nối cộng đồng cơ thủ văn minh với hệ thống ánh sáng chống lóa tiêu chuẩn Châu Âu và điều hòa trung tâm 22°C.
+                </p>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-black bg-opacity-30 border border-secondary border-opacity-25 h-100" style="border-radius: 2px;">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <i class="bi bi-bullseye" style="font-size: 2rem; color: var(--bolt-neon); line-height: 1;"></i>
+                                <h6 class="fw-bold text-white mb-0">Tầm Nhìn (Our Vision)</h6>
+                            </div>
+                            <p class="text-secondary small mb-0">Trở thành CLB Bida dẫn đầu khu vực Đông Nam Bộ về chất lượng thi đấu và đào tạo tài năng trẻ.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-black bg-opacity-30 border border-secondary border-opacity-25 h-100" style="border-radius: 2px;">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <i class="bi bi-patch-check" style="font-size: 2rem; color: var(--bolt-neon); line-height: 1;"></i>
+                                <h6 class="fw-bold text-white mb-0">Sứ Mệnh (Our Mission)</h6>
+                            </div>
+                            <p class="text-secondary small mb-0">Mang đến trải nghiệm dịch vụ bida chuẩn mực, lan tỏa đam mê thể thao tích cực.</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="#pricing" class="btn btn-bolt-neon"><i class="bi bi-lightning-charge-fill"></i> THAM GIA NGAY</a>
+            </div>
+        </div>
+
+        <!-- MỤC MỞ RỘNG 3: OUR TEAM -->
+        <div class="mt-5 pt-5 text-center">
+            <span class="section-badge"><i class="bi bi-people-fill me-1"></i> OUR TEAM</span>
+            <h3 class="section-title mb-2">CƠ HỘI GẶP GỠ CÁC CƠ THỦ HÀNG ĐẦU VIỆT NAM</h3>
+            <p class="section-subtitle mx-auto mb-4" style="max-width: 720px;">
+                Nơi hội tụ những tay cơ đẳng cấp, giao lưu trực tiếp và cọ xát đỉnh cao tại @Model.Settings.ClubName.
+            </p>
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card bg-dark text-white border-secondary border-opacity-50 overflow-hidden shadow-lg h-100 hover-lift" style="border-radius: 2px;">
+                        <div class="position-relative overflow-hidden" style="height: 520px;">
+                            <img src="~/images/about/3.png" alt="Master Lê Nhật Đăng" class="w-100 h-100 object-fit-cover d-block" style="object-position: center top;" />
+                            <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(180deg, transparent, rgba(0,0,0,0.95));">
+                                <span class="badge mb-1" style="background: rgba(166, 255, 0, 0.15); color: var(--bolt-neon); border: 1px solid rgba(166, 255, 0, 0.3);">Kiện tướng Quốc gia</span>
+                                <h5 class="fw-bold text-white mb-0">MASTER LÊ NHẬT ĐĂNG</h5>
+                                <div style="color: var(--bolt-text-muted); font-size: 0.8rem;">Đồng Sáng Lập &amp; Chuyên Gia Kỹ Thuật</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card bg-dark text-white border-secondary border-opacity-50 overflow-hidden shadow-lg h-100 hover-lift" style="border-radius: 2px;">
+                        <div class="position-relative overflow-hidden" style="height: 520px;">
+                            <img src="~/images/about/4.png" alt="HLV Đào Ngọc Giang" class="w-100 h-100 object-fit-cover d-block" style="object-position: center top;" />
+                            <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(180deg, transparent, rgba(0,0,0,0.95));">
+                                <span class="badge mb-1" style="background: rgba(166, 255, 0, 0.15); color: var(--bolt-neon); border: 1px solid rgba(166, 255, 0, 0.3);">HLV Trưởng</span>
+                                <h5 class="fw-bold text-white mb-0">HLV ĐÀO NGỌC GIANG</h5>
+                                <div style="color: var(--bolt-text-muted); font-size: 0.8rem;">Huấn Luyện Viên Trưởng &amp; Trọng Tài Quốc Gia</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card bg-dark text-white border-secondary border-opacity-50 overflow-hidden shadow-lg h-100 hover-lift" style="border-radius: 2px;">
+                        <div class="position-relative overflow-hidden" style="height: 520px;">
+                            <img src="~/images/about/5.png" alt="Cơ thủ T.N.T Sang" class="w-100 h-100 object-fit-cover d-block" style="object-position: center top;" />
+                            <div class="position-absolute bottom-0 start-0 end-0 p-3" style="background: linear-gradient(180deg, transparent, rgba(0,0,0,0.95));">
+                                <span class="badge mb-1" style="background: rgba(166, 255, 0, 0.15); color: var(--bolt-neon); border: 1px solid rgba(166, 255, 0, 0.3);">Cơ Thủ Tiêu Biểu</span>
+                                <h5 class="fw-bold text-white mb-0">CƠ THỦ T.N.T SANG</h5>
+                                <div style="color: var(--bolt-text-muted); font-size: 0.8rem;">Đại Sứ Thương Hiệu &amp; Cơ Thủ Xuất Sắc</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. BẢNG GIÁ GIỜ CHƠI CÔNG KHAI & KHUYẾN MÃI (ĐỒNG BỘ TRỰC TIẾP TỪ QUẢN LÝ BÀN & GIÁ) -->
+<section class="section-pad-alt" id="pricing">
+    <div class="container">
+        <div class="text-center">
+            <span class="section-badge">BẢNG GIÁ NIÊM YẾT</span>
+            <h2 class="section-title">BẢNG GIÁ GIỜ CHƠI &amp; BÀN TRỐNG</h2>
+            <p class="section-subtitle">
+                Giá niêm yết theo 2 khung giờ Ngày &amp; Đêm cùng số lượng bàn trống hiện tại của câu lạc bộ.
+            </p>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            @foreach (var card in Model.PricingCards)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="pricing-card @(card.IsFeatured ? "featured" : "")">
+                        @if (card.IsFeatured)
+                        {
+                            <span class="featured-ribbon">CƠ THỦ YÊU THÍCH</span>
+                        }
+                        <h3 class="pricing-name @(card.IsFeatured ? "text-white" : "")">@card.Name.ToUpperInvariant()</h3>
+                        <div class="pricing-price">@card.DayPrice.ToString("N0")<small style="font-size: 1.1rem;">đ</small></div>
+                        <div class="pricing-unit">Khung ngày: @card.DaySlotText / Giờ</div>
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                            <span class="badge @(card.IsFeatured ? "bg-success text-dark fw-bold" : "bg-dark border border-secondary text-warning")">
+                                Tối (@card.NightSlotText): @card.NightPrice.ToString("N0")đ/h
+                            </span>
+                            <span class="badge @(card.AvailableTables > 0 ? "bg-info text-dark fw-bold" : "bg-danger text-light")">
+                                Còn @card.AvailableTables/@card.TotalTables bàn trống
+                            </span>
+                        </div>
+
+                        <ul class="pricing-features">
+                            <li><i class="bi bi-check2"></i> Đồng bộ biểu phí từng phút tại quầy POS</li>
+                            <li><i class="bi bi-check2"></i> Nỉ thi đấu cao cấp &amp; Bi Aramith Pro Cup</li>
+                            <li><i class="bi bi-check2"></i> Miễn phí nước trà đá &amp; khăn lạnh</li>
+                            <li><i class="bi bi-check2"></i> Áp dụng ưu đãi Hạng VIP đến 15%</li>
+                        </ul>
+
+                        <a href="#booking"
+                           class="btn @(card.IsFeatured ? "btn-bolt-neon" : "btn-outline-light") w-100 py-2 btn-sm btn-pick-table-type"
+                           data-type-id="@card.TableTypeId">
+                            CHỌN ĐẶT LOẠI BÀN NÀY
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Khuyến mãi đang áp dụng đồng bộ từ bảng Promotions -->
+        @if (Model.ActivePromotions.Any())
+        {
+            <div class="mt-5 p-4 bg-black border border-secondary border-opacity-50" style="border-radius: 2px;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h5 class="text-white font-heading fw-bold mb-0"><i class="bi bi-ticket-perforated-fill text-warning me-2"></i>KHUYẾN MÃI &amp; VOUCHER ĐANG ÁP DỤNG</h5>
+                    <span class="small text-muted">Đọc trực tiếp tại quầy POS khi thanh toán</span>
+                </div>
+                <div class="row g-3">
+                    @foreach (var p in Model.ActivePromotions)
+                    {
+                        string valText = (p.DiscountPercent ?? 0) > 0
+                            ? $"Giảm {p.DiscountPercent:0.#}% giờ chơi"
+                            : $"Giảm {p.DiscountAmount ?? 0:N0}đ";
+                        <div class="col-md-4">
+                            <div class="p-3 bg-dark border border-secondary border-opacity-50 h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge font-monospace fw-bold text-dark" style="background: var(--bolt-neon);">@p.Code</span>
+                                        <span class="badge bg-black border border-info text-info">@valText</span>
+                                    </div>
+                                    <div class="fw-bold text-white small">@p.Name</div>
+                                </div>
+                                <div class="text-muted mt-2" style="font-size: 0.75rem;">
+                                    <i class="bi bi-calendar-check me-1"></i>Hiệu lực đến @p.EndDate.ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 4. DỊCH VỤ F&B & GIAN HÀNG PHỤ KIỆN (ĐỒNG BỘ 100% TỪ MENU & KHO SQL SERVER) -->
+<section class="section-pad" id="services">
+    <div class="container">
+        <div class="text-center">
+            <span class="section-badge">THỰC ĐƠN &amp; DỊCH VỤ</span>
+            <h2 class="section-title">DỊCH VỤ CÂU LẠC BỘ (@(Model.FnbItems.Count + Model.ShopItems.Count) MẶT HÀNG)</h2>
+            <p class="section-subtitle">
+                Đồ uống pha chế, bia lạnh, món ăn nhẹ và phụ kiện bida phục vụ trực tiếp tại bàn.
+            </p>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mb-3 gap-3">
+            <div class="bolt-tabs mb-0" id="servicesTab" role="tablist">
+                <button class="bolt-tab-btn active" id="fnb-tab" data-bs-toggle="pill" data-bs-target="#fnb" type="button">
+                    <i class="bi bi-cup-straw"></i> Thực Đơn Đồ Uống &amp; Ăn Nhẹ (@Model.FnbItems.Count)
+                </button>
+                <button class="bolt-tab-btn" id="shop-tab" data-bs-toggle="pill" data-bs-target="#shop" type="button">
+                    <i class="bi bi-tools"></i> Gian Hàng Phụ Kiện Cơ Thủ (@Model.ShopItems.Count)
+                </button>
+            </div>
+
+            <div class="slider-nav-buttons d-flex align-items-center gap-2">
+                <span class="text-secondary small d-none d-sm-inline me-1">Cuộn xem thêm:</span>
+                <button class="slider-arrow-btn" id="slidePrevBtn" title="Lùi lại"><i class="bi bi-chevron-left"></i></button>
+                <button class="slider-arrow-btn" id="slideNextBtn" title="Xem tiếp"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="tab-content" id="servicesTabContent">
+            <div class="tab-pane fade show active" id="fnb">
+                <div class="product-slider" id="fnbSlider">
+                    @foreach (var item in Model.FnbItems)
+                    {
+                        string imgPath = "/" + (string.IsNullOrWhiteSpace(item.Image) ? "images/fnb/fnb-1-caphe-muoi.png" : item.Image.TrimStart('/'));
+                        <div class="item-card">
+                            <div class="item-img-wrap">
+                                <img src="@imgPath" alt="@item.Name" class="product-thumb-img" />
+                            </div>
+                            <div class="item-body">
+                                <h5 class="item-title">@item.Name</h5>
+                                <p class="item-desc">@item.CategoryName • ĐVT: @item.Unit</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="item-price">@item.UnitPrice.ToString("N0")đ</span>
+                                    <span class="badge bg-dark border border-secondary @item.StockBadgeCss">@item.StockBadgeText (@item.StockQuantity)</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="shop">
+                <div class="product-slider" id="shopSlider">
+                    @foreach (var item in Model.ShopItems)
+                    {
+                        string imgPath = "/" + (string.IsNullOrWhiteSpace(item.Image) ? "images/shop/shop-1-co-fury.jpg" : item.Image.TrimStart('/'));
+                        <div class="item-card">
+                            <div class="item-img-wrap">
+                                <img src="@imgPath" alt="@item.Name" class="product-thumb-img" />
+                            </div>
+                            <div class="item-body">
+                                <h5 class="item-title">@item.Name</h5>
+                                <p class="item-desc">@item.CategoryName • ĐVT: @item.Unit</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="item-price">@item.UnitPrice.ToString("N0")đ</span>
+                                    <span class="badge bg-dark border border-secondary @item.StockBadgeCss">@item.StockBadgeText (@item.StockQuantity)</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. GIẢI ĐẤU CLB PHONG TRÀO (ĐỒNG BỘ TRỰC TIẾP TỪ BẢNG TOURNAMENTS, PARTICIPANTS & MATCHES) -->
+@{
+    string tourSt = tour?.Status ?? "Đang mở đăng ký";
+    bool tourIsEnded = tourSt == "Đã kết thúc";
+    bool tourIsUpcoming = tourSt == "Sắp diễn ra";
+    bool tourIsPlaying = tourSt.Contains("Đang thi đấu", StringComparison.OrdinalIgnoreCase) || (tourSt.Contains("Đang diễn ra", StringComparison.OrdinalIgnoreCase) && !tourIsUpcoming);
+    bool tourIsFull = Model.FeaturedParticipantCount >= Model.FeaturedMaxParticipants;
+    bool tourCanReg = tourSt == "Đang mở đăng ký" && !tourIsFull;
+
+    string boxStyle = tourIsEnded
+        ? "border-color: #475569 !important; background: #141923 !important; filter: grayscale(0.75);"
+        : tourIsUpcoming
+            ? "border-color: rgba(251, 191, 36, 0.55) !important;"
+            : tourIsPlaying
+                ? "border-color: rgba(56, 189, 248, 0.55) !important;"
+                : "";
+
+    string statusColorStyle = tourIsEnded ? "#94a3b8" : tourIsUpcoming ? "#fbbf24" : tourIsPlaying ? "#38bdf8" : "var(--bolt-neon)";
+    string regBtnText = tourIsEnded
+        ? "GIẢI ĐÃ KẾT THÚC • NGỪNG ĐĂNG KÝ"
+        : tourIsUpcoming
+            ? "SẮP DIỄN RA • CHƯA MỞ ĐĂNG KÝ"
+            : tourIsPlaying
+                ? "ĐANG DIỄN RA • ĐÓNG CỔNG ĐĂNG KÝ"
+                : tourIsFull
+                    ? "ĐÃ ĐỦ SĨ SỐ CƠ THỦ"
+                    : "ĐĂNG KÝ THAM GIA NGAY";
+    string regBtnStyle = tourIsUpcoming
+        ? "background: #fbbf24; color: #0b0f17; border: 1px solid #fbbf24;"
+        : tourIsPlaying
+            ? "background: #38bdf8; color: #0b0f17; border: 1px solid #38bdf8;"
+            : tourIsEnded
+                ? "background: var(--bolt-neon); color: #0b0f17; opacity: 0.72;"
+                : "";
+}
+<section class="section-pad-alt" id="tournaments">
+    <div class="container">
+        <div class="tournament-box" id="tourShowcaseBox" style="@boxStyle">
+            @if (Model.TournamentOptions.Any())
+            {
+                <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom border-secondary border-opacity-50" id="tourSwitcherWrap">
+                    @foreach (var opt in Model.TournamentOptions)
+                    {
+                        bool isCurr = tour?.Id == opt.Id;
+                        bool optEnded = opt.Status == "Đã kết thúc";
+                        bool optUpcoming = opt.Status == "Sắp diễn ra";
+                        bool optPlaying = opt.Status.Contains("Đang thi đấu", StringComparison.OrdinalIgnoreCase) || (opt.Status.Contains("Đang diễn ra", StringComparison.OrdinalIgnoreCase) && !optUpcoming);
+
+                        string pillClass = isCurr
+                            ? (optEnded ? "btn-secondary text-white fw-bold" : optUpcoming ? "btn-warning text-dark fw-bold" : optPlaying ? "btn-info text-dark fw-bold" : "btn-bolt-neon")
+                            : (optEnded ? "btn-outline-secondary text-muted opacity-75" : optUpcoming ? "btn-outline-warning" : optPlaying ? "btn-outline-info" : "btn-bolt-outline");
+                        <button type="button"
+                                data-tour-id="@opt.Id"
+                                class="btn btn-sm d-inline-flex align-items-center gap-2 js-tour-switch @pillClass">
+                            <i class="bi bi-trophy"></i>
+                            <span>@opt.TournamentName</span>
+                            <span class="badge @(isCurr ? "bg-dark text-white" : "bg-secondary")">@opt.ParticipantCount/@opt.MaxParticipants</span>
+                            <span class="badge @(optEnded ? "bg-secondary text-light" : opt.EntryFee <= 0 ? "bg-info text-dark" : (isCurr ? "bg-dark text-warning" : "bg-warning text-dark"))">
+                                @(optEnded ? "Đã kết thúc" : opt.EntryFee <= 0 ? "0đ" : $"{opt.EntryFee:N0}đ")
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="prize-badge" id="tourPrizeBadge">
+                        <i class="bi bi-trophy me-1"></i> TỔNG GIẢI THƯỞNG: @(tour?.TotalPrize.ToString("N0") ?? "10.000.000") VNĐ
+                    </span>
+
+                    <h2 class="text-white mb-3" id="tourMainTitle" style="font-size: 2.1rem;">
+                        @(tour?.TournamentName ?? "BOLT OPEN CHAMPIONSHIP 2026")
+                    </h2>
+
+                    <p class="text-light mb-4" style="font-weight: 300;">
+                        Trạng thái: <strong id="tourStatusText" style="color: @statusColorStyle;">@tourSt</strong> •
+                        <span id="tourFormatDesc">@(!string.IsNullOrWhiteSpace(Model.FeaturedFormatNote) ? Model.FeaturedFormatNote : "Cơ thủ đăng ký xong sẽ tự động xếp cặp & hiển thị tỷ số trực tiếp!")</span>
+                    </p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="tour-info-item">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>Thời gian: <strong class="text-white" id="tourDateText">@(tour != null ? $"{tour.StartDate:dd/MM} – {tour.EndDate:dd/MM/yyyy}" : "Định kỳ hàng tháng")</strong></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="tour-info-item">
+                                <i class="bi bi-person-check"></i>
+                                @{
+                                    int availSlots = Math.Max(0, Model.FeaturedMaxParticipants - Model.FeaturedParticipantCount);
+                                }
+                                <span>Giới hạn giải: <strong class="text-white" id="tourCapText">@Model.FeaturedParticipantCount / @Model.FeaturedMaxParticipants Cơ thủ</strong> <small class="text-info" id="tourAvailText">(Còn @availSlots suất)</small></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="tour-info-item">
+                                <i class="bi bi-cash-coin"></i>
+                                <span>Lệ phí: <strong class="text-white" id="tourFeeText">@(tour != null && tour.EntryFee <= 0 ? "Miễn phí (0đ)" : $"{(tour?.EntryFee ?? 200000m):N0} đ / cơ thủ")</strong></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="tour-info-item">
+                                <i class="bi bi-geo-alt"></i>
+                                <span>Địa điểm: <strong class="text-white">@Model.Settings.ClubName</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button"
+                                id="tourRegOpenBtn"
+                                class="btn btn-bolt-neon"
+                                style="@regBtnStyle @(tourCanReg ? "" : "pointer-events: none; cursor: not-allowed;")"
+                                @(tourCanReg ? "data-bs-toggle=modal data-bs-target=#tournamentModal" : "disabled")>
+                            <i class="bi @(tourCanReg ? "bi-pencil-square" : "bi-lock") me-1"></i>
+                            <span id="tourRegOpenLabel">@regBtnText</span>
+                        </button>
+                        <button type="button" class="btn btn-bolt-outline" data-bs-toggle="modal" data-bs-target="#tournamentRulesModal">
+                            <i class="bi bi-book me-1"></i> BỘ LUẬT GIẢI ĐẤU
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng Kết Quả / Lịch Thi Đấu Live -->
+                <div class="col-lg-5">
+                    <div class="card p-3 border-secondary" style="background: rgba(9, 12, 18, 0.92); border: 1px solid var(--bolt-border) !important;">
+                        <h6 class="text-center text-white fw-bold mb-3 font-heading" style="letter-spacing: 1px;">
+                            <i class="bi bi-broadcast text-danger me-1"></i> KẾT QUẢ &amp; LỊCH THI ĐẤU LIVE (<span id="tourMatchCount">@Model.RecentTournamentMatches.Count</span> TRẬN)
+                        </h6>
+                        <ul class="list-unstyled mb-0 small pe-1" id="tourMatchList" style="max-height: 360px; overflow-y: auto;">
+                            @if (Model.RecentTournamentMatches.Any())
+                            {
+                                @foreach (var m in Model.RecentTournamentMatches)
+                                {
+                                    bool isWait = !m.IsByeMatch && m.Player2Name.Contains("Chờ đối thủ");
+                                    string stCls = m.IsByeMatch ? "bg-primary text-white"
+                                        : m.Status == "Đang đấu" ? "bg-danger"
+                                        : m.Status == "Đã kết thúc" ? "bg-success text-dark"
+                                        : isWait ? "bg-warning text-dark" : "bg-secondary";
+                                    <li class="p-2 mb-2 rounded bg-dark border @(m.IsByeMatch ? "border-info border-opacity-50" : "border-secondary")">
+                                        <div class="d-flex justify-content-between align-items-center text-secondary mb-1" style="font-size: 0.72rem;">
+                                            <span class="text-info fw-bold">@m.RoundName (@m.FormatBo) • @m.TableName</span>
+                                            <span class="badge @stCls">@m.Status</span>
+                                        </div>
+                                        <div class="text-white fw-semibold" style="display: grid; grid-template-columns: 1fr 94px 1fr; align-items: center; gap: 6px;">
+                                            <div class="text-start overflow-hidden">
+                                                <div class="text-truncate">@m.Player1Name</div>
+                                                @if (!m.IsByeMatch && m.Player1WinRate.HasValue)
+                                                {
+                                                    <div class="text-info fw-normal" style="font-size: 0.68rem;">
+                                                        <i class="bi bi-stars me-1"></i>Tỷ lệ thắng AI: <strong>@m.Player1WinRate%</strong>
+                                                    </div>
+                                                }
+                                            </div>
+                                            @if (m.IsByeMatch)
+                                            {
+                                                <span class="badge bg-info bg-opacity-25 text-info border border-info text-nowrap px-1 py-1" style="font-size: 0.66rem;">BYE (Miễn đấu)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-center fw-bold text-nowrap" style="color: var(--bolt-neon);">@m.Score1 - @m.Score2</span>
+                                            }
+                                            <div class="text-end overflow-hidden">
+                                                <div class="text-truncate @(m.IsByeMatch ? "text-info fst-italic fw-normal" : isWait ? "text-warning fst-italic" : "")">@m.Player2Name</div>
+                                                @if (!m.IsByeMatch && m.Player2WinRate.HasValue)
+                                                {
+                                                    <div class="text-warning fw-normal" style="font-size: 0.68rem;">
+                                                        Tỷ lệ thắng AI: <strong>@m.Player2WinRate%</strong>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(m.AiReasoning))
+                                        {
+                                            <div class="text-secondary mt-1 pt-1 border-top border-secondary border-opacity-25" style="font-size: 0.68rem; line-height: 1.35;">
+                                                <i class="bi bi-cpu text-info me-1"></i>@m.AiReasoning
+                                            </div>
+                                        }
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="text-center text-secondary small py-4">Chưa có trận đấu được xếp lịch.</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. ĐẶT BÀN TRỰC TUYẾN 24/7 (POST LƯU THẬT VÀO BẢNG RESERVATIONS + SIGNALR TỚI POS) -->
+<section class="section-pad" id="booking">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="section-badge">GIỮ CHỖ NHANH CHÓNG</span>
+            <h2 class="section-title mb-2">ĐẶT BÀN TRỰC TUYẾN</h2>
+            <p class="section-subtitle mb-0">
+                Chọn loại bàn hoặc số bàn yêu thích để giữ chỗ trước khi đến CLB (@Model.AvailableTables bàn đang trống).
+            </p>
+        </div>
+
+        <div class="row g-4 align-items-stretch mt-2">
+            <div class="col-lg-4 col-md-5">
+                <div class="booking-poster-slot h-100">
+                    <div class="poster-inner">
+                        <div class="poster-overlay">
+                            <h4 class="text-white font-heading">ĐẲNG CẤP CƠ THỦ</h4>
+                            <p class="small text-secondary mb-0">
+                                Chọn loại bàn hoặc chọn đích danh số bàn trống bạn thích. Đặt cọc VietQR để ưu tiên giữ bàn VIP.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8 col-md-7">
+                <div class="booking-card h-100">
+                    <form asp-controller="Home" asp-action="BookTable" method="post" id="bookingForm">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label-bolt">Họ và tên *</label>
+                                <input type="text" name="fullName" class="form-control form-control-bolt" placeholder="Ví dụ: Nguyễn Văn A" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-bolt">Số điện thoại (10-11 số) *</label>
+                                <input type="tel" name="phoneNumber" class="form-control form-control-bolt" placeholder="Ví dụ: 0362870986" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-bolt">Loại Bàn Yêu Cầu *</label>
+                                <select name="tableTypeId" class="form-select form-select-bolt" id="bookTableTypeId">
+                                    @foreach (var tt in Model.TableTypes)
+                                    {
+                                        <option value="@tt.Id">@tt.Name (@tt.BasePrice.ToString("N0")đ/h)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-bolt">Chọn Bàn Cụ Thể (Tùy chọn)</label>
+                                <select name="billiardTableId" class="form-select form-select-bolt" id="bookSpecificTable">
+                                    <option value="">-- Tự động xếp bàn đẹp đang trống --</option>
+                                    @foreach (var tbl in Model.AvailableTableList)
+                                    {
+                                        var ttName = Model.TableTypes.FirstOrDefault(x => x.Id == tbl.TableTypeId)?.Name ?? "Bàn Bida";
+                                        <option value="@tbl.Id">@tbl.Code — @tbl.Name (@ttName)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-bolt">Số Cơ Thủ *</label>
+                                <input type="number" name="guestCount" class="form-control form-control-bolt" value="2" min="1" max="20" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-bolt">Ngày Đến *</label>
+                                <input type="date" name="bookDate" class="form-control form-control-bolt" id="bookDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label-bolt">Giờ Đến Dự Kiến *</label>
+                                <input type="time" name="bookTime" id="bookTime" class="form-control form-control-bolt" value="@DateTime.Now.AddHours(1).ToString("HH:mm")" required />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label-bolt">Ghi Chú Hoặc Yêu Cầu Thêm</label>
+                                <textarea name="notes" class="form-control form-control-bolt" rows="2" placeholder="Ví dụ: Lấy bàn gần điều hòa, chuẩn bị sẵn 2 cơ..."></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div id="bookPolicyHint" class="p-3 border border-warning border-opacity-50 d-flex flex-wrap align-items-center justify-content-between gap-2 small" style="background: rgba(234, 179, 8, 0.08); border-radius: 2px;">
+                                    <div class="text-light">
+                                        <i class="bi bi-shield-check text-warning me-1"></i>
+                                        <span id="bookPolicyHintText">Đang kiểm tra chính sách giữ bàn &amp; đặt cọc theo khung giờ...</span>
+                                    </div>
+                                    <span id="bookPolicyBadge" class="badge bg-warning text-dark fw-bold">Chính sách cọc tự động</span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 text-center mt-3">
+                                <button type="submit" class="btn btn-bolt-neon btn-lg w-100 py-3">
+                                    <i class="bi bi-check2 me-1"></i> XÁC NHẬN ĐẶT BÀN NGAY
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. TRA CỨU HỘI VIÊN VIP, ĐIỂM THƯỞNG, CƠ GỬI & LỊCH ĐẶT BÀN (AJAX SQL SERVER) -->
+<section class="section-pad-alt" id="member-lookup">
+    <div class="container">
+        <div class="card bg-dark border-secondary border-opacity-50 p-4" style="border-radius: 2px;">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <span class="section-badge"><i class="bi bi-person-vcard me-1"></i> TRA CỨU THÔNG MINH</span>
+                    <h3 class="text-white font-heading fw-bold mb-2">TRA CỨU HỘI VIÊN &amp; ĐẶT BÀN</h3>
+                    <p class="text-secondary small mb-3">
+                        Nhập số điện thoại của bạn (VD: <code class="text-info">0347987360</code> hoặc <code class="text-info">0912345678</code>) để kiểm tra hạng VIP, điểm thưởng, cơ/tủ gửi và lịch đặt bàn theo thời gian thực.
+                    </p>
+                    <form id="memberLookupForm" class="d-flex gap-2">
+                        <input type="tel" id="lookupPhoneInput" class="form-control form-control-bolt font-monospace" placeholder="Nhập SĐT hội viên..." required />
+                        <button type="submit" class="btn btn-bolt-neon px-4 text-nowrap">
+                            <i class="bi bi-search"></i> Tra cứu
+                        </button>
+                    </form>
+                </div>
+                <div class="col-lg-7">
+                    <div id="lookupResultBox" class="p-3 bg-black border border-secondary border-opacity-50 small text-secondary" style="border-radius: 2px; min-height: 150px;">
+                        <div class="text-center py-4">
+                            <i class="bi bi-award fs-2 d-block mb-2" style="color: var(--bolt-neon);"></i>
+                            Nhập số điện thoại để xem chi tiết quyền lợi hội viên &amp; lịch đặt bàn của bạn.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- POPUP MODAL ĐĂNG KÝ GIẢI ĐẤU -->
+<!-- POPUP XÁC NHẬN QUY ĐỊNH GIỮ BÀN & THANH TOÁN CỌC VIETQR ĐỘNG -->
+<div class="modal fade" id="bookingConfirmPopupModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-content-bolt border-warning">
+            <div class="modal-header modal-header-bolt">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-exclamation fs-4 text-warning"></i>
+                    <div>
+                        <h5 class="modal-title font-heading text-white mb-0">XÁC NHẬN ĐẶT BÀN &amp; QUY ĐỊNH GIỮ CHỖ</h5>
+                        <small class="text-secondary" id="bkModalSubtitle">Kiểm tra thông tin giữ chỗ &amp; thanh toán cọc qua VietQR</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body modal-body-bolt">
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <!-- Thông tin đơn đặt -->
+                        <div class="p-3 bg-black border border-secondary border-opacity-50 mb-3 small" style="border-radius: 2px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+                                <span class="text-secondary">Mã giữ chỗ:</span>
+                                <span class="badge bg-info text-dark font-monospace fw-bold" id="bkModalCode">#BIDA</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Khách đặt:</span><strong class="text-white" id="bkModalGuest"></strong></div>
+                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Bàn dự kiến:</span><strong class="text-warning" id="bkModalTable"></strong></div>
+                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Thời gian hẹn:</span><strong class="text-info font-monospace" id="bkModalTime"></strong></div>
+                            <div class="d-flex justify-content-between"><span class="text-secondary">Khung áp dụng:</span><span class="badge" id="bkModalRuleBadge"></span></div>
+                        </div>
+
+                        <!-- Tóm tắt Quy định giữ bàn & Chính sách cọc (Từ quy chuẩn CLB) -->
+                        <div class="p-3 border border-info border-opacity-50 small" style="background: rgba(14, 165, 233, 0.08); border-radius: 2px;">
+                            <div class="fw-bold text-info text-uppercase mb-2" style="font-size: 0.78rem;">
+                                <i class="bi bi-file-text-fill me-1"></i>QUY ĐỊNH GIỮ BÀN &amp; CHÍNH SÁCH CỌC
+                            </div>
+                            <ul class="mb-0 ps-3 text-light d-flex flex-column gap-1" style="line-height: 1.48;">
+                                <li><strong>Thời gian giữ bàn:</strong> Tối đa <span class="text-warning fw-bold">15 phút</span> (chưa cọc) hoặc <span class="fw-bold" style="color: var(--bolt-neon);">20 phút</span> (đã cọc 50.000đ) tính từ giờ hẹn.</li>
+                                <li><strong>Khung giờ bắt buộc cọc:</strong> Thứ 7, Chủ Nhật cả ngày &amp; Ca Tối (16:00–23:59) bắt buộc cọc <strong>50.000đ</strong>; ban ngày T2–T6 (08:00–15:59) được tùy chọn giữ chỗ không cọc.</li>
+                                <li><strong>Hoàn / Dời lịch &amp; Thanh toán:</strong> Tiền cọc trừ thẳng vào hóa đơn tại POS. Báo hủy/dời lịch <strong>trước 1–2 tiếng</strong> được dời giờ hoặc hoàn cọc; hủy sát giờ (&lt; 1 tiếng) hoặc quá giờ giữ bàn sẽ hủy lịch &amp; <strong>mất cọc</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <!-- Khối VietQR động + Xác thực giao dịch thật -->
+                        <div class="p-3 bg-black border border-warning border-opacity-50 text-center h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                            <div>
+                                <div class="small fw-bold text-warning text-uppercase mb-2">
+                                    <i class="bi bi-qr-code-scan me-1"></i>CHUYỂN KHOẢN CỌC 50.000đ
+                                </div>
+                                <div class="bg-white p-2 d-inline-block mb-2" style="border-radius: 2px;">
+                                    <img id="bkModalQrImg" src="" alt="VietQR Cọc Bàn" style="width: 150px; height: 150px; object-fit: contain;" />
+                                </div>
+                                <div class="small text-light text-start bg-dark p-2 border border-secondary border-opacity-50 mb-2" style="border-radius: 2px; font-size: 0.76rem;">
+                                    <div>NH: <strong class="text-white" id="bkModalBank"></strong></div>
+                                    <div>STK: <strong class="text-warning font-monospace" id="bkModalAccNo"></strong></div>
+                                    <div>Chủ TK: <strong class="text-light" id="bkModalAccName"></strong></div>
+                                    <div>Nội dung CK: <strong class="text-info font-monospace" id="bkModalSyntax"></strong></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div id="bkModalDepositStatus" class="alert alert-warning py-1 px-2 small mb-2 fw-semibold" style="font-size: 0.74rem; border-radius: 2px;">
+                                    <i class="bi bi-hourglass-split me-1"></i>Chưa phát hiện tiền cọc vào tài khoản
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-bolt-neon btn-sm fw-bold py-2" id="btnConfirmDepositWebhook">
+                                        <i class="bi bi-check-circle-fill me-1"></i>[Demo] Xác nhận đã chuyển khoản cọc 50.000đ
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info btn-sm" id="btnCheckDepositLive">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Kiểm tra tiền đã vào chưa
+                                    </button>
+                                    <button type="button" class="btn btn-outline-warning btn-sm d-none" id="btnFinalizeWithoutDeposit">
+                                        <i class="bi bi-clock-history me-1"></i>Giữ chỗ không cọc (Đợi tối đa 15p)
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="btnCancelPendingBooking">
+                                        <i class="bi bi-x-circle me-1"></i>Hủy yêu cầu đặt bàn này
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="tournamentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-bolt">
+            <div class="modal-header modal-header-bolt">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-trophy fs-4" style="color: var(--bolt-neon);"></i>
+                    <div>
+                        <h5 class="modal-title font-heading text-white mb-0">ĐĂNG KÝ THI ĐẤU GIẢI CLB</h5>
+                        <small class="text-secondary">Đồng bộ danh sách cơ thủ trực tiếp sang Ban Tổ Chức</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body modal-body-bolt">
+                <form asp-controller="Home" asp-action="RegisterTournament" method="post" id="tournamentRegForm">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label-bolt">Chọn giải đấu *</label>
+                        <select name="tournamentId" id="modalTourSelect" class="form-select form-select-bolt" required>
+                            @foreach (var opt in Model.TournamentOptions)
+                            {
+                                bool firstOpen = opt.IsOpenForRegistration && (tour?.Id == opt.Id || !Model.TournamentOptions.Any(x => x.Id == tour?.Id && x.IsOpenForRegistration));
+                                <option value="@opt.Id" data-fee="@opt.EntryFee" data-name="@opt.TournamentName" data-kind="@opt.TournamentKind" selected="@(firstOpen ? "selected" : null)" disabled="@(!opt.IsOpenForRegistration ? "disabled" : null)">
+                                    @opt.TournamentName (@(opt.EntryFee <= 0 ? "Miễn phí 0đ" : $"Lệ phí: {opt.EntryFee:N0}đ") • @opt.ParticipantCount/@opt.MaxParticipants suất • @opt.Status)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-bolt">Họ và tên cơ thủ *</label>
+                        <input type="text" name="fullName" class="form-control form-control-bolt" placeholder="Ví dụ: Nguyễn Hoàng Nam" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-bolt">Số điện thoại liên hệ *</label>
+                        <input type="tel" name="phoneNumber" id="tourPhoneInput" class="form-control form-control-bolt" placeholder="Ví dụ: 0901234567" oninput="scheduleTourPhoneCheck()" required />
+                        <div id="tourPhoneMatchBox" class="alert py-2 px-3 small mt-2 mb-0 d-none" style="background: rgba(56, 189, 248, 0.14); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.55);"></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label-bolt">Hạng cơ thủ dự kiến *</label>
+                            <select name="rankNote" class="form-select form-select-bolt" required>
+                                <option value="Hạng E (Chạm 6)">Hạng E (Chạm 6)</option>
+                                <option value="Hạng F (Chạm 5)">Hạng F (Chạm 5)</option>
+                                <option value="Hạng G (Chạm 4)">Hạng G (Chạm 4)</option>
+                                <option value="Hạng Open (Chạm 7)">Mở rộng Open</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-bolt">CLB / Đội sinh hoạt</label>
+                            <input type="text" name="clubName" class="form-control form-control-bolt" placeholder="Tự do / Biên Hòa" />
+                        </div>
+                    </div>
+
+                    <!-- Khối chọn hình thức đóng lệ phí (Web Vãng Lai chỉ hỗ trợ chuyển khoản VietQR trực tuyến) -->
+                    <div id="tourFeePaidSection" class="mb-3 p-3 bg-black border border-secondary">
+                        <label class="form-label-bolt text-info mb-2"><i class="bi bi-wallet2 me-1"></i>Thanh toán lệ phí trực tuyến (<span id="tourFeeDisplay">200,000đ</span>)</label>
+                        <select name="paymentMethod" id="tourPaymentSelect" class="form-select form-select-bolt mb-2">
+                            <option value="vietqr" selected>Chuyển khoản VietQR trực tuyến (Mở Popup quét QR)</option>
+                        </select>
+                        <div id="tourPaymentHintText" class="small text-secondary">
+                            <i class="bi bi-shield-check text-info me-1"></i>Kênh Online chỉ nhận thanh toán qua <strong>VietQR 24/7</strong>. Nếu muốn đóng tiền mặt trực tiếp, quý khách vui lòng đến quầy BTC tại CLB.
+                        </div>
+                    </div>
+                    <div id="tourFreeSection" class="mb-3 alert alert-info bg-info bg-opacity-10 border-info text-info small py-2 d-none">
+                        <i class="bi bi-gift me-1"></i> Giải đấu <strong>miễn phí 0đ</strong> — xác nhận xong bạn được bốc thăm &amp; xếp lịch thi đấu ngay!
+                    </div>
+
+                    <button type="submit" class="btn btn-bolt-neon w-100 py-2">
+                        <i class="bi bi-check2 me-1"></i> XÁC NHẬN GHI DANH THI ĐẤU
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP XÁC NHẬN CHUYỂN KHOẢN VIETQR LỆ PHÍ GIẢI ĐẤU (GIỐNG ĐẶT BÀN ONLINE - KHÔNG HOLD NẾU CHƯA CK) -->
+<div class="modal fade" id="tourPayModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-content-bolt border-warning">
+            <div class="modal-header modal-header-bolt">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-trophy-fill text-warning fs-4"></i>
+                    <div>
+                        <h5 class="modal-title font-heading text-white mb-0">XÁC NHẬN LỆ PHÍ GIẢI ĐẤU QUA VIETQR</h5>
+                        <small class="text-secondary">Thanh toán lệ phí trực tuyến để chính thức ghi danh &amp; xếp cặp thi đấu</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body modal-body-bolt">
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="p-3 bg-black border border-secondary border-opacity-50 mb-3" style="border-radius: 2px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Mã phiếu chờ:</span>
+                                <span class="badge bg-info text-dark fw-bold font-monospace" id="tpModalCode">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Giải đấu:</span>
+                                <strong class="text-warning text-end" id="tpModalTour">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Cơ thủ:</span>
+                                <strong class="text-white" id="tpModalGuest">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Hạng / CLB:</span>
+                                <span class="text-info fw-semibold" id="tpModalRankClub">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">Số tiền lệ phí:</span>
+                                <span class="badge bg-warning text-dark fw-bold fs-6 font-monospace" id="tpModalAmount">200,000đ</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-black bg-opacity-50 border border-info border-opacity-25 small" style="border-radius: 2px;">
+                            <h6 class="text-info fw-bold mb-2"><i class="bi bi-file-earmark-check me-1"></i>QUY ĐỊNH GHI DANH QUA VIETQR</h6>
+                            <ul class="mb-0 ps-3 text-light" style="line-height: 1.65;">
+                                <li>Thanh toán VietQR là <strong>bắt buộc</strong> để ghi nhận suất tham dự; nếu hủy hoặc đóng màn hình trước khi chuyển khoản, hệ thống <strong>không giữ chỗ ảo</strong>.</li>
+                                <li>Ngay khi chuyển khoản thành công, hồ sơ sẽ tự động xuất hóa đơn <strong class="text-info">LG...</strong>, kích hoạt thẻ <strong>Hội viên Đồng</strong> (nếu mới) và <strong>tự động xếp cặp đấu</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="p-3 bg-black border border-warning border-opacity-50 text-center h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                            <div>
+                                <div class="small fw-bold text-warning text-uppercase mb-2">
+                                    <i class="bi bi-qr-code-scan me-1"></i>CHUYỂN KHOẢN LỆ PHÍ GIẢI
+                                </div>
+                                <div class="bg-white p-2 d-inline-block mb-2" style="border-radius: 2px;">
+                                    <img id="tpModalQrImg" src="" alt="VietQR Giải Đấu" style="width: 150px; height: 150px; object-fit: contain;" />
+                                </div>
+                                <div class="small text-light text-start bg-dark p-2 border border-secondary border-opacity-50 mb-2" style="border-radius: 2px; font-size: 0.76rem;">
+                                    <div>NH: <strong class="text-white" id="tpModalBank"></strong></div>
+                                    <div>STK: <strong class="text-warning font-monospace" id="tpModalAccNo"></strong></div>
+                                    <div>Chủ TK: <strong class="text-light" id="tpModalAccName"></strong></div>
+                                    <div>Nội dung CK: <strong class="text-info font-monospace" id="tpModalSyntax"></strong></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div id="tpModalStatus" class="alert alert-warning py-1 px-2 small mb-2 fw-semibold" style="font-size: 0.74rem; border-radius: 2px;">
+                                    <i class="bi bi-hourglass-split me-1"></i>Chưa phát hiện tiền lệ phí vào tài khoản
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-bolt-neon btn-sm fw-bold py-2" id="btnSimulateTourQr">
+                                        <i class="bi bi-check-circle-fill me-1"></i>[Demo] Mô phỏng thanh toán VietQR
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="btnCancelPendingTour">
+                                        <i class="bi bi-x-circle me-1"></i>Hủy đăng ký giải đấu này
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP GIA HẠN TỦ CÁ NHÂN (+1 THÁNG) QUA VIETQR ĐỘNG -->
+<div class="modal fade" id="lockerRenewPayModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-content-bolt border-warning">
+            <div class="modal-header modal-header-bolt">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-safe2-fill text-warning fs-4"></i>
+                    <div>
+                        <h5 class="modal-title font-heading text-white mb-0">GIA HẠN TỦ CÁ NHÂN (+1 THÁNG) QUA VIETQR</h5>
+                        <small class="text-secondary">Kênh thanh toán Online 24/7 — Cộng hạn tủ &amp; đồng bộ hóa đơn ngay lập tức</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body modal-body-bolt">
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="p-3 bg-black border border-secondary border-opacity-50 mb-3" style="border-radius: 2px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Mã giao dịch chờ:</span>
+                                <span class="badge bg-info text-dark fw-bold font-monospace" id="lkModalToken">—</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Hội viên:</span>
+                                <strong class="text-white" id="lkModalMember">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Tủ đồ:</span>
+                                <strong class="text-warning" id="lkModalLocker">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Hạn thuê mới:</span>
+                                <strong class="text-info font-monospace" id="lkModalDates">—</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">Phí gia hạn 1 tháng:</span>
+                                <span class="badge bg-warning text-dark fw-bold fs-6 font-monospace" id="lkModalAmount">150,000đ</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-black bg-opacity-50 border border-info border-opacity-25 small" style="border-radius: 2px;">
+                            <h6 class="text-info fw-bold mb-2"><i class="bi bi-lightning-charge-fill me-1"></i>QUY TRÌNH GIA HẠN ONLINE</h6>
+                            <ul class="mb-0 ps-3 text-light" style="line-height: 1.65;">
+                                <li>Cộng thêm <strong>+1 tháng (30 ngày)</strong> trực tiếp vào hợp đồng tủ cá nhân và cập nhật ngay lên màn hình tra cứu.</li>
+                                <li>Tự động xuất hóa đơn <strong class="text-info">TU-...</strong> phương thức <strong>VietQR</strong> (nhãn <em>Hệ thống Online (VietQR)</em>) và ghi nhận doanh thu CLB 24/7.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="p-3 bg-black border border-warning border-opacity-50 text-center h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                            <div>
+                                <div class="small fw-bold text-warning text-uppercase mb-2">
+                                    <i class="bi bi-qr-code-scan me-1"></i>CHUYỂN KHOẢN GIA HẠN TỦ
+                                </div>
+                                <div class="bg-white p-2 d-inline-block mb-2" style="border-radius: 2px;">
+                                    <img id="lkModalQrImg" src="" alt="VietQR Gia Hạn Tủ" style="width: 150px; height: 150px; object-fit: contain;" />
+                                </div>
+                                <div class="small text-light text-start bg-dark p-2 border border-secondary border-opacity-50 mb-2" style="border-radius: 2px; font-size: 0.76rem;">
+                                    <div>NH: <strong class="text-white" id="lkModalBank"></strong></div>
+                                    <div>STK: <strong class="text-warning font-monospace" id="lkModalAccNo"></strong></div>
+                                    <div>Chủ TK: <strong class="text-light" id="lkModalAccName"></strong></div>
+                                    <div>Nội dung CK: <strong class="text-info font-monospace" id="lkModalSyntax"></strong></div>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-bolt-neon btn-sm fw-bold py-2" id="btnConfirmLockerRenewQr">
+                                    <i class="bi bi-check-circle-fill me-1"></i>[Demo] Xác nhận đã chuyển khoản gia hạn
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="btnCancelLockerRenewQr">
+                                    <i class="bi bi-x-circle me-1"></i>Hủy gia hạn
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP MODAL BỘ LUẬT RIÊNG CỦA GIẢI ĐẤU ĐANG XEM -->
+<div class="modal fade" id="tournamentRulesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-content-bolt">
+            <div class="modal-header modal-header-bolt">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-book fs-4" style="color: var(--bolt-neon);"></i>
+                    <div>
+                        <h5 class="modal-title font-heading text-white mb-0" id="tourRulesModalTitle">BỘ LUẬT: @(tour?.TournamentName ?? "GIẢI ĐẤU CLB")</h5>
+                        <small class="text-secondary">Quy chuẩn thi đấu chính thức của giải đang chọn tại @Model.Settings.ClubName</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body modal-body-bolt small text-light p-4" id="tourRulesModalBody">
+                @Html.Raw(Model.FeaturedRulesHtml)
+            </div>
+            <div class="modal-footer modal-footer-bolt">
+                <button type="button" class="btn btn-bolt-neon btn-sm px-4" data-bs-dismiss="modal">Đã Hiểu Luật Thi Đấu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function getActiveSlider() {
+            if ($('#fnb').hasClass('show') || $('#fnb').hasClass('active')) {
+                return document.getElementById('fnbSlider');
+            }
+            return document.getElementById('shopSlider');
+        }
+
+        $('#slidePrevBtn').click(function () {
+            const slider = getActiveSlider();
+            if (slider) slider.scrollBy({ left: -280, behavior: 'smooth' });
+        });
+
+        $('#slideNextBtn').click(function () {
+            const slider = getActiveSlider();
+            if (slider) slider.scrollBy({ left: 280, behavior: 'smooth' });
+        });
+
+        // Chọn loại bàn từ thẻ bảng giá -> tự điền vào form Đặt bàn
+        document.querySelectorAll('.btn-pick-table-type').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const typeId = this.getAttribute('data-type-id');
+                const sel = document.getElementById('bookTableTypeId');
+                if (sel && typeId) sel.value = typeId;
+            });
+        });
+
+        // Tra cứu hội viên VIP, điểm tích lũy, cơ gửi, tủ đồ & đặt bàn qua AJAX
+        function runMemberLookup(phone) {
+            const box = document.getElementById('lookupResultBox');
+            if (!box) return;
+            box.innerHTML = '<div class="text-center py-4 text-info"><span class="spinner-border spinner-border-sm me-2"></span>Đang tra cứu thông tin hội viên...</div>';
+
+            fetch('/Home/LookupCustomer?phone=' + encodeURIComponent(phone))
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.found) {
+                        box.innerHTML = `<div class="text-warning text-center py-4"><i class="bi bi-info-circle me-1"></i>${data.message}</div>`;
+                        return;
+                    }
+                    const c = data.customer;
+                    const resHtml = data.reservations.length
+                        ? data.reservations.map(r => `<li><strong>${r.tableName}</strong> (${r.arrivalTime}) — <span class="text-info">${r.status}</span>${r.deposit > 0 ? ' • Cọc ' + r.deposit.toLocaleString('vi-VN') + 'đ' : ''}</li>`).join('')
+                        : '<li class="text-muted">Chưa có lịch đặt bàn nào</li>';
+                    const cueHtml = data.cues.length
+                        ? data.cues.map(q => `<li><code>${q.code}</code> ${q.brand} (${q.status})</li>`).join('')
+                        : '<li class="text-muted">Không có cơ đang gửi</li>';
+                    const lockerHtml = (data.lockers && data.lockers.length)
+                        ? data.lockers.map(l => `
+                            <div class="mt-2 pt-2 border-top border-secondary border-opacity-50 small">
+                                <div class="mb-1 text-light">
+                                    <i class="bi bi-safe2 text-warning me-1"></i><strong>Thông tin tủ:</strong>
+                                    Tủ cá nhân: <strong class="text-warning font-monospace">${l.lockerNumber}</strong> (${l.area}) &bull; Hạn đến: <strong class="text-info">${l.endDate}</strong>
+                                </div>
+                                <button type="button" class="btn btn-success btn-sm fw-bold w-100 mt-1" onclick="openLockerRenewPopup(${l.rentalId}, '${c.phone}')">
+                                    <i class="bi bi-qr-code-scan me-1"></i>Gia hạn tủ (+1 Tháng - ${Number(l.monthlyRent).toLocaleString('vi-VN')}đ)
+                                </button>
+                            </div>`).join('')
+                        : '';
+                    const tourHtml = data.tournaments.length
+                        ? data.tournaments.map(t => `<li><strong>${t.name}</strong> (Seed #${t.seed ?? '-'})<br/><small class="text-info">${t.feeStatus}</small> &bull; <small class="text-warning">${t.matchInfo}</small></li>`).join('')
+                        : '<li class="text-muted">Chưa đăng ký giải đấu</li>';
+
+                    box.innerHTML = `
+                        <div class="d-flex flex-wrap justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-50">
+                            <div>
+                                <span class="badge bg-info text-dark font-monospace me-1">${c.code}</span>
+                                <strong class="text-white fs-6">${c.fullName}</strong>
+                                <span class="text-muted ms-2">${c.phone}</span>
+                            </div>
+                            <span class="badge text-dark fw-bold" style="background: var(--bolt-neon);">${c.tierName} (-${c.discountRate}%)</span>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><div class="p-2 bg-dark border border-secondary border-opacity-25">Điểm tích lũy: <strong class="text-warning">${c.points.toLocaleString('vi-VN')} pts</strong></div></div>
+                            <div class="col-6"><div class="p-2 bg-dark border border-secondary border-opacity-25">Số dư ví CLB: <strong class="text-success">${c.balance.toLocaleString('vi-VN')} đ</strong></div></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><div class="text-white fw-bold mb-1">Lịch đặt bàn:</div><ul class="ps-3 mb-0">${resHtml}</ul></div>
+                            <div class="col-md-4"><div class="text-white fw-bold mb-1">Cơ gửi tại CLB:</div><ul class="ps-3 mb-0">${cueHtml}</ul>${lockerHtml}</div>
+                            <div class="col-md-4"><div class="text-white fw-bold mb-1">Giải đấu đã ghi danh:</div><ul class="ps-3 mb-0">${tourHtml}</ul></div>
+                        </div>`;
+                })
+                .catch(() => {
+                    box.innerHTML = '<div class="text-danger text-center py-4">Không thể kết nối máy chủ tra cứu.</div>';
+                });
+        }
+
+        document.getElementById('memberLookupForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const phone = document.getElementById('lookupPhoneInput').value.trim();
+            runMemberLookup(phone);
+        });
+
+        function syncTournamentFeeModal() {
+            const sel = document.getElementById('modalTourSelect');
+            if (!sel) return;
+            const opt = sel.options[sel.selectedIndex];
+            const fee = opt ? parseFloat(opt.getAttribute('data-fee') || '0') : 0;
+            const paidSec = document.getElementById('tourFeePaidSection');
+            const freeSec = document.getElementById('tourFreeSection');
+            const paySel = document.getElementById('tourPaymentSelect');
+            const feeSpan = document.getElementById('tourFeeDisplay');
+            const hintEl = document.getElementById('tourPaymentHintText');
+
+            if (fee <= 0) {
+                paidSec?.classList.add('d-none');
+                freeSec?.classList.remove('d-none');
+                if (paySel) paySel.disabled = true;
+            } else {
+                paidSec?.classList.remove('d-none');
+                freeSec?.classList.add('d-none');
+                if (paySel) paySel.disabled = false;
+                if (feeSpan) feeSpan.textContent = fee.toLocaleString('vi-VN') + 'đ';
+                if (hintEl) {
+                    hintEl.innerHTML = '<i class="bi bi-shield-check text-info me-1"></i>Kênh Online chỉ nhận thanh toán qua <strong>VietQR 24/7</strong> (bắt buộc chuyển khoản mới giữ suất &amp; xếp cặp). Muốn đóng tiền mặt vui lòng đến trực tiếp quầy CLB.';
+                }
+            }
+        }
+        let tourPhoneTimer = null;
+        function scheduleTourPhoneCheck() {
+            clearTimeout(tourPhoneTimer);
+            tourPhoneTimer = setTimeout(checkTournamentPhoneOwner, 250);
+        }
+        async function checkTournamentPhoneOwner() {
+            const phone = (document.getElementById('tourPhoneInput')?.value || '').trim();
+            const box = document.getElementById('tourPhoneMatchBox');
+            if (!box) return;
+            if (!/^0\d{9,10}$/.test(phone)) {
+                box.classList.add('d-none');
+                box.innerHTML = '';
+                return;
+            }
+            try {
+                const resp = await fetch(`/Home/CheckTournamentPhone?phone=${encodeURIComponent(phone)}`);
+                if (!resp.ok) return;
+                const d = await resp.json();
+                if (d.found && d.isOfficial) {
+                    box.classList.remove('d-none');
+                    box.innerHTML = `<i class="bi bi-person-badge-fill text-info me-1"></i><strong>Trùng SĐT với Hội viên chính thức:</strong> [${d.code}] <strong>${d.fullName}</strong> (${d.tierName} &bull; ${Number(d.points || 0).toLocaleString()} điểm). Khi đăng ký sẽ gắn trực tiếp vào hồ sơ hội viên này!`;
+                } else {
+                    box.classList.add('d-none');
+                    box.innerHTML = '';
+                }
+            } catch {
+                box.classList.add('d-none');
+            }
+        }
+        document.getElementById('modalTourSelect')?.addEventListener('change', syncTournamentFeeModal);
+        document.getElementById('tourPaymentSelect')?.addEventListener('change', syncTournamentFeeModal);
+        document.getElementById('tournamentModal')?.addEventListener('shown.bs.modal', () => {
+            syncTournamentFeeModal();
+            checkTournamentPhoneOwner();
+        });
+        syncTournamentFeeModal();
+
+        // Thông báo nhỏ cố định góc trên phải (KHÔNG pop-up giữa màn hình, KHÔNG nhảy cuộn trang)
+        function showWebFeedbackModal(ok, title, message) {
+            if (typeof window.showBoltCustomerToast === 'function') {
+                window.showBoltCustomerToast(message, ok ? 'success' : 'danger');
+            }
+        }
+
+        function updateTournamentPanel(data) {
+            if (!data || !data.ok || !data.tournament) return;
+            const t = data.tournament;
+            const isEnded = t.status === 'Đã kết thúc';
+            const isUpcoming = t.status === 'Sắp diễn ra';
+            const isPlaying = !isUpcoming && (t.status.includes('Đang thi') || t.status.includes('diễn ra'));
+            const canReg = t.isOpenForRegistration;
+
+            const box = document.getElementById('tourShowcaseBox');
+            if (box) {
+                box.style.borderColor = isEnded ? '#475569' : isUpcoming ? 'rgba(251, 191, 36, 0.55)' : isPlaying ? 'rgba(56, 189, 248, 0.55)' : '';
+                box.style.background = isEnded ? '#141923' : '';
+                box.style.filter = isEnded ? 'grayscale(0.75)' : '';
+            }
+
+            document.getElementById('tourPrizeBadge').innerHTML = `<i class="bi bi-trophy me-1"></i> TỔNG GIẢI THƯỞNG: ${Number(t.totalPrize).toLocaleString('vi-VN')} VNĐ`;
+            document.getElementById('tourMainTitle').textContent = t.name;
+            const stEl = document.getElementById('tourStatusText');
+            stEl.textContent = t.status;
+            stEl.style.color = isEnded ? '#94a3b8' : isUpcoming ? '#fbbf24' : isPlaying ? '#38bdf8' : 'var(--bolt-neon)';
+            document.getElementById('tourFormatDesc').textContent = t.formatNote || 'Cơ thủ đăng ký xong sẽ tự động xếp cặp & cập nhật tỷ số trực tiếp!';
+            document.getElementById('tourDateText').textContent = `${t.startDate} – ${t.endDate}`;
+            document.getElementById('tourCapText').textContent = `${t.participantCount} / ${t.maxParticipants} Cơ thủ`;
+            document.getElementById('tourAvailText').textContent = `(Còn ${Math.max(0, t.maxParticipants - t.participantCount)} suất)`;
+            document.getElementById('tourFeeText').textContent = t.entryFee <= 0 ? 'Miễn phí (0đ)' : `${Number(t.entryFee).toLocaleString('vi-VN')} đ / cơ thủ`;
+
+            const rulesTitle = document.getElementById('tourRulesModalTitle');
+            const rulesBody = document.getElementById('tourRulesModalBody');
+            if (rulesTitle) rulesTitle.textContent = `BỘ LUẬT: ${t.name}`;
+            if (rulesBody && t.rulesHtml) rulesBody.innerHTML = t.rulesHtml;
+
+            const regBtn = document.getElementById('tourRegOpenBtn');
+            const regLbl = document.getElementById('tourRegOpenLabel');
+            if (regBtn && regLbl) {
+                if (isEnded) regLbl.textContent = 'GIẢI ĐÃ KẾT THÚC • NGỪNG ĐĂNG KÝ';
+                else if (isUpcoming) regLbl.textContent = 'SẮP DIỄN RA • CHƯA MỞ ĐĂNG KÝ';
+                else if (isPlaying) regLbl.textContent = 'ĐANG DIỄN RA • ĐÓNG CỔNG ĐĂNG KÝ';
+                else if (t.isFull) regLbl.textContent = 'ĐÃ ĐỦ SĨ SỐ CƠ THỦ';
+                else regLbl.textContent = 'ĐĂNG KÝ THAM GIA NGAY';
+
+                regBtn.disabled = !canReg;
+                regBtn.style.pointerEvents = canReg ? '' : 'none';
+                regBtn.style.cursor = canReg ? '' : 'not-allowed';
+                regBtn.style.background = isUpcoming ? '#fbbf24' : isPlaying ? '#38bdf8' : isEnded ? 'var(--bolt-neon)' : '';
+                regBtn.style.color = (isUpcoming || isPlaying || isEnded) ? '#0b0f17' : '';
+                regBtn.style.opacity = isEnded ? '0.72' : '';
+                const ico = regBtn.querySelector('i');
+                if (ico) ico.className = `bi ${canReg ? 'bi-pencil-square' : 'bi-lock'} me-1`;
+                if (canReg) {
+                    regBtn.setAttribute('data-bs-toggle', 'modal');
+                    regBtn.setAttribute('data-bs-target', '#tournamentModal');
+                    const mSel = document.getElementById('modalTourSelect');
+                    if (mSel) {
+                        mSel.value = String(t.id);
+                        syncTournamentFeeModal();
+                    }
+                } else {
+                    regBtn.removeAttribute('data-bs-toggle');
+                    regBtn.removeAttribute('data-bs-target');
+                }
+            }
+
+            // Cập nhật trạng thái active trên các nút chuyển giải
+            document.querySelectorAll('.js-tour-switch').forEach(btn => {
+                const isMe = String(btn.dataset.tourId) === String(t.id);
+                btn.classList.remove('btn-bolt-neon', 'btn-bolt-outline', 'btn-secondary', 'btn-outline-secondary', 'btn-warning', 'btn-outline-warning', 'btn-info', 'btn-outline-info', 'text-white', 'text-dark', 'text-muted', 'opacity-75', 'fw-bold');
+                const badges = btn.querySelectorAll('.badge');
+                if (isMe) {
+                    if (isEnded) btn.classList.add('btn-secondary', 'text-white', 'fw-bold');
+                    else if (isUpcoming) btn.classList.add('btn-warning', 'text-dark', 'fw-bold');
+                    else if (isPlaying) btn.classList.add('btn-info', 'text-dark', 'fw-bold');
+                    else btn.classList.add('btn-bolt-neon');
+                    if (badges[0]) badges[0].textContent = `${t.participantCount}/${t.maxParticipants}`;
+                } else {
+                    if (btn.textContent.includes('Đã kết thúc')) btn.classList.add('btn-outline-secondary', 'text-muted', 'opacity-75');
+                    else btn.classList.add('btn-bolt-outline');
+                }
+            });
+
+            // Cập nhật bảng Kết quả & Lịch thi đấu live
+            const escTourHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const listEl = document.getElementById('tourMatchList');
+            const cntEl = document.getElementById('tourMatchCount');
+            if (cntEl) cntEl.textContent = String((data.matches || []).length);
+            if (listEl) {
+                if (!data.matches || !data.matches.length) {
+                    listEl.innerHTML = '<li class="text-center text-secondary small py-4">Chưa có trận đấu được xếp lịch.</li>';
+                } else {
+                    listEl.innerHTML = data.matches.map(m => {
+                        const isBye = !!m.isByeMatch;
+                        const isWait = !isBye && (m.player2Name || '').includes('Chờ đối thủ');
+                        const stCls = isBye ? 'bg-primary text-white' : m.status === 'Đang đấu' ? 'bg-danger' : m.status === 'Đã kết thúc' ? 'bg-success text-dark' : isWait ? 'bg-warning text-dark' : 'bg-secondary';
+                        const p1RateHtml = (!isBye && m.player1WinRate != null) ? `<div class="text-info fw-normal" style="font-size: 0.68rem;"><i class="bi bi-stars me-1"></i>Tỷ lệ thắng AI: <strong>${m.player1WinRate}%</strong></div>` : '';
+                        const p2RateHtml = (!isBye && m.player2WinRate != null) ? `<div class="text-warning fw-normal" style="font-size: 0.68rem;">Tỷ lệ thắng AI: <strong>${m.player2WinRate}%</strong></div>` : '';
+                        const midHtml = isBye
+                            ? `<span class="badge bg-info bg-opacity-25 text-info border border-info text-nowrap px-1 py-1" style="font-size: 0.66rem;">BYE (Miễn đấu)</span>`
+                            : `<span class="text-center fw-bold text-nowrap" style="color: var(--bolt-neon);">${m.score1} - ${m.score2}</span>`;
+                        const reasonHtml = m.aiReasoning
+                            ? `<div class="text-secondary mt-1 pt-1 border-top border-secondary border-opacity-25" style="font-size: 0.68rem; line-height: 1.35;"><i class="bi bi-cpu text-info me-1"></i>${escTourHtml(m.aiReasoning)}</div>`
+                            : '';
+                        return `<li class="p-2 mb-2 rounded bg-dark border ${isBye ? 'border-info border-opacity-50' : 'border-secondary'}">
+                            <div class="d-flex justify-content-between align-items-center text-secondary mb-1" style="font-size: 0.72rem;">
+                                <span class="text-info fw-bold">${escTourHtml(m.roundName)} (${escTourHtml(m.formatBo)}) • ${escTourHtml(m.tableName)}</span>
+                                <span class="badge ${stCls}">${escTourHtml(m.status)}</span>
+                            </div>
+                            <div class="text-white fw-semibold" style="display: grid; grid-template-columns: 1fr 94px 1fr; align-items: center; gap: 6px;">
+                                <div class="text-start overflow-hidden"><div class="text-truncate">${escTourHtml(m.player1Name)}</div>${p1RateHtml}</div>
+                                ${midHtml}
+                                <div class="text-end overflow-hidden"><div class="text-truncate ${isBye ? 'text-info fst-italic fw-normal' : isWait ? 'text-warning fst-italic' : ''}">${escTourHtml(m.player2Name)}</div>${p2RateHtml}</div>
+                            </div>${reasonHtml}
+                        </li>`;
+                    }).join('');
+                }
+            }
+        }
+
+        function loadTournamentDetails(tourId) {
+            fetch('/Home/GetTournamentDetails?id=' + encodeURIComponent(tourId))
+                .then(r => r.json())
+                .then(data => updateTournamentPanel(data))
+                .catch(() => {});
+        }
+
+        document.querySelectorAll('.js-tour-switch').forEach(btn => {
+            btn.addEventListener('click', function () {
+                loadTournamentDetails(this.dataset.tourId);
+            });
+        });
+
+        // AJAX Submit cho Đặt Bàn Trực Tuyến & Đăng Ký Giải Đấu (không tải lại trang, giữ nguyên vị trí cuộn)
+        function wireAjaxForm(formId, modalToCloseId, onDone) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const btn = form.querySelector('button[type="submit"]');
+                const origHtml = btn ? btn.innerHTML : '';
+                if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang xử lý...'; }
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form)
+                })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (modalToCloseId) {
+                            const inst = bootstrap.Modal.getInstance(document.getElementById(modalToCloseId));
+                            if (inst) inst.hide();
+                        }
+                        showWebFeedbackModal(!!res.ok, res.title || (res.ok ? 'Thành công' : 'Lưu ý'), res.message || '');
+                        if (res.ok) {
+                            form.reset();
+                            if (typeof onDone === 'function') onDone(res);
+                        }
+                    })
+                    .catch(() => {
+                        showWebFeedbackModal(false, 'Lỗi kết nối', 'Không thể gửi yêu cầu lúc này, vui lòng thử lại.');
+                    })
+                    .finally(() => {
+                        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                    });
+            });
+        }
+
+        function updateBookPolicyBanner() {
+            const dStr = document.getElementById('bookDate')?.value;
+            const tStr = document.getElementById('bookTime')?.value;
+            const textEl = document.getElementById('bookPolicyHintText');
+            const badgeEl = document.getElementById('bookPolicyBadge');
+            const boxEl = document.getElementById('bookPolicyHint');
+            if (!textEl || !badgeEl || !boxEl) return;
+
+            let isWeekend = false;
+            let isEvening = false;
+            if (dStr) {
+                const dt = new Date(dStr + 'T12:00:00');
+                const dow = dt.getDay();
+                isWeekend = (dow === 0 || dow === 6);
+            }
+            if (tStr) {
+                const hr = parseInt(tStr.split(':')[0] || '0', 10);
+                isEvening = (hr >= 16 || hr < 5);
+            }
+            if (isWeekend || isEvening) {
+                const reason = isWeekend && isEvening ? 'Cuối tuần (T7/CN) • Ca Tối (16:00–23:59)' : isWeekend ? 'Cuối tuần (Thứ 7 / Chủ Nhật)' : 'Khung Ca Tối (16:00–23:59)';
+                boxEl.style.background = 'rgba(249, 115, 22, 0.12)';
+                boxEl.className = 'p-3 border border-warning border-opacity-75 d-flex flex-wrap align-items-center justify-content-between gap-2 small';
+                badgeEl.className = 'badge bg-warning text-dark fw-bold';
+                badgeEl.textContent = 'BẮT BUỘC CỌC 50.000đ (Giữ 20p)';
+                textEl.innerHTML = `<strong class="text-warning">${reason}:</strong> Bắt buộc quét VietQR cọc 50.000đ tại bước xác nhận (trừ vào bill khi tới chơi).`;
+            } else {
+                boxEl.style.background = 'rgba(166, 255, 0, 0.06)';
+                boxEl.className = 'p-3 border border-success border-opacity-50 d-flex flex-wrap align-items-center justify-content-between gap-2 small';
+                badgeEl.className = 'badge bg-success text-dark fw-bold';
+                badgeEl.textContent = 'TÙY CHỌN CỌC (Ban ngày T2–T6)';
+                textEl.innerHTML = `<strong class="text-success">Khung ngày thường (05:00–15:59):</strong> Bạn có thể giữ chỗ không cọc (đợi 15p) hoặc cọc 50.000đ (đợi 20p).`;
+            }
+        }
+        document.getElementById('bookDate')?.addEventListener('change', updateBookPolicyBanner);
+        document.getElementById('bookTime')?.addEventListener('change', updateBookPolicyBanner);
+        updateBookPolicyBanner();
+
+        let activeBookingPopupId = 0;
+        const bkModalEl = document.getElementById('bookingConfirmPopupModal');
+
+        function setDepositBadgeState(verified, text) {
+            const el = document.getElementById('bkModalDepositStatus');
+            if (!el) return;
+            if (verified) {
+                el.className = 'alert alert-success py-1 px-2 small mb-2 fw-bold';
+                el.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>${text}`;
+            } else {
+                el.className = 'alert alert-warning py-1 px-2 small mb-2 fw-semibold';
+                el.innerHTML = `<i class="bi bi-hourglass-split me-1"></i>${text}`;
+            }
+        }
+
+        function getHomeCsrfToken() {
+            return document.querySelector('#bookingForm input[name="__RequestVerificationToken"]')?.value || '';
+        }
+
+        document.getElementById('bookingForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = this;
+            const btn = form.querySelector('button[type="submit"]');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang kiểm tra bàn...'; }
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new FormData(form)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res || !res.ok) {
+                        showWebFeedbackModal(false, (res && res.title) || 'Không Thể Đặt Bàn', (res && res.message) || 'Vui lòng kiểm tra lại thông tin.');
+                        return;
+                    }
+                    activeBookingPopupId = res.reservationId;
+                    document.getElementById('bkModalCode').textContent = res.bookingCode || ('#' + res.reservationId);
+                    document.getElementById('bkModalGuest').textContent = `${res.customerName} (${res.phoneNumber})`;
+                    document.getElementById('bkModalTable').textContent = `${res.tableName} (${res.guestCount} khách)`;
+                    document.getElementById('bkModalTime').textContent = res.arrivalDisplay;
+                    const rBadge = document.getElementById('bkModalRuleBadge');
+                    if (rBadge) {
+                        rBadge.className = res.isPeakMandatory ? 'badge bg-warning text-dark fw-bold' : 'badge bg-info text-dark fw-bold';
+                        rBadge.textContent = res.isPeakMandatory ? `Bắt buộc cọc 50k (${res.peakReason})` : `Không bắt buộc cọc (${res.peakReason})`;
+                    }
+                    document.getElementById('bkModalQrImg').src = res.qrUrl;
+                    document.getElementById('bkModalBank').textContent = res.bankName;
+                    document.getElementById('bkModalAccNo').textContent = res.accountNumber;
+                    document.getElementById('bkModalAccName').textContent = res.accountName;
+                    document.getElementById('bkModalSyntax').textContent = res.transferContent;
+                    setDepositBadgeState(false, res.depositStatusText || 'Chưa phát hiện tiền cọc vào tài khoản');
+
+                    const btnUnpaid = document.getElementById('btnFinalizeWithoutDeposit');
+                    const btnConfirm = document.getElementById('btnConfirmDepositWebhook');
+                    const btnCheck = document.getElementById('btnCheckDepositLive');
+                    const btnCancel = document.getElementById('btnCancelPendingBooking');
+                    if (btnUnpaid) {
+                        btnUnpaid.classList.toggle('d-none', !!res.isPeakMandatory);
+                        btnUnpaid.disabled = false;
+                    }
+                    if (btnConfirm) { btnConfirm.classList.remove('d-none'); btnConfirm.disabled = false; }
+                    if (btnCheck) btnCheck.classList.remove('d-none');
+                    if (btnCancel) {
+                        btnCancel.className = 'btn btn-outline-danger btn-sm';
+                        btnCancel.innerHTML = '<i class="bi bi-x-circle me-1"></i>Hủy yêu cầu đặt bàn này';
+                        btnCancel.removeAttribute('data-done');
+                    }
+
+                    bootstrap.Modal.getOrCreateInstance(bkModalEl).show();
+                })
+                .catch(() => {
+                    showWebFeedbackModal(false, 'Lỗi kết nối', 'Không thể gửi yêu cầu lúc này, vui lòng thử lại.');
+                })
+                .finally(() => {
+                    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                });
+        });
+
+        function markBookingPopupDone(okMsg) {
+            const btnUnpaid = document.getElementById('btnFinalizeWithoutDeposit');
+            const btnConfirm = document.getElementById('btnConfirmDepositWebhook');
+            const btnCheck = document.getElementById('btnCheckDepositLive');
+            const btnCancel = document.getElementById('btnCancelPendingBooking');
+            if (btnUnpaid) btnUnpaid.classList.add('d-none');
+            if (btnConfirm) btnConfirm.classList.add('d-none');
+            if (btnCheck) btnCheck.classList.add('d-none');
+            if (btnCancel) {
+                btnCancel.className = 'btn btn-bolt-neon btn-sm fw-bold py-2';
+                btnCancel.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Hoàn tất &amp; Đóng';
+                btnCancel.setAttribute('data-done', '1');
+            }
+            document.getElementById('bookingForm')?.reset();
+            updateBookPolicyBanner();
+            showWebFeedbackModal(true, 'Hoàn tất đặt bàn', okMsg);
+        }
+
+        document.getElementById('btnConfirmDepositWebhook')?.addEventListener('click', function () {
+            if (!activeBookingPopupId) return;
+            const btn = this;
+            btn.disabled = true;
+            const fd = new FormData();
+            fd.append('reservationId', String(activeBookingPopupId));
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+
+            fetch('/Booking/ConfirmDepositWebhook', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        setDepositBadgeState(true, `Đã nhận cọc 50.000đ (${res.txnCode}) — Bàn đã giữ chỗ!`);
+                        markBookingPopupDone(res.message);
+                    } else {
+                        btn.disabled = false;
+                        showWebFeedbackModal(false, 'Chưa xác nhận được cọc', (res && res.message) || 'Vui lòng thử lại.');
+                    }
+                })
+                .catch(() => { btn.disabled = false; });
+        });
+
+        document.getElementById('btnCheckDepositLive')?.addEventListener('click', function () {
+            if (!activeBookingPopupId) return;
+            fetch('/Home/CheckDepositStatus?reservationId=' + encodeURIComponent(activeBookingPopupId))
+                .then(r => r.json())
+                .then(res => {
+                    setDepositBadgeState(!!(res && res.verified), (res && res.message) || 'Chưa có giao dịch cọc.');
+                });
+        });
+
+        document.getElementById('btnFinalizeWithoutDeposit')?.addEventListener('click', function () {
+            if (!activeBookingPopupId) return;
+            const fd = new FormData();
+            fd.append('reservationId', String(activeBookingPopupId));
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+            fetch('/Home/FinalizeUnpaidBooking', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        setDepositBadgeState(true, 'Đã xác nhận giữ chỗ (Chưa cọc — đợi tối đa 15p)!');
+                        markBookingPopupDone(res.message);
+                    } else {
+                        showWebFeedbackModal(false, 'Không thể hoàn tất', (res && res.message) || 'Lỗi xác nhận giữ chỗ.');
+                    }
+                });
+        });
+
+        document.getElementById('btnCancelPendingBooking')?.addEventListener('click', function () {
+            if (this.getAttribute('data-done') === '1' || !activeBookingPopupId) {
+                activeBookingPopupId = 0;
+                bootstrap.Modal.getInstance(bkModalEl)?.hide();
+                return;
+            }
+            const fd = new FormData();
+            fd.append('reservationId', String(activeBookingPopupId));
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+            fetch('/Home/CancelPendingBooking', { method: 'POST', body: fd })
+                .then(() => {
+                    activeBookingPopupId = 0;
+                    bootstrap.Modal.getInstance(bkModalEl)?.hide();
+                });
+        });
+
+        let activeTourPendingToken = '';
+        const tourPayModalEl = document.getElementById('tourPayModal');
+        document.getElementById('tournamentRegForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = this;
+            const btn = form.querySelector('button[type="submit"]');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang xử lý...'; }
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new FormData(form)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res || !res.ok) {
+                        showWebFeedbackModal(false, 'Không Thể Đăng Ký Giải', (res && res.message) || 'Vui lòng kiểm tra lại thông tin.');
+                        return;
+                    }
+                    bootstrap.Modal.getInstance(document.getElementById('tournamentModal'))?.hide();
+
+                    if (res.requiresQrPopup) {
+                        activeTourPendingToken = res.pendingToken || '';
+                        document.getElementById('tpModalCode').textContent = activeTourPendingToken;
+                        document.getElementById('tpModalTour').textContent = res.tournamentName || 'Giải đấu CLB';
+                        document.getElementById('tpModalGuest').textContent = `${res.fullName} (${res.phoneNumber})${res.existingMemberLabel ? ' • ' + res.existingMemberLabel : ''}`;
+                        document.getElementById('tpModalRankClub').textContent = `${res.rankNote} • ${res.clubName}`;
+                        document.getElementById('tpModalAmount').textContent = Number(res.feeAmount || 0).toLocaleString('vi-VN') + 'đ';
+                        document.getElementById('tpModalQrImg').src = res.qrUrl || '';
+                        document.getElementById('tpModalBank').textContent = res.bankName || '';
+                        document.getElementById('tpModalAccNo').textContent = res.accountNumber || '';
+                        document.getElementById('tpModalAccName').textContent = res.accountName || '';
+                        document.getElementById('tpModalSyntax').textContent = res.transferContent || '';
+
+                        const stBox = document.getElementById('tpModalStatus');
+                        if (stBox) {
+                            stBox.className = 'alert alert-warning py-1 px-2 small mb-2 fw-semibold';
+                            stBox.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Chưa phát hiện tiền lệ phí vào tài khoản';
+                        }
+                        const simBtn = document.getElementById('btnSimulateTourQr');
+                        if (simBtn) {
+                            simBtn.disabled = false;
+                            simBtn.classList.remove('d-none');
+                            simBtn.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>[Demo] Xác nhận đã chuyển khoản ${Number(res.feeAmount || 0).toLocaleString('vi-VN')}đ`;
+                        }
+                        bootstrap.Modal.getOrCreateInstance(tourPayModalEl).show();
+                        return;
+                    }
+
+                    form.reset();
+                    document.getElementById('tourPhoneMatchBox')?.classList.add('d-none');
+                    showWebFeedbackModal(true, res.title || 'Thành công', res.message || '');
+                    if (res.tournamentId) loadTournamentDetails(res.tournamentId);
+                })
+                .catch(() => showWebFeedbackModal(false, 'Lỗi kết nối', 'Không thể gửi yêu cầu lúc này.'))
+                .finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = origHtml; } });
+        });
+
+        document.getElementById('btnSimulateTourQr')?.addEventListener('click', function () {
+            if (!activeTourPendingToken) return;
+            const btn = this;
+            btn.disabled = true;
+            const fd = new FormData();
+            fd.append('pendingToken', activeTourPendingToken);
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+
+            fetch('/Home/ConfirmTournamentQrWebhook', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        activeTourPendingToken = '';
+                        bootstrap.Modal.getInstance(tourPayModalEl)?.hide();
+                        document.getElementById('tournamentRegForm')?.reset();
+                        document.getElementById('tourPhoneMatchBox')?.classList.add('d-none');
+                        showWebFeedbackModal(true, 'Đã nhận chuyển khoản VietQR', res.message);
+                        if (res.tournamentId) loadTournamentDetails(res.tournamentId);
+                    } else {
+                        btn.disabled = false;
+                        showWebFeedbackModal(false, 'Chưa xác nhận được thanh toán', (res && res.message) || 'Vui lòng thử lại.');
+                    }
+                })
+                .catch(() => { btn.disabled = false; });
+        });
+
+        document.getElementById('btnCancelPendingTour')?.addEventListener('click', function () {
+            const token = activeTourPendingToken;
+            activeTourPendingToken = '';
+            if (token) {
+                const fd = new FormData();
+                fd.append('pendingToken', token);
+                fd.append('__RequestVerificationToken', getHomeCsrfToken());
+                fetch('/Home/CancelPendingTournamentQr', { method: 'POST', body: fd }).catch(() => {});
+            }
+            bootstrap.Modal.getInstance(tourPayModalEl)?.hide();
+            showWebFeedbackModal(false, 'Đã hủy đăng ký', 'Đã hủy phiên đăng ký giải đấu chưa chuyển khoản (không giữ chỗ).');
+        });
+
+        let activeLockerRenewToken = '';
+        let activeLockerRenewPhone = '';
+        const lockerPayModalEl = document.getElementById('lockerRenewPayModal');
+        function openLockerRenewPopup(rentalId, phone) {
+            const fd = new FormData();
+            fd.append('rentalId', String(rentalId));
+            fd.append('phoneNumber', phone || '');
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+            fetch('/Home/InitiateLockerRenewQr', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res || !res.ok) {
+                        showWebFeedbackModal(false, 'Không thể tạo mã gia hạn', (res && res.message) || 'Vui lòng thử lại.');
+                        return;
+                    }
+                    activeLockerRenewToken = res.pendingToken || '';
+                    activeLockerRenewPhone = res.phoneNumber || phone || '';
+                    document.getElementById('lkModalToken').textContent = activeLockerRenewToken;
+                    document.getElementById('lkModalMember').textContent = `[${res.customerCode}] ${res.customerName} (${res.phoneNumber})`;
+                    document.getElementById('lkModalLocker').textContent = `${res.lockerNumber} (${res.area})`;
+                    document.getElementById('lkModalDates').textContent = `${res.currentEndDate} → ${res.newEndDate}`;
+                    document.getElementById('lkModalAmount').textContent = Number(res.amount || 0).toLocaleString('vi-VN') + 'đ';
+                    document.getElementById('lkModalQrImg').src = res.qrUrl || '';
+                    document.getElementById('lkModalBank').textContent = res.bankName || '';
+                    document.getElementById('lkModalAccNo').textContent = res.accountNumber || '';
+                    document.getElementById('lkModalAccName').textContent = res.accountName || '';
+                    document.getElementById('lkModalSyntax').textContent = res.transferContent || '';
+                    const simBtn = document.getElementById('btnConfirmLockerRenewQr');
+                    if (simBtn) simBtn.disabled = false;
+                    bootstrap.Modal.getOrCreateInstance(lockerPayModalEl).show();
+                })
+                .catch(() => showWebFeedbackModal(false, 'Lỗi kết nối', 'Không thể khởi tạo phiên VietQR gia hạn tủ.'));
+        }
+
+        document.getElementById('btnConfirmLockerRenewQr')?.addEventListener('click', function () {
+            if (!activeLockerRenewToken) return;
+            const btn = this;
+            btn.disabled = true;
+            const fd = new FormData();
+            fd.append('pendingToken', activeLockerRenewToken);
+            fd.append('__RequestVerificationToken', getHomeCsrfToken());
+            fetch('/Home/ConfirmLockerRenewQrWebhook', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        activeLockerRenewToken = '';
+                        bootstrap.Modal.getInstance(lockerPayModalEl)?.hide();
+                        showWebFeedbackModal(true, 'Gia hạn tủ thành công!', res.message);
+                        const refreshPhone = res.phoneNumber || activeLockerRenewPhone || document.getElementById('lookupPhoneInput')?.value?.trim();
+                        if (refreshPhone) runMemberLookup(refreshPhone);
+                    } else {
+                        btn.disabled = false;
+                        showWebFeedbackModal(false, 'Chưa xác nhận được thanh toán', (res && res.message) || 'Vui lòng thử lại.');
+                    }
+                })
+                .catch(() => { btn.disabled = false; });
+        });
+
+        document.getElementById('btnCancelLockerRenewQr')?.addEventListener('click', function () {
+            const token = activeLockerRenewToken;
+            activeLockerRenewToken = '';
+            if (token) {
+                const fd = new FormData();
+                fd.append('pendingToken', token);
+                fd.append('__RequestVerificationToken', getHomeCsrfToken());
+                fetch('/Home/CancelLockerRenewQr', { method: 'POST', body: fd }).catch(() => {});
+            }
+            bootstrap.Modal.getInstance(lockerPayModalEl)?.hide();
+            showWebFeedbackModal(false, 'Đã hủy gia hạn tủ', 'Chưa phát sinh giao dịch chuyển khoản.');
+        });
+
+        // Kết nối SignalR cập nhật bàn trống/tỷ số giải đấu theo thời gian thực
+        if (typeof signalR !== 'undefined') {
+            const conn = new signalR.HubConnectionBuilder().withUrl('/bidahub').withAutomaticReconnect().build();
+            conn.on('ReceiveBidaEvent', function (ev) {
+                if (ev && ev.eventType === 'TOURNAMENT_UPDATED') {
+                    const activeBtn = document.querySelector('.js-tour-switch.btn-bolt-neon, .js-tour-switch.btn-warning, .js-tour-switch.btn-info, .js-tour-switch.btn-secondary');
+                    if (activeBtn) loadTournamentDetails(activeBtn.dataset.tourId);
+                }
+            });
+            conn.start().catch(() => {});
+        }
+    </script>
+}

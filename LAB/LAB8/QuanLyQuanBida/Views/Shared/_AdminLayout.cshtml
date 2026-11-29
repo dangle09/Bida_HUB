@@ -1,0 +1,1268 @@
+﻿@* ===================================================================================
+   WEB QUẢN LÝ (BIDA POS & ADMIN DASHBOARD) - KHUNG GIAO DIỆN CHÍNH (LAYOUT)
+   - Tên file: _AdminLayout.cshtml
+   - Chức năng: Bộ khung sườn tổng thể của Web Quản lý (Topbar 60px + Sidebar 260px + Footer 35px)
+   - Vùng hiển thị nội dung các Tab: @RenderBody()
+   - File CSS: wwwroot/css/admin-pos.css
+   - Chuẩn viền bo: 2px radius toàn trang
+   =================================================================================== *@
+@using System.Security.Claims
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _layoutDb
+@{
+    var _adminCfg = BidaPricingUtility.GetSettings(_layoutDb);
+    string _adminLogo = "/" + (_adminCfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+    int _topbarTotalTables = _layoutDb.BilliardTables.Count();
+    int _topbarPlayingTables = _layoutDb.Invoices.Where(i => i.Status == "Đang chơi").Select(i => i.BilliardTableId).Distinct().Count();
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int _curUserId);
+    var _curUser = _curUserId > 0 ? _layoutDb.Users.FirstOrDefault(u => u.Id == _curUserId) : null;
+    string _curFullName = _curUser?.FullName ?? User.Identity?.Name ?? "Người dùng";
+    string _curUsername = _curUser?.Username ?? User.FindFirstValue("Username") ?? "";
+    string _curEmail = _curUser?.Email ?? "";
+    string _curPhone = _curUser?.PhoneNumber ?? "";
+    string _curJoined = _curUser != null ? _curUser.CreatedAt.ToString("dd/MM/yyyy") : DateTime.Today.ToString("dd/MM/yyyy");
+    string _curPath = Context.Request.Path + Context.Request.QueryString;
+    var _userPerms = PermissionUtility.GetUserPermissions(_layoutDb, User);
+    var _layoutOpenShift = await StaffOperationsUtility.GetOpenPosShiftAsync(_layoutDb);
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BOLT BILLIARDS ADMIN POS</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="~/images/bolt-billiards-logo.png" />
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Admin POS CSS chuẩn Wireframe & Màu đen than - Neon Lime -->
+    <link rel="stylesheet" href="~/css/admin-pos.css" asp-append-version="true" />
+    <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bida-body">
+
+    <!-- ========================================================= -->
+    <!-- 1. [HEADER / TOPBAR] (Cố định trên cùng - Cao 60px)       -->
+    <!-- ========================================================= -->
+    <header class="bida-topbar">
+        <!-- Logo & Thương hiệu -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none px-2 py-1" id="sidebarMobileToggleBtn" aria-label="Mở menu điều hướng" style="border-radius: 2px !important;">
+                <i class="bi bi-list fs-5 text-white"></i>
+            </button>
+            <a class="bida-brand" asp-controller="@(User.IsInRole("Waiter") ? "Pos" : "Dashboard")" asp-action="Index" title="@(User.IsInRole("Waiter") ? "Sơ đồ bàn POS" : "Trang chủ tổng quan điều hành")">
+                <img src="@_adminLogo" alt="@_adminCfg.ClubName" />
+                <div>
+                    <div class="brand-text"><span style="color: var(--primary-neon);">BOLT</span> BILLIARDS</div>
+                    <div class="brand-sub">@_adminCfg.ClubName • POS</div>
+                </div>
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-bolt-outline btn-sm ms-2 d-none d-md-inline-flex text-nowrap" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 2px !important;" title="Xem trang chủ khách hàng">
+                <i class="bi bi-box-arrow-up-right"></i> Trang Khách
+            </a>
+        </div>
+
+        <!-- Trạng thái quán thời gian thực & Đồng hồ -->
+        <div class="d-none d-lg-flex align-items-center gap-3">
+            <!-- Đồng hồ thời gian thực và ca trực -->
+            @{
+                var _tbIsMorning = DateTime.Now.Hour >= 8 && DateTime.Now.Hour < 16;
+                var _tbShiftText = _tbIsMorning ? "(Ca Sáng)" : "(Ca Tối)";
+            }
+            <div class="status-pill">
+                <i class="bi bi-clock-history" style="color: var(--primary-neon);"></i>
+                <span id="posLiveClock" class="fw-semibold">@DateTime.Now.ToString("HH:mm:ss")</span>
+                <span style="color: var(--primary-neon);" id="posShiftName">@_tbShiftText</span>
+            </div>
+
+            <!-- Tình trạng bàn bida đang chơi (đồng bộ trực tiếp từ SQL Server) -->
+            <a asp-controller="Pos" asp-action="Index" class="status-pill text-decoration-none text-light" title="Mở Sơ đồ bàn">
+                <span class="indicator-dot"></span>
+                <span><strong>@_topbarPlayingTables/@_topbarTotalTables</strong> Bàn đang chơi</span>
+            </a>
+
+            @if (_layoutOpenShift != null)
+            {
+                <a asp-controller="Pos" asp-action="Index" class="status-pill text-decoration-none text-light border-warning border-opacity-50" title="Phiên két POS đang mở">
+                    <i class="bi bi-safe2-fill text-warning"></i>
+                    <span><strong>@_layoutOpenShift.ShiftName</strong> đang mở bởi <strong class="text-warning">@StaffOperationsUtility.FormatVietnameseRoleTitle(_layoutOpenShift.RoleName) @_layoutOpenShift.StaffName</strong></span>
+                </a>
+            }
+        </div>
+
+        <!-- Avatar & Tên tài khoản / Đăng xuất -->
+        <div class="d-flex align-items-center gap-2">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-dark dropdown-toggle d-flex align-items-center gap-2 border-0 bg-transparent text-white p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="avatar-badge" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                            @((User.Identity.Name ?? "U").Substring(0, 1).ToUpper())
+                        </div>
+                        @{
+                            var _cleanDisplayName = System.Text.RegularExpressions.Regex.Replace(User.Identity.Name ?? "Nhân sự", @"\s*\([^)]*\)\s*$", "").Trim();
+                        }
+                        <div class="text-start d-none d-sm-block">
+                            <div class="fw-semibold small" style="line-height: 1.2;">@_cleanDisplayName</div>
+                            <div style="font-size: 0.72rem; color: var(--primary-neon);">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span>👑 Quản trị viên (Admin)</span>
+                                }
+                                else if (User.IsInRole("Manager"))
+                                {
+                                    <span>⭐ Quản lý cơ sở (Manager)</span>
+                                }
+                                else if (User.IsInRole("Waiter"))
+                                {
+                                    <span>🎱 Nhân viên Phục vụ (Waiter)</span>
+                                }
+                                else
+                                {
+                                    <span>👤 Thu ngân POS (Cashier)</span>
+                                }
+                            </div>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow border-secondary border-opacity-50" style="border-radius: 2px !important;">
+                        <li class="dropdown-header text-uppercase text-secondary" style="font-size: 0.7rem;">Phiên làm việc</li>
+                        <li>
+                            <div class="px-3 py-1 small">
+                                <div class="text-light fw-bold">@_cleanDisplayName</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    @(User.IsInRole("Admin") ? "Toàn quyền quản trị hệ thống" : User.IsInRole("Manager") ? "Quyền quản lý điều hành cơ sở" : User.IsInRole("Waiter") ? "Phục vụ mở bàn & Order tại bàn (Khóa két POS)" : "Quyền thu ngân bán hàng POS")
+                                </div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
+                        <li>
+                            <a class="dropdown-item small" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalThongTinCaNhan">
+                                <i class="bi bi-person me-2 text-info"></i>Thông tin cá nhân
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item small" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalDoiMatKhau">
+                                <i class="bi bi-shield-lock me-2 text-warning"></i>Đổi mật khẩu
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item small" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-globe me-2 text-success"></i>Xem Web Vãng Lai
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
+                        <li>
+                            <form asp-controller="Login" asp-action="Logout" method="post" class="px-2">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm w-100 text-start d-flex align-items-center gap-2" style="border-radius: 2px !important;">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Login" asp-action="Login" class="btn btn-bolt-neon btn-sm" style="border-radius: 2px !important;">
+                    <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                </a>
+            }
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 2. [SIDEBAR MENU TRÁI] (Rộng 260px, cuộn dọc theo Wireframe)-->
+    <!-- ========================================================= -->
+    <aside class="bida-sidebar">
+        @{
+            bool _isAdmin = User.IsInRole("Admin");
+            bool _isAdminOrManager = _isAdmin || User.IsInRole("Manager");
+            bool _isCashierOrAbove = _isAdminOrManager || User.IsInRole("Cashier");
+        }
+        @if (_isCashierOrAbove)
+        {
+            <!-- NHÓM 0: TỔNG QUAN HỆ THỐNG (CHẶN WAITER; CASHIER CHỈ THẤY BÀN LÀM VIỆC THU NGÂN) -->
+            <div class="sidebar-heading">— @(_isAdminOrManager ? "TỔNG QUAN HỆ THỐNG" : "BÀN LÀM VIỆC CA TRỰC")</div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2" style="color: var(--primary-neon);"></i>
+                        <span>@(_isAdminOrManager ? "Trang chủ (Tổng quan)" : "Trang chủ (Thu ngân)")</span>
+                    </a>
+                </li>
+            </ul>
+        }
+
+        <!-- NHÓM 1: VẬN HÀNH & BÁN HÀNG -->
+        <div class="sidebar-heading">— VẬN HÀNH &amp; BÁN HÀNG</div>
+        <ul class="sidebar-menu">
+            @if (_userPerms.Contains(PermissionUtility.PosSales))
+            {
+                <li>
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pos" ? "active" : "")" asp-controller="Pos" asp-action="Index">
+                        <i class="bi bi-grid-3x3-gap-fill text-warning"></i>
+                        <span>Sơ đồ bàn (POS)</span>
+                    </a>
+                </li>
+            }
+            <li>
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Menu" ? "active" : "")" asp-controller="Menu" asp-action="Index">
+                    <i class="bi bi-cup-straw text-info"></i>
+                    <span>Thực đơn &amp; Dịch vụ</span>
+                </a>
+            </li>
+            <li>
+                <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/MySchedule", StringComparison.OrdinalIgnoreCase) ? "active" : "")" href="/MySchedule">
+                    <i class="bi bi-calendar2-week text-primary"></i>
+                    <span>Lịch trực &amp; Công cá nhân</span>
+                </a>
+            </li>
+            @if (_isCashierOrAbove)
+            {
+                <li>
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "active" : "")" asp-controller="Invoices" asp-action="Index">
+                        <i class="bi bi-receipt text-success"></i>
+                        <span>Hóa đơn &amp; Thu ngân</span>
+                    </a>
+                </li>
+            }
+        </ul>
+
+        @if (_isAdminOrManager || _userPerms.Contains(PermissionUtility.StockImport))
+        {
+            <!-- NHÓM 2: QUẢN LÝ HÀNG HÓA (Ẩn hoàn toàn khỏi Cashier/Waiter trừ khi được cấp quyền kho) -->
+            <div class="sidebar-heading">— QUẢN LÝ HÀNG HÓA</div>
+            <ul class="sidebar-menu">
+                @if (_isAdminOrManager)
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index">
+                            <i class="bi bi-folder2-open" style="color: var(--primary-neon);"></i>
+                            <span>Danh mục hàng hóa</span>
+                        </a>
+                    </li>
+                }
+                @if (_userPerms.Contains(PermissionUtility.StockImport))
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Inventory" ? "active" : "")" asp-controller="Inventory" asp-action="Index">
+                            <i class="bi bi-box-seam" style="color: #60a5fa;"></i>
+                            <span>Kho &amp; Nhập hàng</span>
+                        </a>
+                    </li>
+                }
+                @if (_isAdminOrManager)
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tables" ? "active" : "")" asp-controller="Tables" asp-action="Index">
+                            <i class="bi bi-gear-wide-connected" style="color: #c084fc;"></i>
+                            <span>Quản lý Bàn &amp; Giá</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_isCashierOrAbove)
+        {
+            <!-- NHÓM 3: HỘI VIÊN & GIẢI ĐẤU (CHẶN WAITER; CASHIER CHỈ XEM KHÁCH HÀNG & VIP) -->
+            <div class="sidebar-heading">— HỘI VIÊN &amp; GIẢI ĐẤU</div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index">
+                        <i class="bi bi-award-fill text-warning"></i>
+                        <span>Khách hàng &amp; VIP</span>
+                    </a>
+                </li>
+                @if (_isAdminOrManager)
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tournaments" ? "active" : "")" asp-controller="Tournaments" asp-action="Index">
+                            <i class="bi bi-trophy-fill text-danger"></i>
+                            <span>Giải đấu giao lưu</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <!-- NHÓM 4: QUẢN TRỊ & BÁO CÁO (THEO MA TRẬN QUYỀN) -->
+        @if (_isAdminOrManager || _userPerms.Contains(PermissionUtility.HrManagement) || _userPerms.Contains(PermissionUtility.ViewReports))
+        {
+            <div class="sidebar-heading">— QUẢN TRỊ &amp; BÁO CÁO</div>
+            <ul class="sidebar-menu">
+                @if (_userPerms.Contains(PermissionUtility.HrManagement))
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Staff" ? "active" : "")" asp-controller="Staff" asp-action="Index">
+                            <i class="bi bi-people-fill text-primary"></i>
+                            <span>Nhân sự &amp; Phân ca</span>
+                        </a>
+                    </li>
+                }
+                @if (_userPerms.Contains(PermissionUtility.ViewReports))
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index">
+                            <i class="bi bi-bar-chart-line-fill text-success"></i>
+                            <span>Doanh thu &amp; Báo cáo</span>
+                        </a>
+                    </li>
+                }
+                @if (_isAdminOrManager)
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AiAssistant" ? "active" : "")" asp-controller="AiAssistant" asp-action="Index">
+                            <i class="bi bi-robot" style="color: var(--primary-neon);"></i>
+                            <span>AI Trợ lý Bida</span>
+                        </a>
+                    </li>
+                }
+                @if (_isAdmin)
+                {
+                    <li>
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index">
+                            <i class="bi bi-sliders text-info"></i>
+                            <span>Cài đặt hệ thống</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+    <div class="bida-sidebar-backdrop" id="bidaSidebarBackdrop"></div>
+
+    <!-- ========================================================= -->
+    <!-- 3. [VÙNG LÀM VIỆC CHÍNH - MAIN CONTENT]                   -->
+    <!-- ========================================================= -->
+    <main class="bida-main-content">
+        @RenderBody()
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 4. [FOOTER / STATUS BAR] (Dưới cùng theo Wireframe)       -->
+    <!-- ========================================================= -->
+    <footer class="bida-statusbar">
+        <div class="statusbar-item">
+            <i class="bi bi-hdd-network text-success"></i>
+            <span><strong>Bida HUB v1.0</strong> • ASP.NET Core MVC (Đồng bộ thời gian thực)</span>
+        </div>
+        <div class="statusbar-item d-none d-md-inline-flex">
+            <span>Máy in Bill: Sẵn sàng</span>
+            <span class="indicator-dot"></span>
+        </div>
+        @{
+            var _nowHr = DateTime.Now.Hour;
+            var _isMorning = _nowHr >= 8 && _nowHr < 16;
+            var _initShiftName = _isMorning ? "Ca Sáng" : "Ca Tối";
+            var _initShiftWin = _isMorning ? "(08:00 - 15:59)" : "(16:00 - 23:59)";
+        }
+        <div class="statusbar-item">
+            <span>Ca trực: <strong style="color: var(--primary-neon);" id="statusCaTruc">@_initShiftName</strong> <span id="statusCaTrucDetail">@_initShiftWin</span></span>
+            @if (_layoutOpenShift != null)
+            {
+                <span class="ms-2 text-warning">• Đang cầm két: <strong>@StaffOperationsUtility.FormatVietnameseRoleTitle(_layoutOpenShift.RoleName) @_layoutOpenShift.StaffName</strong> (@_layoutOpenShift.OpenedAt.ToString("HH:mm"))</span>
+            }
+            else
+            {
+                <span class="ms-2 text-muted">• Két POS: Chưa mở ca</span>
+            }
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL THÔNG TIN CÁ NHÂN CHUYÊN NGHIỆP (ĐỒNG BỘ TÀI KHOẢN ĐANG ĐĂNG NHẬP) -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="modalThongTinCaNhan" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content text-light">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-person-badge-fill text-info fs-5"></i>
+                        <div>
+                            <h5 class="modal-title font-heading fw-bold mb-0">HỒ SƠ TÀI KHOẢN CÁ NHÂN</h5>
+                            <div class="small text-muted">Cập nhật họ tên, số điện thoại và email nhận mật khẩu của tài khoản đang đăng nhập</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-controller="Login" asp-action="UpdateProfile" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@_curPath" />
+                    <div class="modal-body">
+                        <div class="row g-4 align-items-center">
+                            <div class="col-md-4 text-center">
+                                <div class="detail-avatar-frame mb-3" style="width: 112px; height: 112px;">
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold"
+                                         style="background: linear-gradient(135deg,#a6ff00,#52b700); color: #05080c; font-size: 2.8rem; font-family: 'Montserrat', sans-serif;">
+                                        @_curFullName.Substring(0, 1).ToUpper()
+                                    </div>
+                                </div>
+                                <div class="fw-bold text-white fs-6 mb-1">@_curFullName</div>
+                                <div class="mb-2"><span class="badge bg-black border border-info text-info font-monospace">@@@_curUsername</span></div>
+                                <div class="badge @(User.IsInRole("Admin") ? "bg-danger text-light" : User.IsInRole("Manager") ? "bg-warning text-dark fw-bold" : "bg-info text-dark fw-bold") px-2 py-1">
+                                    @(User.IsInRole("Admin") ? "👑 Quản trị viên (Admin)" : User.IsInRole("Manager") ? "⭐ Quản lý cơ sở (Manager)" : User.IsInRole("Waiter") ? "🎱 Phục vụ (Waiter)" : "👤 Thu ngân (Cashier)")
+                                </div>
+                                <div class="small text-muted mt-3 pt-2 border-top border-secondary border-opacity-25">
+                                    <i class="bi bi-calendar-check text-warning me-1"></i>Ngày tạo: <strong class="text-light">@_curJoined</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-section-title"><i class="bi bi-pencil text-info"></i> Thông tin liên hệ</div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-uppercase text-muted">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" name="fullName" class="form-control form-control-bolt fw-semibold" value="@_curFullName" required />
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-uppercase text-muted">Tên đăng nhập</label>
+                                        <input type="text" class="form-control form-control-bolt font-monospace text-info" value="@_curUsername" readonly />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-uppercase text-muted">Số điện thoại</label>
+                                        <input type="text" name="phoneNumber" class="form-control form-control-bolt font-monospace" value="@_curPhone" placeholder="VD: 0901234567" />
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label small fw-bold text-uppercase text-muted">Email (nhận mật khẩu khi quên) <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control form-control-bolt" value="@_curEmail" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-outline-warning btn-sm action-btn-labeled" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#modalDoiMatKhau">
+                            <i class="bi bi-shield-lock"></i><span>Chuyển sang Đổi mật khẩu</span>
+                        </button>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm px-4">
+                                <i class="bi bi-check-lg"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL ĐỔI MẬT KHẨU CHUYÊN NGHIỆP (CÓ NÚT QUÊN MẬT KHẨU GỬI QUA EMAIL)    -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="modalDoiMatKhau" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-accent-warning text-light">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-lock-fill text-warning fs-5"></i>
+                        <div>
+                            <h5 class="modal-title font-heading fw-bold mb-0">THAY ĐỔI MẬT KHẨU ĐĂNG NHẬP</h5>
+                            <div class="small text-muted">Bảo vệ tài khoản <strong class="text-info font-monospace">@@@_curUsername</strong> bằng mật khẩu mạnh</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-controller="Login" asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@_curPath" />
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                            <input type="password" name="currentPassword" class="form-control form-control-bolt" placeholder="Nhập mật khẩu hiện tại..." required />
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="small text-muted">Không nhớ mật khẩu cũ?</span>
+                                <a asp-controller="Login" asp-action="ForgotPassword" class="small text-warning fw-semibold text-decoration-none">
+                                    <i class="bi bi-envelope-paper-fill me-1"></i>Quên mật khẩu? Gửi về Email →
+                                </a>
+                            </div>
+                        </div>
+                        <div class="form-section-title mt-3"><i class="bi bi-key text-info"></i> Thiết lập mật khẩu mới</div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Mật khẩu mới <span class="text-danger">*</span></label>
+                            <input type="password" name="newPassword" class="form-control form-control-bolt" placeholder="Tối thiểu 6 ký tự..." minlength="6" required />
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                            <input type="password" name="confirmPassword" class="form-control form-control-bolt" placeholder="Nhập lại mật khẩu mới..." minlength="6" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Cập nhật mật khẩu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ô CHAT AI RÚT GỌN CỐ ĐỊNH GÓC DƯỚI PHẢI (CHỈ CÓ CHAT) -->
+    @if (User.Identity != null && User.Identity.IsAuthenticated && !string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "AiAssistant", StringComparison.OrdinalIgnoreCase))
+    {
+        bool _mcAdmin = User.IsInRole("Admin");
+        bool _mcManager = !_mcAdmin && User.IsInRole("Manager");
+        bool _mcCashier = !_mcAdmin && !_mcManager && User.IsInRole("Cashier");
+        bool _mcWaiter = !_mcAdmin && !_mcManager && !_mcCashier;
+        bool _mcRev = (_mcAdmin || _mcManager) && _userPerms.Contains(PermissionUtility.ViewReports);
+        bool _mcStock = (_mcAdmin || _mcManager) && _userPerms.Contains(PermissionUtility.StockImport);
+        bool _mcHr = (_mcAdmin || _mcManager) && _userPerms.Contains(PermissionUtility.HrManagement);
+        string _mcScopeBadge = _mcAdmin
+            ? "👑 Toàn quyền AI • Dữ liệu & lịch sử toàn CLB"
+            : _mcManager
+                ? $"⭐ Chế độ Quản lý • Bàn, Kho, Giải, Phân ca ({(_mcRev ? "Có Doanh thu" : "Ẩn Doanh thu/Lãi")})"
+                : _mcCashier
+                    ? "👤 Chế độ Thu ngân • Bàn, Bill mở, VIP/Tủ đồ, Ca POS (Khóa Kho & Doanh thu)"
+                    : "🎱 Chế độ Phục vụ (Waiter) • Bàn trống, Menu giá bán, Lịch trực của tôi";
+        string _mcPlaceholder = _mcWaiter
+            ? "Hỏi bàn trống, menu giá bán, bảng giá, lịch trực của tôi..."
+            : _mcCashier
+                ? "Hỏi bàn trống, bill mở bàn, VIP/tủ đồ, ca trực POS..."
+                : "Hỏi nghiệp vụ bất kỳ...";
+
+        <div class="admin-mini-chat" id="adminMiniChatWrap">
+            <button type="button" class="admin-mini-toggle" id="adminMiniChatToggle" title="Trợ lý AI BOLT (Chat nhanh)">
+                <i class="bi bi-chat-dots" id="adminMiniChatIcon"></i>
+            </button>
+
+            <div class="admin-mini-popup" id="adminMiniChatPopup">
+                <div class="admin-mini-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-robot" style="color: var(--primary-neon); font-size: 1rem;"></i>
+                        <span class="fw-bold text-white small font-heading" id="adminMiniHeaderTitle">AI Trợ Lý BOLT</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" id="adminMiniSessionsBtn" style="font-size: 0.68rem;" title="Phiên hội thoại đã lưu">
+                            <i class="bi bi-clock-history me-1"></i>Phiên lưu (<span id="adminMiniSessionsCount">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" id="adminMiniQuickBtn" style="font-size: 0.68rem;" title="Tổng hợp câu hỏi theo mục">
+                            <i class="bi bi-lightning-charge me-1"></i>Câu hỏi nhanh
+                        </button>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                        {
+                            <a asp-controller="AiAssistant" asp-action="Index" class="text-info small text-decoration-none ms-1" title="Mở trang AI đầy đủ">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        }
+                        <button type="button" class="btn-close btn-close-white btn-sm ms-1" id="adminMiniChatClose" style="font-size: 0.7rem;"></button>
+                    </div>
+                </div>
+                <div id="adminMiniRoleBar" class="admin-mini-role-bar" title="@_mcScopeBadge">
+                    @if (_mcAdmin)
+                    {
+                        <span class="admin-mini-chip role-admin">👑 Toàn quyền AI</span>
+                        <span class="admin-mini-chip scope-allow">✓ Bàn, Kho &amp; MAC, Giải đấu</span>
+                        <span class="admin-mini-chip scope-allow">✓ Doanh thu, Nhân sự &amp; Lịch sử toàn CLB</span>
+                    }
+                    else if (_mcManager)
+                    {
+                        <span class="admin-mini-chip role-manager">⭐ Chế độ Quản lý</span>
+                        <span class="admin-mini-chip scope-allow">✓ Bàn, Giải &amp; VIP</span>
+                        @if (_mcStock)
+                        {
+                            <span class="admin-mini-chip scope-allow">✓ Kho &amp; MAC</span>
+                        }
+                        else
+                        {
+                            <span class="admin-mini-chip scope-lock">🔒 Ẩn Kho MAC</span>
+                        }
+                        @if (_mcHr)
+                        {
+                            <span class="admin-mini-chip scope-allow">✓ Nhân sự</span>
+                        }
+                        @if (_mcRev)
+                        {
+                            <span class="admin-mini-chip scope-allow">✓ Doanh thu</span>
+                        }
+                        else
+                        {
+                            <span class="admin-mini-chip scope-lock">🔒 Ẩn Doanh thu/Lãi</span>
+                        }
+                    }
+                    else if (_mcCashier)
+                    {
+                        <span class="admin-mini-chip role-cashier">👤 Chế độ Thu ngân</span>
+                        <span class="admin-mini-chip scope-allow">✓ Bàn, Đặt trước &amp; Bill</span>
+                        <span class="admin-mini-chip scope-allow">✓ VIP, Tủ đồ &amp; Ca POS</span>
+                        <span class="admin-mini-chip scope-lock">🔒 Ẩn Kho MAC, Giải đấu &amp; Báo cáo</span>
+                    }
+                    else
+                    {
+                        <span class="admin-mini-chip role-waiter">🎱 Chế độ Phục vụ (Waiter)</span>
+                        <span class="admin-mini-chip scope-allow">✓ Bàn trống</span>
+                        <span class="admin-mini-chip scope-allow">✓ Menu giá bán</span>
+                        <span class="admin-mini-chip scope-allow">✓ Lịch trực cá nhân</span>
+                        <span class="admin-mini-chip scope-lock">🔒 Khóa Doanh thu, Kho, Giải, VIP &amp; Thu ngân</span>
+                    }
+                </div>
+
+                <!-- Vùng hiển thị chính + Lớp phủ Câu hỏi nhanh & Phiên đã lưu -->
+                <div class="admin-mini-stage">
+                    <div class="admin-mini-quick-panel d-none" id="adminMiniSessionsPanel">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25">
+                            <span class="small fw-bold text-info text-uppercase" style="font-size: 0.68rem;">
+                                <i class="bi bi-clock-history me-1"></i>Phiên hội thoại đã lưu
+                            </span>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-outline-info btn-sm py-0 px-2 fw-bold" id="adminMiniNewSessionBtn" style="font-size: 0.68rem;">
+                                    <i class="bi bi-plus-lg me-1"></i>Phiên mới
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="adminMiniSessionsCloseBtn" style="font-size: 0.68rem;">Đóng</button>
+                            </div>
+                        </div>
+                        <div id="adminMiniSessionsList" class="d-flex flex-column gap-1"></div>
+                    </div>
+                    <div class="admin-mini-quick-panel d-none" id="adminMiniQuickPanel">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25">
+                            <span class="small fw-bold text-warning text-uppercase" style="font-size: 0.68rem;">
+                                <i class="bi bi-lightning-charge-fill me-1"></i>Câu hỏi nhanh đúng quyền
+                            </span>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="adminMiniQuickCloseBtn" style="font-size: 0.68rem;">Đóng</button>
+                        </div>
+
+                        <div class="admin-mini-quick-group">
+                            <div class="admin-mini-quick-title"><i class="bi bi-grid-3x3-gap me-1"></i>Sơ đồ Bàn &amp; Phục vụ</div>
+                            <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Hiện còn bao nhiêu bàn trống và đang chơi?">Bàn trống &amp; công suất các khu vực?</button>
+                            @if (!_mcWaiter)
+                            {
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Danh sách lịch đặt bàn trước chờ Check-in?">Lịch đặt bàn chờ Check-in hôm nay?</button>
+                            }
+                            <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Bàn nào đang bảo trì và tình trạng ca POS quầy?">Bàn bảo trì &amp; trạng thái phục vụ?</button>
+                        </div>
+
+                        @if (_mcRev)
+                        {
+                            <div class="admin-mini-quick-group">
+                                <div class="admin-mini-quick-title"><i class="bi bi-bar-chart-line me-1"></i>Doanh thu &amp; Báo cáo</div>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Phân tích doanh thu hôm nay, tháng này và lợi nhuận gộp?">Doanh thu &amp; lợi nhuận hôm nay / tháng này?</button>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Thống kê hóa đơn đang mở và cơ cấu tiền mặt / VietQR?">Hóa đơn đang mở &amp; Tiền mặt / VietQR?</button>
+                            </div>
+                        }
+                        else if (!_mcWaiter)
+                        {
+                            <div class="admin-mini-quick-group">
+                                <div class="admin-mini-quick-title"><i class="bi bi-receipt me-1"></i>Hóa đơn đang mở bàn</div>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Danh sách hóa đơn đang mở bàn hiện tại?">Hóa đơn đang mở bàn hiện tại?</button>
+                            </div>
+                        }
+
+                        <div class="admin-mini-quick-group">
+                            <div class="admin-mini-quick-title"><i class="bi bi-cup-straw me-1"></i>@(_mcStock ? "Kho, Thực đơn & Bảng giá" : "Thực đơn Bán hàng & Bảng giá")</div>
+                            @if (_mcStock)
+                            {
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Cảnh báo tồn kho sắp hết và món F&amp;B bán chạy?">Cảnh báo tồn kho &amp; món bán chạy?</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Thực đơn món F&amp;B bán chạy và giá bán hiện tại?">Thực đơn bán chạy &amp; giá bán món?</button>
+                            }
+                            <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Bảng giá khung ngày tối và mã khuyến mãi đang chạy?">Bảng giá bàn ngày/tối &amp; khuyến mãi?</button>
+                        </div>
+
+                        @if (_mcAdmin || _mcManager)
+                        {
+                            <div class="admin-mini-quick-group">
+                                <div class="admin-mini-quick-title"><i class="bi bi-trophy me-1"></i>Giải đấu, VIP &amp; Nhân sự</div>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Tình hình tất cả giải đấu và tỷ số hiện tại?">Tình hình các giải đấu CLB hiện nay?</button>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Thống kê hội viên VIP, cơ gửi và tủ đồ locker?">Hội viên VIP, cơ gửi &amp; tủ đồ?</button>
+                                @if (_mcHr)
+                                {
+                                    <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Ca trực hiện tại, lịch phân ca và hướng dẫn quy trình POS?">Ca trực hôm nay &amp; quy trình vận hành?</button>
+                                }
+                            </div>
+                        }
+                        else if (_mcCashier)
+                        {
+                            <div class="admin-mini-quick-group">
+                                <div class="admin-mini-quick-title"><i class="bi bi-award me-1"></i>Hội viên VIP &amp; Ca quầy Thu ngân</div>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Thống kê hội viên VIP, cơ gửi và tủ đồ locker?">Hội viên VIP, cơ gửi &amp; tủ đồ?</button>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Ca trực POS hiện tại và hướng dẫn quy trình Mở/Kết ca?">Ca POS quầy &amp; quy trình Mở/Kết ca?</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="admin-mini-quick-group">
+                                <div class="admin-mini-quick-title"><i class="bi bi-calendar2-week me-1"></i>Lịch trực của tôi &amp; Quy trình Waiter</div>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Lịch trực cá nhân của tôi và trạng thái ca POS quầy?">Lịch trực của tôi &amp; ca POS quầy?</button>
+                                <button type="button" class="admin-mini-quick-item js-mini-q" data-q="Hướng dẫn quy trình Waiter mở bàn và gọi món POS?">Quy trình Waiter mở bàn &amp; gọi món?</button>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="admin-mini-body" id="adminMiniChatBody">
+                        <div class="admin-mini-msg bot">Đang kết nối trợ lý AI...</div>
+                    </div>
+                </div>
+                <form class="admin-mini-footer" id="adminMiniChatForm">
+                    <input type="text" id="adminMiniChatInput" class="form-control form-control-sm bg-black text-light border-secondary" placeholder="@_mcPlaceholder" autocomplete="off" />
+                    <button type="submit" class="btn btn-bolt-neon btn-sm px-2" title="Gửi">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <!-- MODAL XÁC NHẬN TRUNG TÂM THAY CHO POPUP TRÌNH DUYỆT (TONE XANH / ĐỎ THEO MỨC ĐỘ, ĐÈ LÊN MODAL ĐANG MỞ) -->
+    <div class="modal fade" id="boltConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+            <div class="modal-content bolt-confirm-content tone-danger text-light shadow-lg" id="boltConfirmContent" style="border-radius: 2px !important;">
+                <div class="modal-header py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger" id="boltConfirmIcon"></i>
+                        <h5 class="modal-title font-heading fw-bold mb-0 fs-6 text-white" id="boltConfirmTitle">XÁC NHẬN THAO TÁC</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body py-3 small text-light" id="boltConfirmMessage" style="line-height: 1.55;"></div>
+                <div class="modal-footer border-secondary border-opacity-25 py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Đóng / Hủy</button>
+                    <button type="button" class="btn btn-danger btn-sm px-4 fw-bold" id="boltConfirmOkBtn">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS & SignalR Real-Time -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+
+    <!-- Fixed Top-Right Toast Notifications & SignalR Container (Không đẩy layout / không giật cuộn trang) -->
+    <div class="toast-container position-fixed end-0 p-3" id="boltAdminToastHost" style="top: 66px; z-index: 9999; max-width: 400px;">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-success shadow-lg mb-2" role="alert" style="border-radius: 2px;" data-bs-delay="5500">
+                <div class="toast-header bg-black text-success border-secondary border-opacity-50 py-1">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <strong class="me-auto small">Thành công</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">
+                    <div>@TempData["SuccessMessage"]</div>
+                    @if (TempData["PrintInvoiceId"] != null)
+                    {
+                        <div class="mt-2">
+                            <a asp-controller="Invoices" asp-action="Print" asp-route-id="@TempData["PrintInvoiceId"]" target="_blank" class="btn btn-bolt-neon btn-sm fw-bold py-1">
+                                <i class="bi bi-printer me-1"></i>In Bill Nhiệt K80
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-danger shadow-lg mb-2" role="alert" style="border-radius: 2px;" data-bs-delay="6500">
+                <div class="toast-header bg-black text-danger border-secondary border-opacity-50 py-1">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong class="me-auto small">Lưu ý / Chưa hoàn tất</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">@TempData["ErrorMessage"]</div>
+            </div>
+        }
+        <div id="liveSignalrToast" class="toast bg-dark text-white border border-warning shadow-lg" role="alert" style="border-radius: 2px;">
+            <div class="toast-header bg-black text-white border-secondary border-opacity-50 py-1">
+                <i class="bi bi-bell text-warning me-2"></i>
+                <strong class="me-auto small" id="toastSignalTitle">Thông báo hệ thống</strong>
+                <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body small py-2" id="toastSignalBody"></div>
+        </div>
+    </div>
+
+    <!-- Script giữ nguyên vị trí cuộn trang sau submit, xác nhận modal trung tâm xanh/đỏ, auto-hide toast, đồng hồ và SignalR -->
+    <script>
+        (function () {
+            function saveBoltAdminScroll(explicitY) {
+                try {
+                    const activeTabBtn = document.querySelector('.nav-pills-bolt .nav-link.active[data-bs-target], .bolt-tour-pills .nav-link.active[data-bs-target]');
+                    sessionStorage.setItem('bolt_admin_scroll', JSON.stringify({
+                        basePath: location.pathname,
+                        y: typeof explicitY === 'number' ? explicitY : window.scrollY,
+                        activeTab: activeTabBtn ? activeTabBtn.getAttribute('data-bs-target') : null
+                    }));
+                } catch {}
+            }
+            window.saveBoltAdminScroll = saveBoltAdminScroll;
+
+            try {
+                const raw = sessionStorage.getItem('bolt_admin_scroll');
+                if (raw) {
+                    sessionStorage.removeItem('bolt_admin_scroll');
+                    const data = JSON.parse(raw);
+                    if (data && data.basePath === location.pathname && typeof data.y === 'number') {
+                        if (data.activeTab && !location.search.includes('tab=')) {
+                            const tabBtn = document.querySelector(`.nav-pills-bolt .nav-link[data-bs-target="${data.activeTab}"], .bolt-tour-pills .nav-link[data-bs-target="${data.activeTab}"]`);
+                            if (tabBtn && typeof bootstrap !== 'undefined') {
+                                bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+                            }
+                        }
+                        window.scrollTo({ top: data.y, behavior: 'instant' });
+                        requestAnimationFrame(() => window.scrollTo({ top: data.y, behavior: 'instant' }));
+                        window.addEventListener('load', () => window.scrollTo({ top: data.y, behavior: 'instant' }), { once: true });
+                    }
+                }
+            } catch {}
+
+            window.showBoltAdminToast = function (message, isError) {
+                const host = document.getElementById('boltAdminToastHost');
+                if (!host || !message) return;
+                const el = document.createElement('div');
+                el.className = `toast bg-dark text-white border ${isError ? 'border-danger' : 'border-success'} shadow-lg mb-2`;
+                el.setAttribute('role', 'alert');
+                el.style.borderRadius = '2px';
+                const hdr = document.createElement('div');
+                hdr.className = `toast-header bg-black ${isError ? 'text-danger' : 'text-success'} border-secondary border-opacity-50 py-1`;
+                hdr.innerHTML = `<i class="bi ${isError ? 'bi-exclamation-triangle' : 'bi-check-circle'} me-2"></i><strong class="me-auto small">${isError ? 'Lưu ý / Chưa hoàn tất' : 'Thành công'}</strong><button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>`;
+                const body = document.createElement('div');
+                body.className = 'toast-body small py-2';
+                body.textContent = message;
+                el.appendChild(hdr);
+                el.appendChild(body);
+                host.prepend(el);
+                if (typeof bootstrap !== 'undefined') {
+                    const inst = new bootstrap.Toast(el, { delay: isError ? 6000 : 4500 });
+                    el.addEventListener('hidden.bs.toast', () => el.remove(), { once: true });
+                    inst.show();
+                }
+            };
+
+            // Modal xác nhận trung tâm tone xanh (tích cực) / đỏ (nghiêm trọng), hỗ trợ đè lên modal khác
+            const confirmModalEl = document.getElementById('boltConfirmModal');
+            const confirmContent = document.getElementById('boltConfirmContent');
+            const confirmIcon = document.getElementById('boltConfirmIcon');
+            const confirmTitle = document.getElementById('boltConfirmTitle');
+            const confirmMsg = document.getElementById('boltConfirmMessage');
+            const confirmOkBtn = document.getElementById('boltConfirmOkBtn');
+            const confirmCancelBtn = confirmModalEl?.querySelector('[data-bs-dismiss="modal"]');
+            let pendingForm = null;
+            let pendingSubmitter = null;
+            let pendingCallback = null;
+            let pendingScrollY = 0;
+
+            confirmModalEl?.addEventListener('show.bs.modal', function () {
+                const hasUnderlyingModal = document.querySelectorAll('.modal.show').length > 0;
+                if (hasUnderlyingModal) {
+                    requestAnimationFrame(() => {
+                        const backdrops = document.querySelectorAll('.modal-backdrop');
+                        const topBackdrop = backdrops[backdrops.length - 1];
+                        if (topBackdrop) topBackdrop.classList.add('bolt-confirm-backdrop');
+                    });
+                }
+            });
+
+            confirmModalEl?.addEventListener('shown.bs.modal', function () {
+                const openModals = document.querySelectorAll('.modal.show');
+                if (openModals.length > 1) {
+                    const backdrops = document.querySelectorAll('.modal-backdrop');
+                    const topBackdrop = backdrops[backdrops.length - 1];
+                    if (topBackdrop) topBackdrop.classList.add('bolt-confirm-backdrop');
+                }
+            });
+
+            confirmModalEl?.addEventListener('hidden.bs.modal', function () {
+                pendingForm = null;
+                pendingSubmitter = null;
+                pendingCallback = null;
+                if (confirmOkBtn) {
+                    confirmOkBtn.disabled = false;
+                }
+                if (document.querySelectorAll('.modal.show').length > 0) {
+                    document.body.classList.add('modal-open');
+                }
+            });
+
+            window.showBoltConfirmModal = function (opts) {
+                if (!confirmModalEl || typeof bootstrap === 'undefined') return false;
+                const isDanger = !opts || opts.tone !== 'success';
+                confirmContent.classList.remove('tone-danger', 'tone-success');
+                confirmContent.classList.add(isDanger ? 'tone-danger' : 'tone-success');
+                confirmIcon.className = isDanger
+                    ? 'bi bi-exclamation-triangle-fill fs-5 text-danger'
+                    : 'bi bi-check-circle-fill fs-5 text-success';
+                confirmTitle.textContent = (opts && opts.title) || (isDanger ? 'CẢNH BÁO THAO TÁC' : 'XÁC NHẬN HOÀN TẤT');
+                confirmMsg.textContent = (opts && opts.message) || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+                confirmOkBtn.className = isDanger
+                    ? 'btn btn-danger btn-sm px-4 fw-bold text-white'
+                    : 'btn btn-bolt-neon btn-sm px-4 fw-bold text-dark';
+                confirmOkBtn.textContent = (opts && opts.okText) || (isDanger ? 'Xác nhận thực hiện' : 'Đồng ý & Hoàn tất');
+                confirmOkBtn.disabled = false;
+                if (opts && typeof opts.onConfirm === 'function') {
+                    pendingForm = null;
+                    pendingSubmitter = null;
+                    pendingCallback = opts.onConfirm;
+                    pendingScrollY = window.scrollY;
+                } else if (!pendingForm) {
+                    pendingCallback = null;
+                }
+                bootstrap.Modal.getOrCreateInstance(confirmModalEl).show();
+                return true;
+            };
+
+            window.showBoltConfirm = function (message, tone, onConfirm, title, okText) {
+                return window.showBoltConfirmModal({
+                    title: title || (tone === 'success' ? 'XÁC NHẬN THAO TÁC' : 'XÁC NHẬN XÓA / CẢNH BÁO'),
+                    message: message,
+                    tone: tone || 'danger',
+                    okText: okText,
+                    onConfirm: onConfirm
+                });
+            };
+
+            confirmOkBtn?.addEventListener('click', async function () {
+                if (typeof pendingCallback === 'function') {
+                    const cb = pendingCallback;
+                    const origText = confirmOkBtn.textContent;
+                    pendingCallback = null;
+                    pendingForm = null;
+                    confirmOkBtn.disabled = true;
+                    confirmOkBtn.textContent = 'Đang xử lý...';
+                    try {
+                        await cb();
+                    } finally {
+                        confirmOkBtn.disabled = false;
+                        confirmOkBtn.textContent = origText;
+                        if (confirmModalEl.classList.contains('show')) {
+                            bootstrap.Modal.getInstance(confirmModalEl)?.hide();
+                        }
+                    }
+                    return;
+                }
+                if (!pendingForm) return;
+                const frm = pendingForm;
+                const sub = pendingSubmitter;
+                const sy = pendingScrollY;
+                pendingForm = null;
+                pendingSubmitter = null;
+                bootstrap.Modal.getInstance(confirmModalEl)?.hide();
+                frm.dataset.confirmed = '1';
+                saveBoltAdminScroll(sy);
+                if (typeof frm.requestSubmit === 'function' && sub && frm.contains(sub)) {
+                    frm.requestSubmit(sub);
+                } else {
+                    frm.submit();
+                }
+            });
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form) return;
+
+                const confirmText = form.getAttribute('data-confirm');
+                if (confirmText && form.dataset.confirmed !== '1') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    pendingCallback = null;
+                    pendingForm = form;
+                    pendingSubmitter = e.submitter || null;
+                    pendingScrollY = window.scrollY;
+                    const tone = form.getAttribute('data-confirm-tone') || 'danger';
+                    const title = form.getAttribute('data-confirm-title') || (tone === 'success' ? 'XÁC NHẬN THAO TÁC' : 'CẢNH BÁO XÁC NHẬN');
+                    window.showBoltConfirmModal({ title, message: confirmText, tone });
+                    return false;
+                }
+
+                if (form.method && form.method.toLowerCase() === 'post' && !form.hasAttribute('data-ajax-no-scroll-save')) {
+                    saveBoltAdminScroll();
+                }
+            });
+
+            document.querySelectorAll('#boltAdminToastHost .toast.show').forEach(el => {
+                const t = new bootstrap.Toast(el, { delay: 5500 });
+                t.show();
+            });
+        })();
+
+        if (typeof signalR !== 'undefined') {
+            const bidaConn = new signalR.HubConnectionBuilder().withUrl('/bidahub').withAutomaticReconnect().build();
+            bidaConn.on('ReceiveBidaEvent', function (ev) {
+                if (!ev) return;
+                const tEl = document.getElementById('toastSignalTitle');
+                const bEl = document.getElementById('toastSignalBody');
+                const toastEl = document.getElementById('liveSignalrToast');
+                if (tEl && bEl && toastEl) {
+                    tEl.textContent = ev.title || 'Thông báo POS';
+                    bEl.innerHTML = (ev.message || '') + (ev.targetUrl ? ` <a href="${ev.targetUrl}" class="text-warning fw-bold ms-1">Mở ngay →</a>` : '');
+                    new bootstrap.Toast(toastEl, { delay: 9500 }).show();
+                }
+                window.dispatchEvent(new CustomEvent('bolt:bida-event', { detail: ev }));
+            });
+            bidaConn.start().catch(() => {});
+        }
+        function updatePosClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeStr = `${hours}:${minutes}:${seconds}`;
+
+            const clockEl = document.getElementById('posLiveClock');
+            if (clockEl) clockEl.textContent = timeStr;
+
+            // Xác định ca trực chuẩn 2 ca của CLB: Ca Sáng (08:00 - 15:59) & Ca Tối (16:00 - 23:59)
+            let shift = "Ca Tối";
+            let shiftDetail = "(16:00 - 23:59)";
+            const h = now.getHours();
+            if (h >= 8 && h < 16) {
+                shift = "Ca Sáng";
+                shiftDetail = "(08:00 - 15:59)";
+            }
+
+            const shiftEl = document.getElementById('posShiftName');
+            if (shiftEl) shiftEl.textContent = `(${shift})`;
+            const statusCaEl = document.getElementById('statusCaTruc');
+            if (statusCaEl) statusCaEl.textContent = shift;
+            const statusCaDetailEl = document.getElementById('statusCaTrucDetail');
+            if (statusCaDetailEl) statusCaDetailEl.textContent = shiftDetail;
+        }
+
+        setInterval(updatePosClock, 1000);
+        updatePosClock();
+
+        (function () {
+            const btn = document.getElementById('sidebarMobileToggleBtn');
+            const bd = document.getElementById('bidaSidebarBackdrop');
+            btn?.addEventListener('click', () => document.body.classList.toggle('sidebar-mobile-open'));
+            bd?.addEventListener('click', () => document.body.classList.remove('sidebar-mobile-open'));
+        })();
+
+        // Chat AI rút gọn góc dưới phải
+        (function () {
+            const toggleBtn = document.getElementById('adminMiniChatToggle');
+            const closeBtn = document.getElementById('adminMiniChatClose');
+            const popup = document.getElementById('adminMiniChatPopup');
+            const icon = document.getElementById('adminMiniChatIcon');
+            const bodyEl = document.getElementById('adminMiniChatBody');
+            const form = document.getElementById('adminMiniChatForm');
+            const input = document.getElementById('adminMiniChatInput');
+            const quickBtn = document.getElementById('adminMiniQuickBtn');
+            const quickPanel = document.getElementById('adminMiniQuickPanel');
+            const sessionsBtn = document.getElementById('adminMiniSessionsBtn');
+            const sessionsPanel = document.getElementById('adminMiniSessionsPanel');
+            const sessionsListEl = document.getElementById('adminMiniSessionsList');
+            const sessionsCountEl = document.getElementById('adminMiniSessionsCount');
+            const newSessionBtn = document.getElementById('adminMiniNewSessionBtn');
+            if (!toggleBtn || !popup || !bodyEl) return;
+
+            let historyLoaded = false;
+            let activeMiniSessionId = 0;
+
+            function submitMiniPrompt(text) {
+                const clean = (text || '').trim();
+                if (!clean) return;
+                quickPanel?.classList.add('d-none');
+                sessionsPanel?.classList.add('d-none');
+                appendMiniMsg('user', clean, false);
+                if (input) input.value = '';
+
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'admin-mini-msg bot bolt-typing-indicator';
+                typingDiv.innerHTML = '<span class="bolt-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>Đang soạn tin</span>';
+                bodyEl.appendChild(typingDiv);
+                scrollMiniBottom();
+
+                const params = new URLSearchParams();
+                params.append('prompt', clean);
+                if (activeMiniSessionId > 0) params.append('sessionId', String(activeMiniSessionId));
+
+                fetch('/AiAssistant/QuickChat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params.toString()
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        typingDiv.remove();
+                        if (data && data.sessionId) activeMiniSessionId = data.sessionId;
+                        appendMiniMsg('bot', (data && data.answer) ? data.answer : 'Không nhận được phản hồi từ AI.', true);
+                    })
+                    .catch(() => {
+                        typingDiv.remove();
+                        appendMiniMsg('bot', 'Lỗi kết nối máy chủ AI, vui lòng thử lại.', false);
+                    });
+            }
+
+            quickBtn?.addEventListener('click', () => {
+                sessionsPanel?.classList.add('d-none');
+                quickPanel?.classList.toggle('d-none');
+            });
+
+            document.getElementById('adminMiniQuickCloseBtn')?.addEventListener('click', () => {
+                quickPanel?.classList.add('d-none');
+            });
+
+            sessionsBtn?.addEventListener('click', () => {
+                quickPanel?.classList.add('d-none');
+                const willOpen = sessionsPanel?.classList.contains('d-none');
+                if (willOpen) {
+                    loadMiniHistory(activeMiniSessionId > 0 ? activeMiniSessionId : null, true);
+                }
+                sessionsPanel?.classList.toggle('d-none');
+            });
+
+            document.getElementById('adminMiniSessionsCloseBtn')?.addEventListener('click', () => {
+                sessionsPanel?.classList.add('d-none');
+            });
+
+            newSessionBtn?.addEventListener('click', () => {
+                newSessionBtn.disabled = true;
+                fetch('/AiAssistant/NewQuickSession', { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        renderMiniPayload(data);
+                        sessionsPanel?.classList.add('d-none');
+                    })
+                    .finally(() => { newSessionBtn.disabled = false; });
+            });
+
+            document.querySelectorAll('.js-mini-q').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    submitMiniPrompt(this.dataset.q);
+                });
+            });
+
+            function scrollMiniBottom() {
+                bodyEl.scrollTop = bodyEl.scrollHeight;
+            }
+
+            function appendMiniMsg(role, content, isRawHtml) {
+                const div = document.createElement('div');
+                div.className = 'admin-mini-msg ' + (role === 'user' ? 'user' : 'bot');
+                if (isRawHtml) {
+                    div.innerHTML = content;
+                } else {
+                    div.textContent = content;
+                }
+                bodyEl.appendChild(div);
+                scrollMiniBottom();
+            }
+
+            function renderMiniPayload(data) {
+                if (!data || !data.ok) {
+                    if (data && data.message) appendMiniMsg('bot', data.message, false);
+                    return;
+                }
+                if (data.activeSessionId) activeMiniSessionId = data.activeSessionId;
+
+                if (Array.isArray(data.sessions)) {
+                    if (sessionsCountEl) sessionsCountEl.textContent = String(data.sessions.length);
+                    if (sessionsListEl) {
+                        sessionsListEl.innerHTML = '';
+                        data.sessions.forEach(s => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'admin-mini-quick-item d-flex justify-content-between align-items-center gap-2' + (s.isActive ? ' border-success text-white fw-bold' : '');
+                            const ownerTag = !s.isMine ? `<div class="text-info" style="font-size: 0.64rem;">${s.ownerRole}: ${s.ownerName}</div>` : '';
+                            btn.innerHTML = `<div class="text-truncate text-start"><div>${s.title}</div>${ownerTag}</div><span class="text-muted text-nowrap" style="font-size: 0.65rem;">${s.time}</span>`;
+                            btn.addEventListener('click', () => {
+                                loadMiniHistory(s.id, true);
+                                sessionsPanel?.classList.add('d-none');
+                            });
+                            sessionsListEl.appendChild(btn);
+                        });
+                    }
+                }
+
+                bodyEl.innerHTML = '';
+                if (Array.isArray(data.messages) && data.messages.length) {
+                    data.messages.forEach(m => {
+                        appendMiniMsg(m.role, m.content, m.role !== 'user');
+                    });
+                } else {
+                    appendMiniMsg('bot', 'Xin chào! Nhập câu hỏi để AI hỗ trợ nhanh.', false);
+                }
+            }
+
+            function loadMiniHistory(sessionId, force) {
+                if (historyLoaded && !force) return;
+                historyLoaded = true;
+                const qs = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+                fetch('/AiAssistant/GetQuickHistory' + qs)
+                    .then(r => r.json())
+                    .then(renderMiniPayload)
+                    .catch(() => {
+                        bodyEl.innerHTML = '';
+                        appendMiniMsg('bot', 'Xin chào! Nhập câu hỏi để AI kiểm tra dữ liệu CLB ngay.', false);
+                    });
+            }
+
+            function setOpen(open) {
+                popup.classList.toggle('active', open);
+                if (icon) {
+                    icon.className = open ? 'bi bi-x-lg' : 'bi bi-chat-dots';
+                }
+                if (open) {
+                    loadMiniHistory();
+                    setTimeout(() => input?.focus(), 60);
+                }
+            }
+
+            toggleBtn.addEventListener('click', () => setOpen(!popup.classList.contains('active')));
+            closeBtn?.addEventListener('click', () => setOpen(false));
+
+            form?.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitMiniPrompt(input?.value || '');
+            });
+        })();
+
+        // Helper chung: lọc <select> hỗ trợ <optgroup> không làm mất cấu trúc nhóm và báo số lượng khớp
+        window.filterBoltSelect = function (query, selectOrId, countBadgeOrId, autoSelectFirstMatch) {
+            const sel = typeof selectOrId === 'string' ? document.getElementById(selectOrId) : selectOrId;
+            if (!sel) return { visibleCount: 0, totalCount: 0, firstMatchValue: '' };
+            const kw = (query || '').trim().toLowerCase();
+            let visibleCount = 0;
+            let totalCount = 0;
+            let firstMatchVal = '';
+
+            sel.querySelectorAll('option').forEach(opt => {
+                if (opt.dataset.keep === 'true' || (opt.value === '' && opt.disabled)) {
+                    opt.hidden = false;
+                    opt.style.display = '';
+                    return;
+                }
+                totalCount++;
+                const hay = ((opt.getAttribute('data-search') || '') + ' ' + opt.textContent).toLowerCase();
+                const match = !kw || hay.indexOf(kw) !== -1;
+                opt.hidden = !match;
+                opt.disabled = !match && opt.dataset.keep !== 'true';
+                opt.style.display = match ? '' : 'none';
+                if (match) {
+                    visibleCount++;
+                    if (!firstMatchVal && opt.value !== '0' && opt.value !== '') {
+                        firstMatchVal = opt.value;
+                    }
+                }
+            });
+
+            sel.querySelectorAll('optgroup').forEach(grp => {
+                const hasVisible = Array.from(grp.querySelectorAll('option')).some(o => !o.hidden);
+                grp.hidden = !hasVisible;
+                grp.style.display = hasVisible ? '' : 'none';
+            });
+
+            const badgeEl = typeof countBadgeOrId === 'string' ? document.getElementById(countBadgeOrId) : countBadgeOrId;
+            if (badgeEl) {
+                badgeEl.textContent = kw ? `Khớp ${visibleCount} / ${totalCount}` : `Đầy đủ ${totalCount} mục`;
+            }
+
+            if (autoSelectFirstMatch && kw && firstMatchVal) {
+                sel.value = firstMatchVal;
+            }
+            return { visibleCount, totalCount, firstMatchValue: firstMatchVal };
+        };
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

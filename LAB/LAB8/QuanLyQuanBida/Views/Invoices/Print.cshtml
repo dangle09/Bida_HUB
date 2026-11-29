@@ -1,0 +1,174 @@
+@model QuanLyQuanBida.ViewModels.InvoiceRowViewModel
+@using QuanLyQuanBida.Utilities
+@{
+    Layout = null;
+    var cfg = ViewBag.ClubSettings as ClubSettingsModel ?? new ClubSettingsModel();
+    string qrUrl = ViewBag.VietQrUrl as string ?? "";
+    string widthCss = cfg.PaperSize == "58" ? "58mm" : "80mm";
+    string logoUrl = "/" + (cfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>In Bill @Model.InvoiceCode — @cfg.ClubName</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #111827;
+            color: #111;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .toolbar {
+            margin-bottom: 14px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 16px;
+            font-family: sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .btn-print { background: #a6ff00; color: #000; }
+        .btn-close { background: #374151; color: #fff; }
+        .ticket {
+            width: @widthCss;
+            background: #fff;
+            padding: 12px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .hr { border-top: 1px dashed #333; margin: 7px 0; }
+        .row { display: flex; justify-content: space-between; margin: 2px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { padding: 3px 0; vertical-align: top; }
+        th { border-bottom: 1px solid #000; text-align: left; }
+        .num { text-align: right; white-space: nowrap; }
+        .grand { font-size: 15px; font-weight: bold; }
+        @@media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none !important; }
+            .ticket { box-shadow: none; width: @widthCss; padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button class="btn btn-print" onclick="window.print()">🖨️ IN HÓA ĐƠN (@cfg.PaperSize mm)</button>
+        <button class="btn btn-close" onclick="window.close(); history.back();">Đóng</button>
+    </div>
+
+    <div class="ticket">
+        <div class="center">
+            @if (cfg.PrintLogo)
+            {
+                <img src="@logoUrl" alt="Logo" style="height: 44px; filter: grayscale(100%); margin-bottom: 4px;" /><br />
+            }
+            <div class="bold" style="font-size: 14px;">@cfg.ClubName</div>
+            <div style="font-size: 10px;">@cfg.Address</div>
+            <div style="font-size: 11px;">Hotline: @cfg.Hotline</div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="center bold" style="font-size: 13px;">HÓA ĐƠN THANH TOÁN</div>
+        <div class="center" style="font-size: 11px;">Mã: @Model.InvoiceCode • @Model.Status</div>
+        <div class="hr"></div>
+
+        <div class="row"><span>Bàn:</span><span class="bold">@Model.TableName</span></div>
+        <div class="row"><span>Khách:</span><span>@Model.CustomerName</span></div>
+        <div class="row"><span>Người mở bàn:</span><span>@Model.OpenedByName</span></div>
+        <div class="row"><span>Người thu tiền:</span><span class="bold">@Model.CollectedByName@(!string.IsNullOrWhiteSpace(Model.CollectedShiftName) ? $" ({Model.CollectedShiftName})" : "")</span></div>
+        <div class="row"><span>Giờ mở bàn:</span><span>@Model.StartTime.ToString("dd/MM/yyyy HH:mm")</span></div>
+        <div class="row"><span>Giờ thanh toán:</span><span>@(Model.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa chốt")</span></div>
+        <div class="row"><span>Thời lượng:</span><span class="bold">@Model.DurationText</span></div>
+
+        <div class="hr"></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mục / Món</th>
+                    <th class="center">SL</th>
+                    <th class="num">T.Tiền</th>
+                </tr>
+            </thead>
+            @{
+                bool isSpecialBill = Model.InvoiceKind != "POS";
+                decimal specialLineAmt = Model.ServiceAmount > 0 ? Model.ServiceAmount : Model.TotalPayment;
+            }
+            <tbody>
+                @if (!isSpecialBill)
+                {
+                    <tr>
+                        <td>Tiền giờ bàn (@Model.DurationText)</td>
+                        <td class="center">1</td>
+                        <td class="num bold">@Model.TableAmount.ToString("N0")đ</td>
+                    </tr>
+                }
+                else if (!Model.Details.Any())
+                {
+                    <tr>
+                        <td>@(string.IsNullOrWhiteSpace(Model.SpecialItemName) ? Model.TableName : Model.SpecialItemName) (@(string.IsNullOrWhiteSpace(Model.SpecialItemUnit) ? "Lượt" : Model.SpecialItemUnit))</td>
+                        <td class="center">1</td>
+                        <td class="num bold">@specialLineAmt.ToString("N0")đ</td>
+                    </tr>
+                }
+                @foreach (var line in Model.Details)
+                {
+                    <tr>
+                        <td>@line.ItemName<br /><small>@line.UnitPrice.ToString("N0")đ x @line.Quantity</small></td>
+                        <td class="center">@line.Quantity</td>
+                        <td class="num bold">@line.TotalAmount.ToString("N0")đ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="hr"></div>
+        @if (!isSpecialBill)
+        {
+            <div class="row"><span>Tiền giờ bàn:</span><span>@Model.TableAmount.ToString("N0")đ</span></div>
+        }
+        <div class="row"><span>@(isSpecialBill ? "Tiền dịch vụ / Phí khác:" : "Tiền dịch vụ F&B:")</span><span>@(isSpecialBill ? specialLineAmt.ToString("N0") : Model.ServiceAmount.ToString("N0"))đ</span></div>
+        <div class="row"><span>Giảm giá / VIP / KM:</span><span>-@Model.DiscountAmount.ToString("N0")đ</span></div>
+        <div class="row grand" style="margin-top: 4px;">
+            <span>TỔNG CỘNG:</span>
+            <span>@Model.TotalPayment.ToString("N0")đ</span>
+        </div>
+        <div class="row"><span>Hình thức:</span><span class="bold">@Model.PaymentMethodName</span></div>
+        <div class="row"><span>Trạng thái:</span><span class="bold">@Model.Status</span></div>
+
+        @if (Model.Status == "Đã thanh toán")
+        {
+            <div class="hr"></div>
+            <div class="center bold" style="font-size: 11px;">✓ ĐÃ THANH TOÁN ĐỦ (@Model.PaymentMethodName.ToUpper())</div>
+        }
+        else if (cfg.PrintQR && !string.IsNullOrWhiteSpace(qrUrl) && Model.TotalPayment > 0 && Model.Status != "Đã hủy")
+        {
+            <div class="hr"></div>
+            <div class="center">
+                <div class="bold" style="font-size: 11px; margin-bottom: 4px;">QUÉT MÃ VIETQR THANH TOÁN</div>
+                <img src="@qrUrl" alt="VietQR" style="width: 135px; height: 135px;" />
+                <div style="font-size: 10px;">@cfg.BankName • @cfg.AccountNumber</div>
+                <div style="font-size: 10px;">@cfg.AccountName</div>
+            </div>
+        }
+
+        <div class="hr"></div>
+        <div class="center" style="font-size: 10px; white-space: pre-line;">@cfg.PrinterFooter</div>
+        <div class="center" style="font-size: 9px; margin-top: 6px; color: #555;">Máy in: @cfg.PrinterName</div>
+    </div>
+</body>
+</html>

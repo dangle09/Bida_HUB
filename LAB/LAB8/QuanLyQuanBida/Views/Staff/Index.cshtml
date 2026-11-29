@@ -1,0 +1,2033 @@
+@* ===================================================================================
+   LAB 5 (BÀI 1B) — QUẢN LÝ NHÂN VIÊN & PHÂN QUYỀN TÀI KHOẢN (MVC + EF CORE)
+   - Dữ liệu: Đọc/ghi trực tiếp bảng Users, Roles, UserRoles (SQL Server)
+   - Phân quyền: Chỉ Admin (AdminOnly)
+   =================================================================================== *@
+@model IEnumerable<QuanLyQuanBida.ViewModels.StaffViewModel>
+@{
+    ViewData["Title"] = "Nhân sự & Phân ca - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var roles = ViewBag.Roles as List<QuanLyQuanBida.Models.Role> ?? new List<QuanLyQuanBida.Models.Role>();
+    int? selectedRoleId = ViewBag.SelectedRoleId as int?;
+    string searchStr = ViewBag.SearchString as string ?? "";
+    string activeTab = ViewBag.ActiveTab as string ?? "dsnhanvien";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container-fluid px-0">
+    <!-- Breadcrumb -->
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a asp-controller="Reports" asp-action="Index">Quản trị & Báo cáo</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Nhân sự & Phân ca</span>
+    </div>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-white mb-1 d-flex align-items-center gap-2 font-heading">
+                <i class="bi bi-people-fill text-primary"></i>
+                QUẢN LÝ NHÂN VIÊN, PHÂN QUYỀN & CA TRỰC
+            </h2>
+            <div class="text-muted small">Quản lý hồ sơ nhân viên, phân quyền vai trò vận hành và theo dõi nhật ký hoạt động nội bộ</div>
+        </div>
+        @if (isAdmin)
+        {
+            <div class="d-flex align-items-center gap-2">
+                <a asp-action="Create" class="btn btn-bolt-neon btn-sm d-flex align-items-center gap-1 px-3" style="border-radius: 2px !important;">
+                    <i class="bi bi-person-plus-fill"></i> + Thêm Nhân Viên Mới
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- 4 THẺ KPI NHÂN SỰ -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Tổng nhân sự (DB)</p>
+                    <div class="kpi-value text-white">@(ViewBag.TotalStaff ?? 0) <small class="fs-6 text-muted fw-normal">Tài khoản</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.1);">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Đang hoạt động</p>
+                    <div class="kpi-value text-success">@(ViewBag.ActiveStaff ?? 0) <small class="fs-6 text-muted fw-normal">Active</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+                    <i class="bi bi-person-lock"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Tài khoản bị khóa</p>
+                    <div class="kpi-value text-danger">@(ViewBag.LockedStaff ?? 0) <small class="fs-6 text-muted fw-normal">Locked</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #eab308; background: rgba(234, 179, 8, 0.1);">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Nhóm vai trò</p>
+                    <div class="kpi-value text-warning">@roles.Count <small class="fs-6 text-muted fw-normal">Vai trò</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <ul class="nav nav-pills nav-pills-bolt mb-3" id="staffTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeTab == "dsnhanvien" ? "active" : "")" id="tab-dsnhanvien-btn" data-bs-toggle="pill" data-bs-target="#tab-dsnhanvien" type="button" role="tab">
+                <i class="bi bi-person-lines-fill me-1"></i> Nhân Viên (@Model.Count())
+            </button>
+        </li>
+        @{
+            var _wsCount = (ViewBag.WorkSchedules as List<QuanLyQuanBida.ViewModels.WorkScheduleRowViewModel>)?.Count ?? 0;
+            var _tkCount = (ViewBag.Timekeepings as List<QuanLyQuanBida.ViewModels.TimekeepingRowViewModel>)?.Count ?? 0;
+            var _posSessCount = (ViewBag.PosShiftSessions as List<QuanLyQuanBida.Utilities.PosShiftSessionItem>)?.Count ?? 0;
+            var _prCount = (ViewBag.Payrolls as List<QuanLyQuanBida.ViewModels.PayrollRowViewModel>)?.Count ?? 0;
+        }
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeTab == "lichca" ? "active" : "")" id="tab-lichca-btn" data-bs-toggle="pill" data-bs-target="#tab-lichca" type="button" role="tab">
+                <i class="bi bi-calendar3 me-1 text-info"></i> Phân Lịch Ca (@_wsCount)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(activeTab == "chamcong" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-chamcong" type="button" role="tab">
+                <i class="bi bi-fingerprint me-1 text-warning"></i> Chấm Công &amp; Ca POS (@(_tkCount + _posSessCount))
+            </button>
+        </li>
+        @if (isAdmin)
+        {
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(activeTab == "bangluong" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-bangluong" type="button" role="tab">
+                    <i class="bi bi-cash-stack me-1 text-success"></i> Bảng Lương (@_prCount)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(activeTab == "phanquyen" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-phanquyen" type="button" role="tab">
+                    <i class="bi bi-key-fill me-1 text-danger"></i> Ma Trận Quyền
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(activeTab == "audit" ? "active" : "")" id="tab-audit-btn" data-bs-toggle="pill" data-bs-target="#tab-audit" type="button" role="tab">
+                    <i class="bi bi-shield-lock me-1"></i> Nhật Ký Hệ Thống
+                </button>
+            </li>
+        }
+    </ul>
+
+    <div class="tab-content" id="staffTabsContent">
+        <!-- TAB 1: DANH SÁCH NHÂN VIÊN THẬT TỪ SQL SERVER -->
+        <div class="tab-pane fade @(activeTab == "dsnhanvien" ? "show active" : "")" id="tab-dsnhanvien" role="tabpanel">
+            <div class="card bg-dark border-secondary border-opacity-50" style="border-radius: 2px !important;">
+                <div class="card-header bg-black bg-opacity-40 border-secondary border-opacity-25 py-3">
+                    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+                        <div class="col-12 col-md-4">
+                            <div class="input-group input-group-sm">
+                                <button type="submit" class="input-group-text bg-black text-info border-secondary" style="border-radius: 2px 0 0 2px;" title="Tìm kiếm (Enter)"><i class="bi bi-search"></i></button>
+                                <input type="text" name="searchString" value="@searchStr" class="form-control bg-black text-light border-secondary" placeholder="Tìm họ tên, username, email, SĐT (Enter)..." style="border-radius: 0 2px 2px 0 !important;" />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <select name="roleId" class="form-select form-select-sm bg-black text-light border-secondary" onchange="this.form.submit();" style="border-radius: 2px !important;">
+                                <option value="">-- Tất cả vai trò --</option>
+                                @foreach (var r in roles)
+                                {
+                                    if (selectedRoleId == r.Id)
+                                    {
+                                        <option value="@r.Id" selected>@r.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@r.Id">@r.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        @if (selectedRoleId.HasValue || !string.IsNullOrWhiteSpace(searchStr))
+                        {
+                            <div class="col-auto">
+                                <a asp-action="Index" class="btn btn-outline-secondary btn-sm" style="border-radius: 2px !important;"><i class="bi bi-x-lg me-1"></i>Xóa lọc</a>
+                            </div>
+                        }
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="font-size: 0.87rem;">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.74rem; letter-spacing: 0.5px;">
+                            <tr>
+                                <th class="ps-3" style="width: 60px;">STT</th>
+                                <th class="text-nowrap">NHÂN VIÊN</th>
+                                <th class="text-nowrap" style="width: 125px;">USERNAME</th>
+                                <th class="text-nowrap" style="width: 125px;">VAI TRÒ</th>
+                                <th class="text-nowrap">EMAIL &amp; SĐT</th>
+                                <th class="text-center text-nowrap" style="width: 125px;">TRẠNG THÁI</th>
+                                <th class="text-end pe-3 text-nowrap" style="width: 175px;">THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int stt = 1;
+                                foreach (var nv in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-3 text-secondary font-monospace fw-bold">@(stt++)</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (!string.IsNullOrWhiteSpace(nv.Avatar))
+                                                {
+                                                    <img src="~/@nv.Avatar" alt="@nv.FullName" style="width: 36px; height: 36px; object-fit: cover; border-radius: 2px; border: 1px solid rgba(166,255,0,0.4);" />
+                                                }
+                                                else
+                                                {
+                                                    <div style="width: 36px; height: 36px; border-radius: 2px; background: @(nv.RoleName == "Admin" ? "var(--primary-neon)" : nv.RoleName == "Manager" ? "#60a5fa" : "#f59e0b"); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                                                        @nv.FullName.Substring(0, 1).ToUpper()
+                                                    </div>
+                                                }
+                                                <div>
+                                                    <div class="fw-bold text-white text-nowrap">@nv.FullName</div>
+                                                    <div class="small text-muted text-nowrap">Tạo ngày: @nv.CreatedAt.ToString("dd/MM/yyyy")</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap"><span class="badge bg-black border border-info text-info font-monospace" style="border-radius: 2px;">@nv.Username</span></td>
+                                        <td class="text-nowrap">
+                                            @if (nv.RoleName == "Admin")
+                                            {
+                                                <span class="badge bg-danger text-light" style="border-radius: 2px;">👑 Admin</span>
+                                            }
+                                            else if (nv.RoleName == "Manager")
+                                            {
+                                                <span class="badge bg-warning text-dark fw-bold" style="border-radius: 2px;">⭐ Manager</span>
+                                            }
+                                            else if (nv.RoleName == "Cashier")
+                                            {
+                                                <span class="badge bg-info text-dark fw-bold" style="border-radius: 2px;">👤 Cashier</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary text-light" style="border-radius: 2px;">@nv.RoleName</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="text-light small text-nowrap"><i class="bi bi-envelope text-info me-1"></i>@nv.Email</div>
+                                            <div class="text-muted small text-nowrap"><i class="bi bi-telephone text-warning me-1"></i>@(string.IsNullOrWhiteSpace(nv.PhoneNumber) ? "Chưa cập nhật" : nv.PhoneNumber)</div>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            @if (nv.IsActive)
+                                            {
+                                                <span class="badge bg-success text-dark fw-bold" style="border-radius: 2px;">HOẠT ĐỘNG</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger text-light fw-bold" style="border-radius: 2px;">ĐÃ KHÓA</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-3 text-nowrap">
+                                            <div class="action-btn-group">
+                                                <a asp-action="Details" asp-route-id="@nv.Id" class="btn btn-outline-info action-btn" title="Xem hồ sơ">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                @if (isAdmin)
+                                                {
+                                                    <form asp-action="ToggleActive" asp-route-id="@nv.Id" method="post" class="action-btn-form"
+                                                          data-confirm="@(nv.IsActive ? $"Khóa tài khoản đăng nhập của [{nv.FullName}]?" : $"Mở khóa hoạt động lại cho [{nv.FullName}]?")"
+                                                          data-confirm-tone="@(nv.IsActive ? "danger" : "success")">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn @(nv.IsActive ? "btn-outline-secondary" : "btn-outline-success") action-btn" title="@(nv.IsActive ? "Khóa tài khoản" : "Mở khóa tài khoản")">
+                                                            <i class="bi @(nv.IsActive ? "bi-lock" : "bi-unlock")"></i>
+                                                        </button>
+                                                    </form>
+                                                    <a asp-action="Edit" asp-route-id="@nv.Id" class="btn btn-outline-warning action-btn" title="Chỉnh sửa hồ sơ">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-route-id="@nv.Id" class="btn btn-outline-danger action-btn" title="Xóa nhân viên">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-5">Không tìm thấy nhân viên nào phù hợp.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: AUDIT TRAIL THẬT TỪ SQL SERVER (CHỈ ADMIN) -->
+        @{
+            var logs = ViewBag.ActivityLogs as List<QuanLyQuanBida.Models.ActivityLog> ?? new List<QuanLyQuanBida.Models.ActivityLog>();
+            var userDict = ViewBag.UserDict as Dictionary<int, string> ?? new Dictionary<int, string>();
+        }
+        @if (isAdmin)
+        {
+        <div class="tab-pane fade @(activeTab == "audit" ? "show active" : "")" id="tab-audit" role="tabpanel">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden" style="border-radius: 2px !important;">
+                <div class="card-header bg-black bg-opacity-40 border-secondary border-opacity-25 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white fw-bold mb-0"><i class="bi bi-shield-check text-info me-2"></i>NHẬT KÝ HOẠT ĐỘNG HỆ THỐNG (@logs.Count BẢN GHI)</h6>
+                        <div class="text-muted small">Ghi nhận các thao tác quản trị, nhập kho và thanh toán trong hệ thống</div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="ps-3">THỜI GIAN</th>
+                                <th>NHÂN SỰ THỰC HIỆN</th>
+                                <th>HÀNH ĐỘNG</th>
+                                <th>PHÂN HỆ</th>
+                                <th>MÔ TẢ CHI TIẾT</th>
+                                <th class="pe-3 text-end">ĐỊA CHỈ IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (logs.Any())
+                            {
+                                foreach (var log in logs)
+                                {
+                                    string staffName = userDict.ContainsKey(log.UserId) ? userDict[log.UserId] : $"User #{log.UserId}";
+                                    bool isAlertLog = log.Action == "OPEN_SHIFT_ALERT" || (log.Description ?? "").Contains("[Cảnh báo", StringComparison.OrdinalIgnoreCase);
+                                    <tr style="@(isAlertLog ? "background: rgba(239, 68, 68, 0.14);" : "")">
+                                        <td class="ps-3 text-muted font-monospace">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="fw-bold text-white">@staffName</td>
+                                        <td><span class="badge @(isAlertLog ? "bg-danger text-white" : "bg-black border border-info text-info") font-monospace" style="border-radius: 2px;">@log.Action</span></td>
+                                        <td class="text-warning small font-monospace">@log.TableName</td>
+                                        <td class="@(isAlertLog ? "text-warning fw-semibold" : "text-light")">@log.Description</td>
+                                        <td class="pe-3 text-end text-muted font-monospace">@(log.IpAddress ?? "127.0.0.1")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="6" class="text-center text-muted py-4">Chưa có nhật ký hoạt động nào.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- TAB 3: PHÂN LỊCH CA TRỰC — MA TRẬN TUẦN & XẾP LỊCH HÀNG LOẠT -->
+        @{
+            var shifts = ViewBag.Shifts as List<QuanLyQuanBida.Models.Shift> ?? new();
+            var schedules = ViewBag.WorkSchedules as List<QuanLyQuanBida.ViewModels.WorkScheduleRowViewModel> ?? new();
+            var allStaffDropdown = ViewBag.AllStaffDropdown as List<QuanLyQuanBida.Models.User> ?? new();
+            var allStaffModels = ViewBag.AllStaffModels as List<QuanLyQuanBida.ViewModels.StaffViewModel> ?? new();
+            var matrixStaff = ViewBag.MatrixStaff as List<QuanLyQuanBida.ViewModels.StaffViewModel> ?? new();
+            var staffRates = ViewBag.StaffRates as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+            var posShiftSessions = ViewBag.PosShiftSessions as List<QuanLyQuanBida.Utilities.PosShiftSessionItem> ?? new();
+            var staffPenalties = ViewBag.StaffPenalties as List<QuanLyQuanBida.Utilities.StaffPenaltyItem> ?? new();
+            var attendanceRules = ViewBag.AttendanceRules as QuanLyQuanBida.Utilities.AttendanceRulesConfig ?? new QuanLyQuanBida.Utilities.AttendanceRulesConfig();
+            bool canResolveShortage = User.IsInRole("Admin") || User.IsInRole("Manager");
+            var tks = ViewBag.Timekeepings as List<QuanLyQuanBida.ViewModels.TimekeepingRowViewModel> ?? new();
+            var payrolls = ViewBag.Payrolls as List<QuanLyQuanBida.ViewModels.PayrollRowViewModel> ?? new();
+            var perms = ViewBag.AllPermissions as List<QuanLyQuanBida.Models.Permission> ?? new();
+            var rolePerms = ViewBag.RolePermissions as List<QuanLyQuanBida.Models.RolePermission> ?? new();
+
+            DateTime weekStart = ViewBag.WeekStart is DateTime wsDate ? wsDate : DateTime.Today;
+            var weekDays = ViewBag.WeekDays as List<DateTime> ?? Enumerable.Range(0, 7).Select(i => weekStart.AddDays(i)).ToList();
+            DateTime weekEnd = weekDays.Last();
+            string weekStartStr = weekStart.ToString("yyyy-MM-dd");
+            string prevWeekStr = weekStart.AddDays(-7).ToString("yyyy-MM-dd");
+            string nextWeekStr = weekStart.AddDays(7).ToString("yyyy-MM-dd");
+            string curMondayStr = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7)).ToString("yyyy-MM-dd");
+            string scheduleRoleFilter = ViewBag.ScheduleRoleFilter as string ?? "OPERATIONAL";
+
+            var weekSchedules = schedules.Where(w => w.WorkDate.Date >= weekStart.Date && w.WorkDate.Date <= weekEnd.Date).ToList();
+            var dayNamesVi = new[] { "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật" };
+
+            // Đảm bảo nếu tuần đang xem có lịch của nhân sự ngoài bộ lọc vẫn hiển thị hoặc đếm chính xác
+            var schedLookup = weekSchedules
+                .GroupBy(w => (w.UserId, w.WorkDate.Date))
+                .ToDictionary(g => g.Key, g => g.OrderBy(x => x.ShiftId).ToList());
+        }
+        <div class="tab-pane fade @(activeTab == "lichca" ? "show active" : "")" id="tab-lichca" role="tabpanel">
+            <!-- THANH ĐIỀU HƯỚNG TUẦN, LỌC VAI TRÒ, CHẾ ĐỘ DEMO & TRỰC THAY -->
+            <div class="card bg-dark border-secondary border-opacity-50 p-2 px-3 mb-3" id="weekScheduleNavCard" style="border-radius: 2px !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <a asp-action="Index" asp-route-tab="lichca" asp-route-weekStart="@prevWeekStr" asp-route-scheduleRole="@scheduleRoleFilter"
+                           class="btn btn-outline-secondary btn-sm text-light" style="border-radius: 2px !important;">
+                            <i class="bi bi-chevron-left"></i> Tuần trước
+                        </a>
+                        <div class="px-3 py-1 bg-black border border-info border-opacity-50 small text-white fw-bold" style="border-radius: 2px;">
+                            <i class="bi bi-calendar-week text-info me-1"></i>
+                            Tuần @weekStart.ToString("dd/MM") – @weekEnd.ToString("dd/MM/yyyy")
+                            <span class="badge bg-info text-dark ms-1">@weekSchedules.Count ca</span>
+                        </div>
+                        <a asp-action="Index" asp-route-tab="lichca" asp-route-weekStart="@nextWeekStr" asp-route-scheduleRole="@scheduleRoleFilter"
+                           class="btn btn-outline-secondary btn-sm text-light" style="border-radius: 2px !important;">
+                            Tuần sau <i class="bi bi-chevron-right"></i>
+                        </a>
+                        @if (weekStartStr != curMondayStr)
+                        {
+                            <a asp-action="Index" asp-route-tab="lichca" asp-route-weekStart="@curMondayStr" asp-route-scheduleRole="@scheduleRoleFilter"
+                               class="btn btn-outline-success btn-sm" style="border-radius: 2px !important;">
+                                Tuần hiện tại
+                            </a>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form method="get" asp-action="Index" class="d-flex align-items-center gap-1 m-0">
+                            <input type="hidden" name="tab" value="lichca" />
+                            <input type="hidden" name="weekStart" value="@weekStartStr" />
+                            <span class="small text-muted me-1"><i class="bi bi-funnel text-warning"></i> Đối tượng:</span>
+                            <select name="scheduleRole" class="form-select form-select-sm bg-black text-light border-secondary" onchange="this.form.submit();" style="width: auto; border-radius: 2px !important;">
+                                <option value="OPERATIONAL" selected="@(scheduleRoleFilter == "OPERATIONAL" ? "selected" : null)">NV Vận hành (Hiện Admin khi trực thay)</option>
+                                <option value="Manager" selected="@(scheduleRoleFilter == "Manager" ? "selected" : null)">Chỉ Quản lý (Manager)</option>
+                                <option value="Cashier" selected="@(scheduleRoleFilter == "Cashier" ? "selected" : null)">Chỉ Thu ngân (Cashier)</option>
+                                <option value="Waiter" selected="@(scheduleRoleFilter == "Waiter" ? "selected" : null)">Chỉ Phục vụ (Waiter)</option>
+                                <option value="ALL" selected="@(scheduleRoleFilter == "ALL" ? "selected" : null)">Tất cả tài khoản (Gồm Admin)</option>
+                            </select>
+                        </form>
+
+                        <button type="button" class="btn btn-outline-info btn-sm fw-semibold" style="border-radius: 2px !important;" data-bs-toggle="modal" data-bs-target="#modalSubstituteShift">
+                            <i class="bi bi-person-plus-fill me-1"></i>+ Thêm ca trực thay
+                        </button>
+
+                        <form asp-action="UpdateAttendanceRules" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnTab" value="lichca" />
+                            <input type="hidden" name="weekStart" value="@weekStartStr" />
+                            <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                            <input type="hidden" name="demoModeBypassTimeLock" value="@(attendanceRules.DemoModeBypassTimeLock ? "false" : "true")" />
+                            <button type="submit"
+                                    class="btn btn-sm fw-semibold @(attendanceRules.DemoModeBypassTimeLock ? "btn-info text-dark" : "btn-outline-secondary text-light")"
+                                    style="border-radius: 2px !important;"
+                                    title="Bật để tạm bỏ qua giới hạn 15 phút & kiểm tra khung giờ ca khi test bảo vệ đồ án">
+                                <i class="bi bi-flask me-1"></i>Chế độ Demo: @(attendanceRules.DemoModeBypassTimeLock ? "ĐANG BẬT" : "Tắt")
+                            </button>
+                        </form>
+
+                        <form asp-action="CopyPreviousWeekSchedules" method="post" class="m-0"
+                              data-confirm="Sao chép toàn bộ lịch phân ca từ tuần trước sang tuần @weekStart.ToString("dd/MM") – @weekEnd.ToString("dd/MM")? (Các ô đã có lịch sẽ được giữ nguyên)"
+                              data-confirm-tone="success">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="weekStart" value="@weekStartStr" />
+                            <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                            <button type="submit" class="btn btn-outline-warning btn-sm fw-semibold" style="border-radius: 2px !important;">
+                                <i class="bi bi-copy me-1"></i>Sao chép tuần trước
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHỐI 1: XẾP LỊCH NHANH HÀNG LOẠT (NHIỀU NHÂN VIÊN × NHIỀU NGÀY × ĐƠN GIÁ THEO BẬC LƯƠNG) -->
+            <div class="card bg-dark border-secondary border-opacity-50 p-3 mb-3" id="batchSchedulePanel" style="border-radius: 2px !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                    <h6 class="fw-bold text-info mb-0 font-heading">
+                        <i class="bi bi-calendar2-plus me-2"></i>XẾP LỊCH NHANH (CHỌN NHIỀU NHÂN VIÊN &amp; NHIỀU NGÀY)
+                    </h6>
+                    <span class="small text-muted">
+                        Đơn giá tự động tính = <strong class="text-white">Bậc lương NV</strong> + <strong class="text-warning">Phụ cấp ca</strong> (Ca Sáng +0k/h, Ca Tối +3k/h)
+                    </span>
+                </div>
+
+                <form asp-action="AddSchedule" method="post" id="batchScheduleForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="weekStart" value="@weekStartStr" />
+                    <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+
+                    <div class="row g-3">
+                        <!-- Cột 1: Chọn nhiều nhân sự (đã lọc vai trò) -->
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-1">
+                                <label class="form-label small text-muted mb-0">Nhân sự trực ca (*):</label>
+                                <div class="d-flex gap-2 small text-nowrap">
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none text-nowrap" onclick="toggleAllBatchStaff(true)">Chọn hết</button>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none text-nowrap" onclick="toggleAllBatchStaff(false)">Bỏ hết</button>
+                                </div>
+                            </div>
+                            <input type="text" id="batchStaffSearch" class="form-control form-control-bolt form-control-sm mb-1" placeholder="Lọc nhanh theo tên hoặc vai trò..." oninput="filterBatchStaff()" />
+                            <div class="staff-multi-list" id="batchStaffList">
+                                @if (matrixStaff.Any())
+                                {
+                                    foreach (var nv in matrixStaff)
+                                    {
+                                        decimal baseRate = staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                        <label class="staff-multi-item" data-search="@($"{nv.FullName} {nv.RoleName}".ToLowerInvariant())">
+                                            <span class="d-flex align-items-center gap-2 text-nowrap overflow-hidden">
+                                                <input type="checkbox" class="form-check-input m-0 flex-shrink-0 js-batch-user" name="userIds" value="@nv.Id" data-rate="@baseRate" onchange="updateBatchSummary()" />
+                                                <span class="text-white fw-semibold text-truncate">@nv.FullName</span>
+                                                <span class="badge bg-black border border-secondary text-secondary" style="font-size: 0.65rem;">@nv.RoleName</span>
+                                            </span>
+                                            <span class="text-success font-monospace small text-nowrap ms-2">@((baseRate / 1000m).ToString("0"))k/h</span>
+                                        </label>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-muted small text-center py-3">Không có nhân sự phù hợp bộ lọc hiện tại.</div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Cột 2: Chọn ca, nhiều ngày & tóm tắt lưu -->
+                        <div class="col-lg-7 d-flex flex-column justify-content-between gap-2">
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <label class="form-label small text-muted">Ca trực (*):</label>
+                                    <select name="shiftId" id="batchShiftSelect" class="form-select form-select-bolt form-select-sm" required onchange="updateBatchSummary()">
+                                        @foreach (var s in shifts)
+                                        {
+                                            decimal allow = QuanLyQuanBida.Utilities.StaffOperationsUtility.GetShiftAllowance(s);
+                                            <option value="@s.Id" data-allowance="@allow">@s.Name (@s.StartTime.ToString(@"hh\:mm")–@s.EndTime.ToString(@"hh\:mm")) +@((allow / 1000m).ToString("0"))k/h</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small text-muted">Ghi chú kế hoạch (vị trí trực):</label>
+                                    <input type="text" name="notes" id="batchNotesInput" class="form-control form-control-bolt form-control-sm" placeholder="VD: Quầy thu ngân tầng 1..." />
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-1">
+                                    <label class="form-label small text-muted mb-0">Chọn nhiều ngày trong tuần (*):</label>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" onclick="selectWeekPreset('ALL')">Cả tuần</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" onclick="selectWeekPreset('246')">T2-4-6</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" onclick="selectWeekPreset('357')">T3-5-7</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" onclick="selectWeekPreset('WKND')">T7-CN</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.7rem;" onclick="selectWeekPreset('NONE')">Bỏ</button>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    @for (int di = 0; di < weekDays.Count; di++)
+                                    {
+                                        var d = weekDays[di];
+                                        string dIso = d.ToString("yyyy-MM-dd");
+                                        bool isToday = d.Date == DateTime.Today;
+                                        <label class="day-check-chip">
+                                            <input type="checkbox" class="js-batch-day" name="workDates" value="@dIso" data-dow="@di" checked="@(isToday ? "checked" : null)" onchange="updateBatchSummary()" />
+                                            <span>
+                                                <strong>@(di == 6 ? "CN" : $"T{di + 2}")</strong>
+                                                <small style="font-size: 0.67rem; opacity: 0.85;">@d.ToString("dd/MM")</small>
+                                            </span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="p-2 bg-black border border-secondary border-opacity-50 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-radius: 2px;">
+                                <div class="small">
+                                    <span class="text-muted">Dự kiến:</span>
+                                    <strong class="text-info ms-1" id="batchTotalShiftsPreview">0 ca</strong>
+                                    <span class="text-muted mx-2">|</span>
+                                    <span class="text-muted">Đơn giá bậc:</span>
+                                    <strong class="text-success font-monospace ms-1" id="batchRateRangePreview">Chọn NV</strong>
+                                </div>
+                                <button type="submit" class="btn btn-bolt-neon btn-sm fw-bold px-3 text-nowrap">
+                                    <i class="bi bi-calendar2-check me-1"></i>Lưu Lịch Ca Hàng Loạt
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- KHỐI 2: MA TRẬN LỊCH BIỂU TUẦN (THỨ 2 -> CHỦ NHẬT) -->
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden" id="weekScheduleMatrixCard" style="border-radius: 2px !important;">
+                <div class="card-header bg-black bg-opacity-40 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="fw-bold small text-white">
+                        <i class="bi bi-grid-3x3-gap text-info me-2"></i>LỊCH BIỂU CA TUẦN (@weekStart.ToString("dd/MM") – @weekEnd.ToString("dd/MM/yyyy"))
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small" style="font-size: 0.73rem;">
+                        <span class="shift-status-badge shift-status-planned">Chưa vào ca</span>
+                        <span class="shift-status-badge shift-status-active">Đang trong ca</span>
+                        <span class="shift-status-badge shift-status-done">Đã kết thúc ca</span>
+                        <span class="shift-status-badge shift-status-absent">Vắng mặt</span>
+                        <span class="badge bg-info text-dark" style="font-size: 0.65rem;">Trực thay</span>
+                        <span class="text-muted ms-1">• Bấm vào thẻ ca để điều chỉnh/mở khóa/phạt</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-bordered align-top mb-0 shift-matrix-table">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="shift-matrix-sticky-col ps-3 py-2">NHÂN SỰ &amp; BẬC LƯƠNG</th>
+                                @for (int di = 0; di < weekDays.Count; di++)
+                                {
+                                    var d = weekDays[di];
+                                    bool isToday = d.Date == DateTime.Today;
+                                    <th class="text-center py-2 px-1 @(isToday ? "border-bottom border-success text-white" : "")" style="@(isToday ? "background: rgba(166,255,0,0.08);" : "")">
+                                        <div class="fw-bold @(isToday ? "text-success" : "text-info")">@dayNamesVi[di]</div>
+                                        <div class="font-monospace" style="font-size: 0.68rem;">@d.ToString("dd/MM") @(isToday ? "• Nay" : "")</div>
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (matrixStaff.Any())
+                            {
+                                foreach (var nv in matrixStaff)
+                                {
+                                    bool isNvAdmin = (nv.RoleName ?? "").Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                                    decimal baseRate = isNvAdmin ? 0m : staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                    int weekShiftCount = weekDays.Sum(d => schedLookup.TryGetValue((nv.Id, d.Date), out var l) ? l.Count : 0);
+                                    <tr>
+                                        <td class="shift-matrix-sticky-col ps-3 py-2">
+                                            <div class="fw-bold text-white small">@nv.FullName</div>
+                                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                                <span class="badge bg-black border border-secondary text-secondary" style="font-size: 0.65rem;">@nv.RoleName</span>
+                                                @if (isNvAdmin)
+                                                {
+                                                    <span class="badge bg-black border border-info text-info font-monospace" style="font-size: 0.65rem;">0đ/h • Chủ quán</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-black border border-success text-success font-monospace" style="font-size: 0.65rem;">@baseRate.ToString("N0")đ/h</span>
+                                                }
+                                                <span class="badge @(weekShiftCount >= 8 ? "bg-warning text-dark" : "bg-dark border border-info text-info")" style="font-size: 0.65rem;">@weekShiftCount ca/tuần</span>
+                                            </div>
+                                        </td>
+                                        @foreach (var d in weekDays)
+                                        {
+                                            bool isToday = d.Date == DateTime.Today;
+                                            schedLookup.TryGetValue((nv.Id, d.Date), out var cellList);
+                                            bool hasMultiSameDay = cellList != null && cellList.Count >= 2;
+                                            <td class="shift-matrix-cell @(isToday ? "is-today" : "")">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    @if (hasMultiSameDay)
+                                                    {
+                                                        <span class="badge bg-warning text-dark" style="font-size: 0.62rem;" title="Nhân viên đang được xếp nhiều ca trong cùng 1 ngày">! @cellList!.Count ca</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span></span>
+                                                    }
+                                                    <button type="button" class="btn btn-outline-info btn-sm shift-cell-add-btn"
+                                                            title="Xếp nhanh ca cho @nv.FullName ngày @d.ToString("dd/MM")"
+                                                            onclick="quickPickCell(@nv.Id, '@d.ToString("yyyy-MM-dd")')">
+                                                        <i class="bi bi-plus"></i>
+                                                    </button>
+                                                </div>
+
+                                                @if (cellList != null && cellList.Any())
+                                                {
+                                                    <div class="shift-cell-stack">
+                                                    @foreach (var ws in cellList)
+                                                    {
+                                                        string shiftCls = ws.ShiftName.Contains("Đêm", StringComparison.OrdinalIgnoreCase)
+                                                            ? "shift-night"
+                                                            : (ws.ShiftName.Contains("Chiều", StringComparison.OrdinalIgnoreCase) || ws.ShiftName.Contains("Tối", StringComparison.OrdinalIgnoreCase)
+                                                                ? "shift-evening"
+                                                                : "shift-morning");
+                                                        string stCls = ws.Status switch
+                                                        {
+                                                            "Đang trong ca" => "shift-status-active",
+                                                            "Đã kết thúc ca" or "Đã bàn giao" => "shift-status-done",
+                                                            "Vắng mặt" => "shift-status-absent",
+                                                            _ => "shift-status-planned"
+                                                        };
+                                                        string rateDisplay = ws.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase)
+                                                            ? "0đ/h"
+                                                            : $"{(ws.HourlyRate / 1000m):0}k";
+                                                        string displayTitle = (ws.IsOutOfSchedule && !string.IsNullOrWhiteSpace(ws.OutOfScheduleTitle))
+                                                            ? ws.OutOfScheduleTitle!
+                                                            : ws.ShiftName;
+                                                        <button type="button" class="shift-pill @shiftCls @(ws.IsOutOfSchedule ? "shift-pill-out-of-schedule" : ws.IsSubstitute ? "border-info" : "")"
+                                                                data-id="@ws.Id"
+                                                                data-staff="@ws.StaffName"
+                                                                data-date="@ws.WorkDate.ToString("dd/MM/yyyy")"
+                                                                data-shift="@displayTitle (@ws.ShiftWindow)"
+                                                                data-rate="@(ws.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "0đ/h (Chủ quán trực thay)" : $"{ws.HourlyRate:N0}đ/h")"
+                                                                data-status="@ws.Status"
+                                                                data-notes="@(ws.IsOutOfSchedule ? "Ngoài lịch phân ca" : (ws.Notes ?? ""))"
+                                                                data-substitute="@(ws.IsSubstitute ? "1" : "0")"
+                                                                data-unlocked="@(ws.IsLateUnlocked ? "1" : "0")"
+                                                                data-admin="@(ws.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "1" : "0")"
+                                                                onclick="openScheduleModal(this)">
+                                                            <div class="d-flex justify-content-between align-items-center gap-1">
+                                                                <strong class="@(ws.IsOutOfSchedule ? "text-warning" : "text-white") text-truncate">@displayTitle</strong>
+                                                                <span class="font-monospace @(ws.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "text-info" : "text-success")" style="font-size: 0.68rem;">@rateDisplay</span>
+                                                            </div>
+                                                            <div class="mt-1 d-flex flex-wrap justify-content-between align-items-center gap-1">
+                                                                <span class="shift-status-badge @stCls">@ws.Status</span>
+                                                                @if (ws.IsSubstitute && !ws.IsOutOfSchedule)
+                                                                {
+                                                                    <span class="badge bg-info text-dark" style="font-size: 0.58rem;">Trực thay</span>
+                                                                }
+                                                                else if (ws.IsLateUnlocked)
+                                                                {
+                                                                    <span class="badge bg-warning text-dark" style="font-size: 0.58rem;">Làm bù</span>
+                                                                }
+                                                            </div>
+                                                            @if (ws.IsOutOfSchedule)
+                                                            {
+                                                                <div class="text-warning fw-semibold text-truncate mt-1" style="font-size: 0.66rem;" title="Ca mở tự do 24/7 ngoài lịch phân ca tuần">
+                                                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Ngoài lịch phân ca
+                                                                </div>
+                                                            }
+                                                            else if (!string.IsNullOrWhiteSpace(ws.Notes))
+                                                            {
+                                                                <div class="text-muted text-truncate mt-1" style="font-size: 0.68rem;" title="@ws.Notes">@ws.Notes</div>
+                                                            }
+                                                        </button>
+                                                    }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="text-center text-secondary py-2" style="font-size: 0.7rem; opacity: 0.4;">Trống</div>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">Không có nhân viên nào thuộc bộ lọc đối tượng hiện tại.</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="bg-black border-top border-secondary">
+                            <tr>
+                                <td class="shift-matrix-sticky-col ps-3 py-2 small fw-bold text-info">TỔNG TRỰC / NGÀY</td>
+                                @foreach (var d in weekDays)
+                                {
+                                    var dayList = weekSchedules.Where(w => w.WorkDate.Date == d.Date && w.Status != "Vắng mặt").ToList();
+                                    int cntMorning = dayList.Count(w => w.ShiftName.Contains("Sáng", StringComparison.OrdinalIgnoreCase));
+                                    int cntEvening = dayList.Count(w => !w.ShiftName.Contains("Sáng", StringComparison.OrdinalIgnoreCase));
+                                    bool warnMissing = d.Date >= DateTime.Today && (cntMorning == 0 || cntEvening == 0);
+                                    <td class="p-2 small text-center" style="font-size: 0.7rem;">
+                                        <div><span class="text-info">Sáng:</span> <strong class="@(cntMorning == 0 && d.Date >= DateTime.Today ? "text-danger" : "text-white")">@cntMorning</strong> | <span class="text-warning">Tối:</span> <strong class="@(cntEvening == 0 && d.Date >= DateTime.Today ? "text-danger" : "text-white")">@cntEvening</strong></div>
+                                        @if (warnMissing)
+                                        {
+                                            <span class="badge bg-danger bg-opacity-75 text-white mt-1" style="font-size: 0.62rem;">Thiếu ca</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CHẤM CÔNG NHÂN VIÊN & LỊCH SỬ BÀN GIAO CA ĐỘC LẬP -->
+        <div class="tab-pane fade @(activeTab == "chamcong" ? "show active" : "")" id="tab-chamcong" role="tabpanel">
+            <div class="row g-3 mb-3">
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3 h-100">
+                        <h6 class="fw-bold text-warning mb-3 font-heading"><i class="bi bi-fingerprint me-2"></i>GHI NHẬN CHẤM CÔNG HÔM NAY</h6>
+                        <form asp-action="CheckInStaff" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Chọn nhân viên Check-in vào ca:</label>
+                                <select name="userId" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var nv in allStaffModels.Where(x => x.IsActive && x.RoleName != "Admin"))
+                                    {
+                                        <option value="@nv.Id">@nv.FullName [@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatVietnameseRoleTitle(nv.RoleName)] • @nv.Username</option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Check-in Ngay (@DateTime.Now.ToString("HH:mm"))</button>
+                        </form>
+                        <div class="text-muted small mt-2 pt-2 border-top border-secondary border-opacity-25">
+                            Check-in/Check-out tự động đồng bộ trạng thái <strong>Đang trong ca</strong> / <strong>Đã kết thúc ca</strong> lên Ma trận Phân lịch ca (tự động kẹp giờ tính lương từ lúc bắt đầu ca nếu đến sớm).
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <!-- Bảng Chấm Công Thực Tế -->
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">BẢNG CHẤM CÔNG THỰC TẾ (@tks.Count BẢN GHI)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr><th class="ps-3">NGÀY</th><th>NHÂN VIÊN</th><th>VÀO CA</th><th>RA CA</th><th class="text-center">GIỜ CÔNG</th><th class="text-end pe-3">THAO TÁC</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tk in tks)
+                                    {
+                                        int otMin = QuanLyQuanBida.Utilities.StaffOperationsUtility.ComputeOvertimeMinutesAfterMidnight(tk.WorkDate, tk.CheckInTime, tk.CheckOutTime);
+                                        <tr>
+                                            <td class="ps-3 font-monospace text-info text-nowrap">@tk.WorkDate.ToString("dd/MM/yyyy")</td>
+                                            <td class="fw-bold text-white text-nowrap">
+                                                @tk.StaffName
+                                                @if (tk.IsOutOfSchedule)
+                                                {
+                                                    <span class="badge ms-1" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #f97316; font-size: 0.62rem;" title="@(tk.OutOfScheduleLabel ?? "Ca mở tự do ngoài lịch phân ca")">Ngoài lịch phân ca</span>
+                                                }
+                                            </td>
+                                            <td class="font-monospace text-success text-nowrap">@tk.CheckInTime.ToString("HH:mm")</td>
+                                            <td class="font-monospace text-nowrap">
+                                                @(tk.CheckOutTime?.ToString("HH:mm") ?? "Đang trực")@(otMin > 0 ? " (+1)" : "")
+                                                @if (otMin > 0)
+                                                {
+                                                    <span class="badge bg-info text-dark ms-1" style="font-size: 0.65rem;">@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatOvertimeDuration(otMin)</span>
+                                                }
+                                            </td>
+                                            <td class="text-center fw-bold text-nowrap" style="color: var(--primary-neon);">@(tk.WorkHours?.ToString("0.##") ?? "-") h</td>
+                                            <td class="text-end pe-3 text-nowrap">
+                                                @if (!tk.CheckOutTime.HasValue)
+                                                {
+                                                    <form asp-action="CheckOutStaff" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@tk.Id" />
+                                                        <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm py-0 px-2">Check-out</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success text-dark">Hoàn tất</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng Lịch Sử Mở / Kết Ca POS & Đối Soát Két Full Width (Tách biệt khỏi Lịch ca dự kiến) -->
+            <div class="card bg-dark border-info border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-50 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="fw-bold small text-info"><i class="bi bi-safe2 me-2"></i>LỊCH SỬ MỞ / KẾT CA POS &amp; ĐỐI SOÁT KÉT (@posShiftSessions.Count CA)</span>
+                    <span class="text-muted" style="font-size: 0.72rem;">Số liệu doanh thu tính riêng theo từng ca • Ca hụt két cảnh báo đỏ để Quản lý/Admin duyệt phạt trừ lương</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                            <tr>
+                                <th class="ps-3 text-nowrap">MỞ / ĐÓNG CA</th>
+                                <th class="text-nowrap">CA &amp; NHÂN SỰ</th>
+                                <th class="text-end text-nowrap">ĐẦU CA</th>
+                                <th class="text-end text-nowrap">DT TRONG CA</th>
+                                <th class="text-end text-nowrap">THU/CHI KÉT</th>
+                                <th class="text-end text-nowrap">LÝ THUYẾT / THỰC ĐẾM</th>
+                                <th class="text-center text-nowrap">CHÊNH LỆCH &amp; XỬ LÝ</th>
+                                <th class="pe-3" style="min-width: 190px;">GHI CHÚ KẾT CA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (posShiftSessions.Any())
+                            {
+                                foreach (var sess in posShiftSessions)
+                                {
+                                    bool isOpen = sess.Status == "OPEN";
+                                    bool isShortage = !isOpen && sess.Variance < 0;
+                                    <tr style="@(isShortage ? "background: rgba(239, 68, 68, 0.09);" : isOpen ? "background: rgba(166, 255, 0, 0.05);" : "")">
+                                        <td class="ps-3 font-monospace text-info text-nowrap">
+                                            <div>@sess.OpenedAt.ToString("dd/MM HH:mm")</div>
+                                            <div class="text-muted" style="font-size: 0.68rem;">@(sess.ClosedAt.HasValue ? $"→ {sess.ClosedAt.Value:dd/MM HH:mm}" : "Đang mở két")</div>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <span class="badge bg-black border @(sess.IsOutOfSchedule ? "border-warning" : "border-warning") text-warning me-1">@sess.ShiftName</span>
+                                            @if (sess.IsOutOfSchedule)
+                                            {
+                                                <span class="badge me-1" style="background: rgba(249, 115, 22, 0.22); color: #fb923c; border: 1px solid #f97316; font-size: 0.62rem;">Ngoài lịch phân ca</span>
+                                            }
+                                            <strong class="text-white">@sess.StaffName</strong>
+                                            @if (sess.IsForceClosed && !string.IsNullOrWhiteSpace(sess.ClosedByName))
+                                            {
+                                                <div class="text-warning" style="font-size: 0.68rem;">Kết hộ bởi: @sess.ClosedByName</div>
+                                            }
+                                        </td>
+                                        <td class="text-end text-muted font-monospace text-nowrap">@sess.OpeningCash.ToString("N0")đ</td>
+                                        <td class="text-end font-monospace text-nowrap">
+                                            <div class="text-warning">TM: @sess.CashSales.ToString("N0")đ</div>
+                                            <div class="text-info" style="font-size: 0.68rem;">QR: @sess.VietQrSales.ToString("N0")đ | Thẻ: @sess.CardSales.ToString("N0")đ</div>
+                                        </td>
+                                        <td class="text-end font-monospace text-nowrap" style="font-size: 0.72rem;">
+                                            <span class="text-success">+@sess.OtherCashIn.ToString("N0")</span> / <span class="text-danger">-@sess.OtherCashOut.ToString("N0")</span>
+                                        </td>
+                                        <td class="text-end font-monospace text-nowrap">
+                                            @if (isOpen)
+                                            {
+                                                <span class="badge bg-success text-dark">Đang trực ca</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="text-muted" style="font-size: 0.7rem;">LT: @sess.ExpectedCash.ToString("N0")đ</div>
+                                                <div class="fw-bold text-white">TĐ: @sess.ActualCash.ToString("N0")đ</div>
+                                            }
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            @if (isOpen)
+                                            {
+                                                <span class="badge bg-black border border-success text-success">Đang mở</span>
+                                            }
+                                            else if (sess.Variance == 0)
+                                            {
+                                                <span class="badge bg-success text-dark">Khớp két (0đ)</span>
+                                            }
+                                            else if (sess.Variance > 0)
+                                            {
+                                                <span class="badge bg-info text-dark">+@sess.Variance.ToString("N0")đ (Thừa)</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="mb-1">
+                                                    <span class="badge bg-danger text-light fw-bold">@sess.Variance.ToString("N0")đ (HỤT KÉT)</span>
+                                                </div>
+                                                <div class="small fw-semibold @(sess.ReconciliationStatus == "Chờ duyệt hụt két" ? "text-danger" : "text-warning")" style="font-size: 0.68rem;">
+                                                    @sess.ReconciliationStatus
+                                                </div>
+                                                @if (canResolveShortage && sess.ReconciliationStatus == "Chờ duyệt hụt két")
+                                                {
+                                                    <div class="d-flex justify-content-center gap-1 mt-1">
+                                                        <form asp-action="ResolveShiftShortage" method="post" class="m-0"
+                                                              data-confirm="Chuyển khoản hụt két @Math.Abs(sess.Variance).ToString("N0")đ thành phiếu PHẠT TRỪ LƯƠNG của @sess.StaffName?"
+                                                              data-confirm-tone="danger">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="sessionId" value="@sess.Id" />
+                                                            <input type="hidden" name="decision" value="PENALTY" />
+                                                            <button type="submit" class="btn btn-danger btn-sm py-0 px-2" style="font-size: 0.68rem;">Phạt trừ lương</button>
+                                                        </form>
+                                                        <form asp-action="ResolveShiftShortage" method="post" class="m-0"
+                                                              data-confirm="Xác nhận BỎ QUA / Đã đối soát khớp sổ khoản lệch @Math.Abs(sess.Variance).ToString("N0")đ này?"
+                                                              data-confirm-tone="success">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="sessionId" value="@sess.Id" />
+                                                            <input type="hidden" name="decision" value="DISMISS" />
+                                                            <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.68rem;">Bỏ qua</button>
+                                                        </form>
+                                                    </div>
+                                                }
+                                            }
+                                        </td>
+                                        <td class="pe-3 text-muted">
+                                            <div>@(string.IsNullOrWhiteSpace(sess.CloseNotes) ? (sess.OpenNotes ?? "—") : sess.CloseNotes)</div>
+                                            @if (sess.HandoverPlayingTables != null && sess.HandoverPlayingTables.Any())
+                                            {
+                                                <div class="mt-1 p-1 border border-warning border-opacity-50 bg-black bg-opacity-50" style="font-size: 0.68rem; border-radius: 2px;">
+                                                    <div class="text-warning fw-semibold"><i class="bi bi-arrow-left-right me-1"></i>Bàn đang chơi bàn giao ca sau (@sess.HandoverPlayingTables.Count):</div>
+                                                    @foreach (var ht in sess.HandoverPlayingTables)
+                                                    {
+                                                        <div class="text-light font-monospace">• @ht.TableCode (@ht.InvoiceCode) • Mở @ht.OpenedAt.ToString("HH:mm") (@ht.OpenedByName) • ~@ht.EstimatedAmountAtClose.ToString("N0")đ</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="8" class="text-center text-muted py-3">Chưa có phiên mở/kết ca POS nào được ghi nhận.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: TÍNH LƯƠNG THÁNG TỪ BẬC LƯƠNG NHÂN VIÊN, GIỜ CÔNG & PHẠT LỆCH KÉT (CHỈ ADMIN) -->
+        @{
+            var pendingPenaltiesJson = isAdmin
+                ? System.Text.Json.JsonSerializer.Serialize(
+                    staffPenalties.Where(p => !p.IsSettled).Select(p => new { userId = p.UserId, month = p.SalaryMonth, year = p.SalaryYear, amount = p.Amount }))
+                : "[]";
+            var allPenaltiesJson = isAdmin
+                ? System.Text.Json.JsonSerializer.Serialize(
+                    staffPenalties.Select(p => new { userId = p.UserId, month = p.SalaryMonth, year = p.SalaryYear, amount = p.Amount, source = p.SourceType, reason = p.Reason, settled = p.IsSettled }))
+                : "[]";
+        }
+        @if (isAdmin)
+        {
+        <div class="tab-pane fade @(activeTab == "bangluong" ? "show active" : "")" id="tab-bangluong" role="tabpanel">
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3 h-100">
+                        <h6 class="fw-bold text-success mb-3 font-heading"><i class="bi bi-calculator me-2"></i>TÍNH LƯƠNG NHÂN VIÊN THEO THÁNG</h6>
+                        <form asp-action="GeneratePayroll" method="post" id="singlePayrollForm">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Nhân viên (*):</label>
+                                <select name="userId" id="payrollUserSelect" class="form-select form-select-bolt form-select-sm" required onchange="updatePayrollRateHint()">
+                                    @foreach (var nv in allStaffModels.Where(x => x.RoleName != "Admin"))
+                                    {
+                                        decimal br = staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                        <option value="@nv.Id" data-rate="@br">@nv.FullName (@nv.RoleName — @br.ToString("N0")đ/h)</option>
+                                    }
+                                </select>
+                                <div class="small text-info mt-1" id="payrollRateHint"></div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Tháng:</label>
+                                    <input type="number" name="salaryMonth" id="payrollMonthInput" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.Month" min="1" max="12" required onchange="updatePayrollRateHint()" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Năm:</label>
+                                    <input type="number" name="salaryYear" id="payrollYearInput" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.Year" min="2024" max="2030" required onchange="updatePayrollRateHint()" />
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-4">
+                                    <label class="form-label small text-muted">Phụ cấp:</label>
+                                    <input type="number" name="allowance" id="payrollAllowanceInput" class="form-control form-control-bolt form-control-sm" value="300000" min="0" step="1" />
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-muted">Thưởng:</label>
+                                    <input type="number" name="bonus" id="payrollBonusInput" class="form-control form-control-bolt form-control-sm" value="200000" min="0" step="1" />
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-muted"><i class="bi bi-lock-fill text-danger me-1"></i>Phạt (Tự động):</label>
+                                    <input type="number" id="payrollPenaltyInput" class="form-control form-control-bolt form-control-sm text-danger fw-bold" style="background: rgba(239, 68, 68, 0.08); cursor: not-allowed;" value="0" min="0" step="1" readonly title="Khóa nhập tay — tự động tổng hợp từ phiếu phạt chưa quyết toán trong tháng" />
+                                </div>
+                            </div>
+                            <div class="small text-muted mb-2" id="payrollPendingPenaltyInfo">Tổng hợp từ 0 phiếu phạt trong tháng</div>
+                            <div class="form-check small mb-3">
+                                <input class="form-check-input" type="checkbox" name="createVoucher" value="true" id="chkSalaryVoucher" checked />
+                                <label class="form-check-label text-info" for="chkSalaryVoucher">Tự động lập Phiếu Chi lương đồng bộ Báo cáo</label>
+                            </div>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm w-100 mb-2"><i class="bi bi-check2-circle me-1"></i>Tính &amp; Chốt Bảng Lương Nhân Viên</button>
+                        </form>
+                        <form asp-action="GenerateAllPayrolls" method="post" onsubmit="syncBulkPayrollFields()" data-confirm="Chốt lương tự động toàn bộ nhân viên có giờ công > 0 hoặc phiếu phạt chưa quyết toán trong tháng đang chọn?" data-confirm-tone="success">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="salaryMonth" id="bulkPayrollMonth" value="@DateTime.Today.Month" />
+                            <input type="hidden" name="salaryYear" id="bulkPayrollYear" value="@DateTime.Today.Year" />
+                            <input type="hidden" name="allowance" id="bulkPayrollAllowance" value="300000" />
+                            <input type="hidden" name="bonus" value="0" />
+                            <input type="hidden" name="createVoucher" id="bulkPayrollVoucher" value="true" />
+                            <button type="submit" class="btn btn-outline-info btn-sm w-100 fw-semibold">
+                                <i class="bi bi-lightning-charge-fill me-1"></i>Chốt lương tự động toàn bộ nhân viên tháng này
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Cấu hình Bậc lương cơ bản từng nhân viên -->
+                <div class="col-md-7">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3 h-100">
+                        <h6 class="fw-bold text-warning mb-1 font-heading small text-uppercase"><i class="bi bi-sliders me-1"></i>BẬC LƯƠNG GIỜ CƠ BẢN THEO NHÂN VIÊN (VNĐ/GIỜ)</h6>
+                        <div class="text-muted mb-2" style="font-size: 0.74rem;">Áp dụng đồng bộ khi xếp ca (+ phụ cấp Ca Tối +3k/h) và tính lương tháng, không bị gán cứng theo ca làm.</div>
+                        <div class="d-flex flex-column gap-2" style="max-height: 295px; overflow-y: auto;">
+                            @foreach (var nv in allStaffModels.Where(x => x.IsActive && x.RoleName != "Admin"))
+                            {
+                                decimal br = staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                <form asp-action="UpdateStaffHourlyRate" method="post" class="d-flex align-items-center justify-content-between gap-2 pb-1 border-bottom border-secondary border-opacity-25">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@nv.Id" />
+                                    <input type="hidden" name="returnTab" value="bangluong" />
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="text-white small fw-semibold text-nowrap">@nv.FullName</span>
+                                        <span class="badge bg-black border border-secondary text-secondary" style="font-size: 0.66rem;">@nv.RoleName</span>
+                                    </div>
+                                    <div class="input-group input-group-sm" style="width: 155px;">
+                                        <input type="number" name="hourlyRate" class="form-control form-control-bolt font-monospace text-end" value="@((long)br)" min="0" step="1" />
+                                        <button type="submit" class="btn btn-outline-success btn-sm px-2" title="Lưu bậc lương"><i class="bi bi-check-lg"></i></button>
+                                    </div>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng Lương Đã Chốt Full Width -->
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden mb-3">
+                <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">BẢNG LƯƠNG ĐÃ CHỐT (Payrolls: @payrolls.Count)</div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                            <tr><th class="ps-2 text-nowrap">KỲ</th><th class="text-nowrap">NHÂN VIÊN</th><th class="text-center text-nowrap">TỔNG GIỜ</th><th class="text-end text-nowrap">ĐƠN GIÁ/H</th><th class="text-end text-nowrap">LƯƠNG CB</th><th class="text-end text-nowrap">PC / THƯỞNG / PHẠT</th><th class="text-end text-nowrap">THỰC LĨNH</th><th class="text-end pe-2 text-nowrap">THAO TÁC</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pr in payrolls)
+                            {
+                                string vCode = $"PC-L{pr.SalaryYear % 100:00}{pr.SalaryMonth:00}-{pr.UserId:00}";
+                                <tr>
+                                    <td class="ps-2 font-monospace text-info fw-bold text-nowrap">T@(pr.SalaryMonth)/@(pr.SalaryYear)</td>
+                                    <td class="text-nowrap">
+                                        <span class="fw-bold text-white">@pr.StaffName</span>
+                                        <span class="badge bg-black border border-secondary text-secondary ms-1" style="font-size: 0.64rem;">@pr.RoleName</span>
+                                        @if (pr.OutOfScheduleShiftCount > 0)
+                                        {
+                                            <span class="badge ms-1" style="background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #f97316; font-size: 0.6rem;" title="Tháng này có @pr.OutOfScheduleShiftCount ca mở ngoài lịch phân ca">Gồm @pr.OutOfScheduleShiftCount ca ngoài lịch</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-nowrap">
+                                        @if (pr.TotalHours <= 0m)
+                                        {
+                                            <span class="badge bg-warning text-dark" title="Cảnh báo: Nhân viên có 0 giờ công nhưng vẫn có phụ cấp/thưởng"><i class="bi bi-exclamation-triangle-fill me-1"></i>0 giờ công</span>
+                                        }
+                                        else
+                                        {
+                                            @:@pr.TotalHours.ToString("0.##") h
+                                        }
+                                    </td>
+                                    <td class="text-end text-info font-monospace text-nowrap">@pr.HourlyRate.ToString("N0")đ</td>
+                                    <td class="text-end text-nowrap">@pr.BaseSalary.ToString("N0")đ</td>
+                                    <td class="text-end text-nowrap">
+                                        <span class="text-success">+@((pr.Allowance + pr.Bonus).ToString("N0"))đ</span>
+                                        @if (pr.Penalty > 0)
+                                        {
+                                            var pList = staffPenalties.Where(p => p.UserId == pr.UserId && p.SalaryMonth == pr.SalaryMonth && p.SalaryYear == pr.SalaryYear).ToList();
+                                            string pTip = pList.Any() ? string.Join(" | ", pList.Select(x => $"{x.SourceType}: {x.Reason}")) : "Khoản phạt kỷ luật / hụt két";
+                                            <span class="text-danger ms-1" title="@pTip">/-@pr.Penalty.ToString("N0")đ <i class="bi bi-question-circle text-warning"></i></span>
+                                            @if (pList.Any())
+                                            {
+                                                <div class="text-muted text-wrap text-end" style="font-size: 0.65rem; max-width: 210px; margin-left: auto;">
+                                                    @string.Join(" • ", pList.Take(2).Select(x => x.Reason))
+                                                </div>
+                                            }
+                                        }
+                                    </td>
+                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">@pr.NetSalary.ToString("N0")đ</td>
+                                    <td class="text-end pe-2 text-nowrap">
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-2"
+                                                    data-uid="@pr.UserId"
+                                                    data-name="@pr.StaffName"
+                                                    data-role="@pr.RoleName"
+                                                    data-month="@pr.SalaryMonth"
+                                                    data-year="@pr.SalaryYear"
+                                                    data-hours="@pr.TotalHours.ToString("0.##")"
+                                                    data-rate="@pr.HourlyRate.ToString("N0")"
+                                                    data-base="@pr.BaseSalary.ToString("N0")"
+                                                    data-allowance="@pr.Allowance.ToString("N0")"
+                                                    data-bonus="@pr.Bonus.ToString("N0")"
+                                                    data-penalty="@pr.Penalty.ToString("N0")"
+                                                    data-net="@pr.NetSalary.ToString("N0")"
+                                                    data-voucher="@vCode"
+                                                    onclick="openPayrollDetailModal(this)"
+                                                    title="Xem chi tiết phiếu lương">
+                                                <i class="bi bi-eye"></i> Chi tiết
+                                            </button>
+                                            <form asp-action="DeletePayroll" method="post" class="d-inline"
+                                                  data-confirm="Hủy chốt bảng lương T@(@pr.SalaryMonth)/@(@pr.SalaryYear) của @pr.StaffName? Hệ thống sẽ xóa Phiếu Chi @vCode và mở lại trạng thái chờ trừ lương cho các phiếu phạt!"
+                                                  data-confirm-tone="danger">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="payrollId" value="@pr.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Hủy chốt &amp; hoàn tác phiếu chi lương">
+                                                    <i class="bi bi-arrow-counterclockwise"></i> Hủy chốt
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cấu hình Quy tắc Chấm công, Phạt vi phạm & Chế độ Demo -->
+            <div class="card bg-dark border-info border-opacity-50 p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-25 gap-2">
+                    <h6 class="fw-bold text-info mb-0 font-heading small text-uppercase">
+                        <i class="bi bi-shield-check me-2"></i>CẤU HÌNH QUY TẮC CHẤM CÔNG 4 MỐC, MỨC PHẠT &amp; CHẾ ĐỘ DEMO
+                    </h6>
+                    <span class="badge bg-black border border-secondary text-muted">Admin = 0đ/giờ (Chủ quán không tính vào quỹ lương)</span>
+                </div>
+                <form asp-action="UpdateAttendanceRules" method="post" class="row g-2 align-items-end small">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnTab" value="bangluong" />
+                    <input type="hidden" name="applyLockAfterCloseOption" value="true" />
+                    <div class="col-6 col-md-2">
+                        <label class="form-label text-muted mb-1">Ân hạn (phút):</label>
+                        <input type="number" name="graceMinutes" class="form-control form-control-bolt form-control-sm" value="@attendanceRules.GraceMinutes" min="0" max="30" required />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label text-muted mb-1">Khóa Vắng sau (phút):</label>
+                        <input type="number" name="maxLateMinutes" class="form-control form-control-bolt form-control-sm" value="@attendanceRules.MaxLateMinutes" min="5" max="120" required />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label text-muted mb-1">Phạt trễ (đ/phút):</label>
+                        <input type="number" name="latePenaltyPerMinute" class="form-control form-control-bolt form-control-sm text-warning fw-bold" value="@((long)attendanceRules.LatePenaltyPerMinute)" min="0" step="100" required />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label text-muted mb-1">Nghỉ không phép (đ/ca):</label>
+                        <input type="number" name="absencePenaltyAmount" class="form-control form-control-bolt form-control-sm text-danger fw-bold" value="@((long)attendanceRules.AbsencePenaltyAmount)" min="0" step="1000" required />
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" name="demoModeBypassTimeLock" value="true" id="chkDemoModeRules" checked="@(attendanceRules.DemoModeBypassTimeLock ? "checked" : null)" />
+                            <label class="form-check-label text-info fw-semibold" for="chkDemoModeRules">Chế độ Demo</label>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="lockNewTablesAfterCloseTime" value="true" id="chkLockAfterClose" checked="@(attendanceRules.LockNewTablesAfterCloseTime ? "checked" : null)" />
+                            <label class="form-check-label text-warning fw-semibold" for="chkLockAfterClose">Khóa mở bàn sau 23:59</label>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-bolt-neon btn-sm w-100 fw-bold">
+                            <i class="bi bi-save me-1"></i>Lưu Quy Tắc
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 text-muted" style="font-size: 0.72rem;">
+                    • <strong>Đến sớm:</strong> Ghi nhận giờ Check-in thực tế nhưng chốt giờ tính lương từ đúng giờ bắt đầu ca.
+                    • <strong>Ân hạn ≤ @attendanceRules.GraceMinutes p:</strong> 0đ phạt.
+                    • <strong>Trễ @(attendanceRules.GraceMinutes + 1)–@attendanceRules.MaxLateMinutes p:</strong> Tự động phạt @attendanceRules.LatePenaltyPerMinute.ToString("N0")đ/phút.
+                    • <strong>Quá @attendanceRules.MaxLateMinutes p:</strong> Chuyển Vắng mặt (0h) &amp; khóa tự vào ca trừ khi Quản lý mở khóa làm bù hoặc xếp trực thay.
+                    • <strong>Hụt két POS:</strong> 100% số tiền lệch két khi duyệt.
+                </div>
+            </div>
+
+            <!-- Kỷ luật / Phạt hụt két trừ lương (Không cộng vào két tiền mặt POS) -->
+            <div class="row g-3">
+                @if (canResolveShortage)
+                {
+                    <div class="col-md-4">
+                        <div class="card bg-dark border-danger border-opacity-50 p-3 h-100">
+                            <h6 class="fw-bold text-danger mb-2 font-heading small text-uppercase"><i class="bi bi-exclamation-octagon me-1"></i>LẬP PHIẾU PHẠT VẬN HÀNH</h6>
+                            <div class="text-muted mb-2" style="font-size: 0.72rem;">Ghi nhận phạt trừ lương cuối tháng (đi trễ, gãy cơ...), tách biệt khỏi két tiền POS.</div>
+                            <form asp-action="AddOperationalPenalty" method="post">
+                                @Html.AntiForgeryToken()
+                                <div class="mb-2">
+                                    <select name="userId" class="form-select form-select-bolt form-select-sm" required>
+                                        @foreach (var nv in allStaffModels.Where(x => x.IsActive && x.RoleName != "Admin"))
+                                        {
+                                            <option value="@nv.Id">@nv.FullName [@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatVietnameseRoleTitle(nv.RoleName)] • @nv.Username</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-4"><input type="number" name="salaryMonth" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.Month" min="1" max="12" required /></div>
+                                    <div class="col-4"><input type="number" name="salaryYear" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.Year" min="2024" max="2035" required /></div>
+                                    <div class="col-4"><input type="number" name="amount" class="form-control form-control-bolt form-control-sm text-danger fw-bold" placeholder="Tiền phạt" min="1" step="1" required /></div>
+                                </div>
+                                <input type="text" name="reason" class="form-control form-control-bolt form-control-sm mb-2" placeholder="Lý do (VD: Đi trễ 30p, làm gãy cơ...)" required />
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold">Ghi nhận phạt trừ lương</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                <div class="@(canResolveShortage ? "col-md-8" : "col-12")">
+                    <div class="card bg-dark border-danger border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-50 py-2 fw-bold small text-danger">DANH SÁCH PHIẾU PHẠT HỤT KÉT &amp; KỶ LUẬT (@staffPenalties.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                                    <tr><th class="ps-3">KỲ</th><th>NHÂN VIÊN</th><th>NGUỒN PHẠT</th><th>LÝ DO</th><th class="text-end">SỐ TIỀN</th><th class="pe-3 text-end">TRẠNG THÁI</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (staffPenalties.Any())
+                                    {
+                                        foreach (var p in staffPenalties)
+                                        {
+                                            <tr>
+                                                <td class="ps-3 font-monospace text-info text-nowrap">T@(p.SalaryMonth)/@(p.SalaryYear)</td>
+                                                <td class="fw-bold text-white text-nowrap">@p.StaffName</td>
+                                                <td class="text-nowrap"><span class="badge bg-black border border-danger text-danger">@p.SourceType</span></td>
+                                                <td class="text-muted">@p.Reason</td>
+                                                <td class="text-end text-danger fw-bold font-monospace text-nowrap">-@p.Amount.ToString("N0")đ</td>
+                                                <td class="pe-3 text-end text-nowrap">
+                                                    <span class="badge @(p.IsSettled ? "bg-success text-dark" : "bg-warning text-dark")">@(p.IsSettled ? "Đã chốt lương" : "Chờ trừ lương")</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="6" class="text-center text-muted py-3">Chưa có phiếu phạt lệch két hay kỷ luật nào.</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- MODAL CẬP NHẬT TRẠNG THÁI / GHI CHÚ / XÓA CA TRỰC TRÊN MA TRẬN -->
+        <div class="modal fade" id="modalEditSchedule" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
+                    <div class="modal-header border-secondary border-opacity-25">
+                        <h6 class="modal-title font-heading fw-bold text-info">
+                            <i class="bi bi-calendar2-event me-2"></i>CHI TIẾT CA TRỰC &amp; TRẠNG THÁI
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-action="UpdateScheduleStatus" method="post" id="editScheduleStatusForm" data-ajax-no-scroll-save="1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" id="editWsId" />
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                        <div class="modal-body small">
+                            <div class="p-2 bg-black border border-secondary border-opacity-50 mb-3" style="border-radius: 2px;">
+                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Nhân sự:</span><strong class="text-white" id="editWsStaff"></strong></div>
+                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Ngày / Ca:</span><span class="text-info"><span id="editWsDate"></span> — <strong id="editWsShift"></strong></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Đơn giá chốt theo bậc lương:</span><strong class="text-success font-monospace" id="editWsRate"></strong></div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Trạng thái ca làm việc (*):</label>
+                                <select name="status" id="editWsStatus" class="form-select form-select-bolt form-select-sm" required onchange="toggleEditSchedulePenaltyHints()">
+                                    @foreach (var st in QuanLyQuanBida.Utilities.StaffOperationsUtility.AllowedStatuses)
+                                    {
+                                        <option value="@st">@st</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Ghi chú phân công:</label>
+                                <input type="text" name="notes" id="editWsNotes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Quầy thu ngân tầng 1..." />
+                            </div>
+
+                            <div class="p-2 bg-black border border-secondary border-opacity-50 mt-2 d-flex flex-column gap-2" style="border-radius: 2px;" id="editWsExceptionBox">
+                                <div class="text-warning fw-bold text-uppercase" style="font-size: 0.68rem;">
+                                    <i class="bi bi-tools me-1"></i>Xử lý ngoại lệ Quản lý / Admin
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="isLateUnlocked" value="true" id="editWsLateUnlocked" />
+                                    <label class="form-check-label text-info" for="editWsLateUnlocked">
+                                        Mở khóa vào làm bù (cho phép Check-in / Mở ca dù quá @attendanceRules.MaxLateMinutes phút)
+                                    </label>
+                                </div>
+                                <div class="row g-2 align-items-center" id="editWsLateMinsWrap">
+                                    <div class="col-7">
+                                        <label class="form-label text-muted mb-0" style="font-size: 0.72rem;">Phút đi trễ ghi phạt (nếu phạt làm bù):</label>
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="number" name="manualLateMinutes" id="editWsManualLate" class="form-control form-control-bolt form-control-sm" value="0" min="0" max="480" />
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="isSubstitute" value="true" id="editWsIsSubstitute" />
+                                    <label class="form-check-label text-light" for="editWsIsSubstitute">
+                                        Đánh dấu Ca trực thay đột xuất (Miễn khóa @attendanceRules.MaxLateMinutes phút)
+                                    </label>
+                                </div>
+                                <div class="form-check d-none" id="editWsAbsentPenaltyRow">
+                                    <input class="form-check-input" type="checkbox" name="applyAbsencePenalty" value="true" id="editWsApplyAbsentPenalty" />
+                                    <label class="form-check-label text-danger fw-semibold" for="editWsApplyAbsentPenalty">
+                                        Áp dụng phạt nghỉ không phép (-@attendanceRules.AbsencePenaltyAmount.ToString("N0")đ vào Bảng lương)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary border-opacity-25 justify-content-between">
+                            <div>
+                                <button type="button" id="btnDeleteWsFromModal" class="btn btn-outline-danger btn-sm" onclick="submitDeleteScheduleFromModal()">
+                                    <i class="bi bi-trash me-1"></i>Xóa ca này
+                                </button>
+                                <span id="lblDeleteWsLockedNote" class="small text-warning fst-italic d-none">
+                                    <i class="bi bi-lock-fill me-1"></i>Ca đã phát sinh dữ liệu làm việc, không thể xóa
+                                </span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                                <button type="submit" class="btn btn-bolt-neon btn-sm px-3">Lưu cập nhật</button>
+                            </div>
+                        </div>
+                    </form>
+                    <form asp-action="DeleteSchedule" method="post" id="deleteScheduleModalForm" class="d-none" data-ajax-no-scroll-save="1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" id="deleteWsId" />
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL THÊM CA TRỰC THAY ĐỘT XUẤT (BAO GỒM CẢ ADMIN 0Đ/H) -->
+        <div class="modal fade" id="modalSubstituteShift" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark border-info text-light" style="border-radius: 2px !important;">
+                    <div class="modal-header border-secondary border-opacity-25">
+                        <h6 class="modal-title font-heading fw-bold text-info">
+                            <i class="bi bi-person-plus-fill me-2"></i>THÊM CA TRỰC THAY ĐỘT XUẤT
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-action="AddSchedule" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                        <input type="hidden" name="isSubstitute" value="true" />
+                        <div class="modal-body small">
+                            <div class="alert alert-info border-info border py-2 px-3 small mb-3" style="border-radius: 2px;">
+                                Ca trực thay sẽ tự động <strong>miễn khóa 15 phút</strong> để nhân viên (hoặc Chủ quán Admin • 0đ/h) mở ca POS &amp; chấm công ngay lập tức, đồng thời giữ nguyên thẻ Vắng mặt của người nghỉ cũ.
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Người vào trực thay (*):</label>
+                                <select name="userId" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var nv in allStaffModels.Where(x => x.IsActive))
+                                    {
+                                        bool isAdmOpt = (nv.RoleName ?? "").Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                                        decimal brOpt = isAdmOpt ? 0m : staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                        <option value="@nv.Id">@nv.FullName [@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatVietnameseRoleTitle(nv.RoleName)] — @(isAdmOpt ? "0đ/h (Chủ quán)" : $"{brOpt:N0}đ/h")</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label text-muted">Ngày trực thay (*):</label>
+                                    <input type="date" name="workDate" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-muted">Ca trực (*):</label>
+                                    <select name="shiftId" class="form-select form-select-bolt form-select-sm" required>
+                                        @foreach (var s in shifts)
+                                        {
+                                            <option value="@s.Id">@s.Name (@s.StartTime.ToString(@"hh\:mm")–@s.EndTime.ToString(@"hh\:mm"))</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Trực thay cho ai (tùy chọn):</label>
+                                <input type="text" name="substituteForName" class="form-control form-control-bolt form-control-sm" placeholder="VD: Trần Thị Mai (nghỉ đột xuất)" />
+                            </div>
+                            <div>
+                                <label class="form-label text-muted">Ghi chú hiển thị trên lịch:</label>
+                                <input type="text" name="notes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Điều động trực thay quầy Tầng 1" />
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary border-opacity-25">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm px-3 fw-bold">
+                                <i class="bi bi-check2-circle me-1"></i>Xác nhận thêm ca trực thay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function toggleAllBatchStaff(checked) {
+                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
+                    if (row.style.display !== 'none') {
+                        const cb = row.querySelector('.js-batch-user');
+                        if (cb) cb.checked = checked;
+                    }
+                });
+                updateBatchSummary();
+            }
+
+            function filterBatchStaff() {
+                const kw = (document.getElementById('batchStaffSearch')?.value || '').trim().toLowerCase();
+                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
+                    const ds = row.getAttribute('data-search') || '';
+                    row.style.display = (!kw || ds.includes(kw)) ? '' : 'none';
+                });
+            }
+
+            function selectWeekPreset(mode) {
+                const days = document.querySelectorAll('.js-batch-day');
+                days.forEach(cb => {
+                    const dow = parseInt(cb.getAttribute('data-dow') || '0', 10); // 0=T2..6=CN
+                    if (mode === 'ALL') cb.checked = true;
+                    else if (mode === 'NONE') cb.checked = false;
+                    else if (mode === '246') cb.checked = (dow === 0 || dow === 2 || dow === 4);
+                    else if (mode === '357') cb.checked = (dow === 1 || dow === 3 || dow === 5);
+                    else if (mode === 'WKND') cb.checked = (dow === 5 || dow === 6);
+                });
+                updateBatchSummary();
+            }
+
+            function updateBatchSummary() {
+                const checkedUsers = Array.from(document.querySelectorAll('.js-batch-user:checked'));
+                const checkedDays = Array.from(document.querySelectorAll('.js-batch-day:checked'));
+                const total = checkedUsers.length * checkedDays.length;
+
+                const totalEl = document.getElementById('batchTotalShiftsPreview');
+                if (totalEl) totalEl.textContent = `${total} ca (${checkedUsers.length} NV × ${checkedDays.length} ngày)`;
+
+                const rateEl = document.getElementById('batchRateRangePreview');
+                const shiftSel = document.getElementById('batchShiftSelect');
+                const allow = shiftSel ? parseFloat(shiftSel.options[shiftSel.selectedIndex]?.getAttribute('data-allowance') || '0') : 0;
+
+                if (rateEl) {
+                    if (!checkedUsers.length) {
+                        rateEl.textContent = 'Chọn NV';
+                    } else {
+                        const rates = checkedUsers.map(u => parseFloat(u.getAttribute('data-rate') || '22000') + allow);
+                        const minR = Math.min(...rates);
+                        const maxR = Math.max(...rates);
+                        rateEl.textContent = minR === maxR
+                            ? `${minR.toLocaleString('vi-VN')}đ/h`
+                            : `${minR.toLocaleString('vi-VN')}–${maxR.toLocaleString('vi-VN')}đ/h`;
+                    }
+                }
+            }
+
+            function quickPickCell(userId, dateIso) {
+                document.querySelectorAll('.js-batch-user').forEach(cb => {
+                    cb.checked = (parseInt(cb.value, 10) === userId);
+                });
+                document.querySelectorAll('.js-batch-day').forEach(cb => {
+                    cb.checked = (cb.value === dateIso);
+                });
+                updateBatchSummary();
+                const panel = document.getElementById('batchSchedulePanel');
+                if (panel) {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    panel.classList.add('border-info');
+                    setTimeout(() => panel.classList.remove('border-info'), 900);
+                }
+            }
+
+            function toggleEditSchedulePenaltyHints() {
+                const st = document.getElementById('editWsStatus')?.value || '';
+                const absRow = document.getElementById('editWsAbsentPenaltyRow');
+                if (absRow) {
+                    if (st === 'Vắng mặt') absRow.classList.remove('d-none');
+                    else absRow.classList.add('d-none');
+                }
+            }
+
+            function openScheduleModal(btn) {
+                document.getElementById('editWsId').value = btn.getAttribute('data-id') || '';
+                document.getElementById('deleteWsId').value = btn.getAttribute('data-id') || '';
+                document.getElementById('editWsStaff').textContent = btn.getAttribute('data-staff') || '';
+                document.getElementById('editWsDate').textContent = btn.getAttribute('data-date') || '';
+                document.getElementById('editWsShift').textContent = btn.getAttribute('data-shift') || '';
+                document.getElementById('editWsRate').textContent = btn.getAttribute('data-rate') || '';
+                let stVal = btn.getAttribute('data-status') || 'Chưa vào ca';
+                if (stVal === 'Đã bàn giao') stVal = 'Đã kết thúc ca';
+                document.getElementById('editWsStatus').value = stVal;
+                document.getElementById('editWsStatus').dataset.origStatus = stVal;
+                document.getElementById('editWsNotes').value = btn.getAttribute('data-notes') || '';
+
+                const isProtectedShift = (stVal === 'Đang trong ca' || stVal === 'Đã kết thúc ca' || stVal === 'Đã bàn giao');
+                const delBtn = document.getElementById('btnDeleteWsFromModal');
+                const delLockedNote = document.getElementById('lblDeleteWsLockedNote');
+                if (delBtn) delBtn.classList.toggle('d-none', isProtectedShift);
+                if (delLockedNote) delLockedNote.classList.toggle('d-none', !isProtectedShift);
+                const subChk = document.getElementById('editWsIsSubstitute');
+                if (subChk) subChk.checked = (btn.getAttribute('data-substitute') === '1');
+                const unlChk = document.getElementById('editWsLateUnlocked');
+                if (unlChk) unlChk.checked = (btn.getAttribute('data-unlocked') === '1');
+                const absChk = document.getElementById('editWsApplyAbsentPenalty');
+                if (absChk) absChk.checked = false;
+                const mlInp = document.getElementById('editWsManualLate');
+                if (mlInp) mlInp.value = '0';
+                toggleEditSchedulePenaltyHints();
+
+                const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSchedule'));
+                m.show();
+            }
+
+            function hideBootstrapModalAsync(el) {
+                return new Promise(resolve => {
+                    if (!el || !el.classList.contains('show')) {
+                        resolve();
+                        return;
+                    }
+                    let done = false;
+                    const finish = () => { if (!done) { done = true; resolve(); } };
+                    el.addEventListener('hidden.bs.modal', finish, { once: true });
+                    setTimeout(finish, 320);
+                    bootstrap.Modal.getInstance(el)?.hide();
+                });
+            }
+
+            async function submitScheduleFormInPlace(form, fallbackSuccessMsg) {
+                if (!form) return;
+                const savedY = window.scrollY;
+                const curMatrixWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
+                const savedX = curMatrixWrap ? curMatrixWrap.scrollLeft : 0;
+
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+                if (!res.ok) {
+                    if (typeof window.showBoltAdminToast === 'function') {
+                        window.showBoltAdminToast('Không thể cập nhật ca trực, vui lòng thử lại.', true);
+                    }
+                    return;
+                }
+
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const newMatrixCard = doc.getElementById('weekScheduleMatrixCard');
+                const curMatrixCard = document.getElementById('weekScheduleMatrixCard');
+
+                if (!newMatrixCard || !curMatrixCard) {
+                    if (typeof window.saveBoltAdminScroll === 'function') window.saveBoltAdminScroll(savedY);
+                    window.location.href = res.url || window.location.href;
+                    return;
+                }
+
+                const toastErr = doc.querySelector('#boltAdminToastHost .border-danger .toast-body')?.textContent?.trim();
+                const toastOk = doc.querySelector('#boltAdminToastHost .border-success .toast-body')?.textContent?.trim();
+
+                if (document.activeElement && curMatrixCard.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+
+                await Promise.all([
+                    hideBootstrapModalAsync(document.getElementById('boltConfirmModal')),
+                    hideBootstrapModalAsync(document.getElementById('modalEditSchedule'))
+                ]);
+
+                curMatrixCard.innerHTML = newMatrixCard.innerHTML;
+                const newNav = doc.getElementById('weekScheduleNavCard');
+                const curNav = document.getElementById('weekScheduleNavCard');
+                if (newNav && curNav) curNav.innerHTML = newNav.innerHTML;
+
+                const newTabBtn = doc.getElementById('tab-lichca-btn');
+                const curTabBtn = document.getElementById('tab-lichca-btn');
+                if (newTabBtn && curTabBtn) curTabBtn.innerHTML = newTabBtn.innerHTML;
+
+                const updatedWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
+                if (updatedWrap && savedX > 0) updatedWrap.scrollLeft = savedX;
+
+                window.scrollTo({ top: savedY, behavior: 'instant' });
+                requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'instant' }));
+
+                if (typeof window.showBoltAdminToast === 'function') {
+                    if (toastErr) window.showBoltAdminToast(toastErr, true);
+                    else window.showBoltAdminToast(toastOk || fallbackSuccessMsg, false);
+                }
+            }
+
+            function submitDeleteScheduleFromModal() {
+                const wsStaff = document.getElementById('editWsStaff')?.textContent || '';
+                const wsDate = document.getElementById('editWsDate')?.textContent || '';
+                const wsShift = document.getElementById('editWsShift')?.textContent || '';
+                const origStatus = document.getElementById('editWsStatus')?.dataset?.origStatus || '';
+                const absentHint = (origStatus === 'Vắng mặt')
+                    ? ' Hệ thống sẽ tự động gỡ kèm phiếu phạt nghỉ không phép chưa quyết toán gắn với ca này.'
+                    : '';
+                const msg = wsShift
+                    ? `Xác nhận xóa ca trực ngày ${wsDate} (${wsShift}) của ${wsStaff}?${absentHint}`
+                    : `Xác nhận xóa ca trực ngày ${wsDate} của ${wsStaff}?${absentHint}`;
+
+                // Giữ nguyên popup Chi tiết ca phía dưới và bật popup nhỏ xác nhận đè lên trên
+                if (typeof window.showBoltConfirmModal === 'function') {
+                    window.showBoltConfirmModal({
+                        title: 'XÁC NHẬN XÓA CA TRỰC',
+                        message: msg,
+                        tone: 'danger',
+                        okText: 'Xác nhận xóa',
+                        onConfirm: async () => {
+                            await submitScheduleFormInPlace(
+                                document.getElementById('deleteScheduleModalForm'),
+                                'Đã xóa lịch ca trực.'
+                            );
+                        }
+                    });
+                }
+            }
+
+            const pendingPenaltiesList = @Html.Raw(pendingPenaltiesJson);
+            const allPenaltiesList = @Html.Raw(allPenaltiesJson);
+
+            function syncBulkPayrollFields() {
+                document.getElementById('bulkPayrollMonth').value = document.getElementById('payrollMonthInput')?.value || '@DateTime.Today.Month';
+                document.getElementById('bulkPayrollYear').value = document.getElementById('payrollYearInput')?.value || '@DateTime.Today.Year';
+                document.getElementById('bulkPayrollAllowance').value = document.getElementById('payrollAllowanceInput')?.value || '300000';
+                document.getElementById('bulkPayrollVoucher').value = document.getElementById('chkSalaryVoucher')?.checked ? 'true' : 'false';
+            }
+
+            function updatePayrollRateHint() {
+                const sel = document.getElementById('payrollUserSelect');
+                const hint = document.getElementById('payrollRateHint');
+                if (!sel || !hint) return;
+                const opt = sel.options[sel.selectedIndex];
+                const rate = parseFloat(opt?.getAttribute('data-rate') || '22000');
+                hint.innerHTML = `Bậc lương cơ bản hiện tại: <strong>${rate.toLocaleString('vi-VN')}đ/giờ</strong> (tự cộng phụ cấp Ca Tối +3k/h nếu trực tối).`;
+
+                const uid = parseInt(sel.value || '0', 10);
+                const m = parseInt(document.getElementById('payrollMonthInput')?.value || '0', 10);
+                const y = parseInt(document.getElementById('payrollYearInput')?.value || '0', 10);
+                const matched = pendingPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
+                const penSum = matched.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+                const penInp = document.getElementById('payrollPenaltyInput');
+                const penInfo = document.getElementById('payrollPendingPenaltyInfo');
+                if (penInp) penInp.value = penSum;
+                if (penInfo) {
+                    if (matched.length > 0) {
+                        penInfo.className = 'small text-danger mb-2';
+                        penInfo.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Tổng hợp từ <strong>${matched.length}</strong> phiếu phạt trong tháng ${m}/${y}: <strong>-${penSum.toLocaleString('vi-VN')}đ</strong> (chưa quyết toán).`;
+                    } else {
+                        penInfo.className = 'small text-muted mb-2';
+                        penInfo.innerHTML = `<i class="bi bi-shield-check text-success me-1"></i>Tổng hợp từ <strong>0</strong> phiếu phạt trong tháng ${m}/${y} (0đ).`;
+                    }
+                }
+            }
+
+            function openPayrollDetailModal(btn) {
+                const uid = parseInt(btn.dataset.uid || '0', 10);
+                const m = parseInt(btn.dataset.month || '0', 10);
+                const y = parseInt(btn.dataset.year || '0', 10);
+                document.getElementById('pdTitleName').textContent = `${btn.dataset.name} (${btn.dataset.role})`;
+                document.getElementById('pdPeriod').textContent = `Tháng ${m}/${y}`;
+                document.getElementById('pdHours').textContent = `${btn.dataset.hours} giờ`;
+                document.getElementById('pdRate').textContent = `${btn.dataset.rate}đ/h`;
+                document.getElementById('pdBase').textContent = `${btn.dataset.base}đ`;
+                document.getElementById('pdAllowance').textContent = `+${btn.dataset.allowance}đ`;
+                document.getElementById('pdBonus').textContent = `+${btn.dataset.bonus}đ`;
+                document.getElementById('pdPenalty').textContent = `-${btn.dataset.penalty}đ`;
+                document.getElementById('pdNet').textContent = `${btn.dataset.net}đ`;
+                document.getElementById('pdVoucher').textContent = btn.dataset.voucher || '—';
+
+                const penItems = allPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
+                const box = document.getElementById('pdPenaltyItems');
+                if (penItems.length === 0) {
+                    box.innerHTML = '<div class="text-muted fst-italic">Không có phiếu phạt phát sinh trong kỳ lương này.</div>';
+                } else {
+                    box.innerHTML = penItems.map(p =>
+                        `<div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
+                            <span><strong class="text-danger">[${p.source}]</strong> ${p.reason}</span>
+                            <strong class="text-danger font-monospace">-${Number(p.amount).toLocaleString('vi-VN')}đ</strong>
+                         </div>`).join('');
+                }
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPayrollDetail')).show();
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                updateBatchSummary();
+                updatePayrollRateHint();
+
+                const editStatusForm = document.getElementById('editScheduleStatusForm');
+                editStatusForm?.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    const origHtml = btn ? btn.innerHTML : '';
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.textContent = 'Đang lưu...';
+                    }
+                    try {
+                        await submitScheduleFormInPlace(this, 'Đã cập nhật lịch ca trực.');
+                    } finally {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = origHtml;
+                        }
+                    }
+                });
+            });
+        </script>
+
+        <!-- TAB 6: MA TRẬN PHÂN QUYỀN VAI TRÒ (Permissions & RolePermissions - CHỈ ADMIN) -->
+        @if (isAdmin)
+        {
+            bool RoleHasCode(string roleName, string permCode)
+            {
+                if (roleName == "Admin") return true;
+                var rr = roles.FirstOrDefault(x => x.Name == roleName);
+                var pp = perms.FirstOrDefault(x => x.Code == permCode);
+                if (rr == null || pp == null) return false;
+                if (roleName == "Waiter" && permCode != "POS_SALES") return false;
+                return rolePerms.Any(rp => rp.RoleId == rr.Id && rp.PermissionId == pp.Id);
+            }
+            string ModBadge(string? module) => (module ?? "").ToUpperInvariant() switch
+            {
+                "POS" => "border-info text-info",
+                "REPORTS" => "border-success text-success",
+                "INVENTORY" => "border-primary text-primary",
+                "HR" => "border-warning text-warning",
+                _ => "border-secondary text-muted"
+            };
+        <div class="tab-pane fade @(activeTab == "phanquyen" ? "show active" : "")" id="tab-phanquyen" role="tabpanel">
+            <!-- BẢNG SO SÁNH MA TRẬN 4 VAI TRÒ TRỰC QUAN -->
+            <div class="card bg-dark border-secondary border-opacity-50 mb-4 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-50 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="fw-bold text-white small text-uppercase font-heading">
+                            <i class="bi bi-shield-lock-fill text-warning me-2"></i>MA TRẬN PHÂN TÁCH QUYỀN VẬN HÀNH &amp; KÉT TIỀN POS (TRỰC QUAN)
+                        </span>
+                        <div class="text-muted" style="font-size: 0.75rem;">
+                            Phân tách rạch ròi <strong>Waiter Order tại bàn</strong> và <strong>Cashier giữ két thanh toán</strong> — Mọi thay đổi quyền bên dưới tự động đồng bộ vào bảng đối chiếu này.
+                        </div>
+                    </div>
+                    <span class="badge bg-black border border-info text-info">Cơ chế: Waiter Order → Cashier Thu tiền</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-bordered border-secondary border-opacity-25 align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase text-center" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="text-start ps-3" style="width: 34%;">NGHIỆP VỤ / CHỨC NĂNG HỆ THỐNG</th>
+                                <th style="width: 15%;"><span class="text-danger">👑 Admin</span><div class="text-muted fw-normal text-lowercase">(chủ clb)</div></th>
+                                <th style="width: 17%;"><span class="text-warning">⭐ Manager</span><div class="text-muted fw-normal text-lowercase">(quản lý cơ sở)</div></th>
+                                <th style="width: 17%;"><span class="text-info">👤 Cashier</span><div class="text-muted fw-normal text-lowercase">(thu ngân giữ két)</div></th>
+                                <th style="width: 17%;"><span style="color: var(--primary-neon);">🎱 Waiter</span><div class="text-muted fw-normal text-lowercase">(phục vụ tại bàn)</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Mở bàn, Gọi món F&amp;B &amp; Đổi bàn</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">POS_SALES</code> • Ghi nhận tên người Order lên hóa đơn tạm</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Toàn quyền</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "POS_SALES")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Cashier", "POS_SALES")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Waiter", "POS_SALES"))
+                                    {
+                                        <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50"><i class="bi bi-lightning-charge-fill me-1"></i>Theo ca Thu ngân</span>
+                                        <div class="text-muted mt-1" style="font-size: 0.68rem;">Chỉ mở khi POS đã có ca OPEN</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Cầm két POS, Mở/Kết ca, Thu-Chi két &amp; Thanh toán</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">POS_CASHIER</code> • Gộp bill, thu cọc/tịch thu cọc &amp; Checkout</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Toàn quyền</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "POS_CASHIER")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Có quyền + Force Close</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Cashier", "POS_CASHIER")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Chủ ca giữ két</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span>
+                                    <div class="text-muted mt-1" style="font-size: 0.68rem;">Không chạm tiền két / Checkout</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Hủy hóa đơn đã thanh toán &amp; Hoàn tồn kho</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">CANCEL_INVOICE</code></div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50"><i class="bi bi-check-circle-fill me-1"></i>Toàn quyền</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "CANCEL_INVOICE")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Cashier", "CANCEL_INVOICE")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Hóa đơn ca trực, Hội viên VIP, Tủ đồ &amp; Đổi điểm</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Nhóm quyền cố định: <code>CashierOrAbove</code> (/Invoices, /Customers)</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Toàn quyền</span></td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span></td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span></td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Ẩn hoàn toàn</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Nhập kho, Kiểm kê &amp; Giá vốn MAC</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">STOCK_IMPORT</code> + Xem thực đơn (ẩn giá nhập với Cashier/Waiter)</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Toàn quyền</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "STOCK_IMPORT")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Cashier", "STOCK_IMPORT")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Có quyền</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chỉ xem Menu bán</span> }
+                                </td>
+                                <td class="text-center"><span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">Chỉ xem Menu (ẩn giá vốn)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Lịch trực, Chấm công &amp; Lương cá nhân</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Trang tự phục vụ: <code>/MySchedule</code> (BYOD điện thoại/tablet)</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">Cá nhân + Full HR</span></td>
+                                <td class="text-center"><span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">Cá nhân + Phân ca</span></td>
+                                <td class="text-center"><span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50"><i class="bi bi-person-check me-1"></i>Chỉ của bản thân</span></td>
+                                <td class="text-center"><span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50"><i class="bi bi-person-check me-1"></i>Chỉ của bản thân</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Quản lý Phân ca, Chấm công &amp; Đối soát lệch ca</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">HR_MANAGEMENT</code> (Admin giữ riêng Lương tổng, Audit &amp; Ma trận quyền)</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Toàn quyền + Lương/Audit</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "HR_MANAGEMENT")) { <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">Phân ca &amp; Duyệt lệch ca</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Chưa cấp</span> }
+                                </td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span></td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Báo cáo Doanh thu tổng, Lợi nhuận &amp; Dữ liệu tài chính AI</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mã quyền: <code class="text-info">VIEW_REPORTS</code></div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Toàn quyền</span></td>
+                                <td class="text-center">
+                                    @if (RoleHasCode("Manager", "VIEW_REPORTS")) { <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Đã cấp</span> } else { <span class="badge bg-secondary bg-opacity-25 text-muted">Ẩn Doanh thu/Lãi</span> }
+                                </td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span></td>
+                                <td class="text-center"><span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50"><i class="bi bi-lock-fill me-1"></i>Khóa cứng</span></td>
+                            </tr>
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-white">Trợ lý AI Chatbot (Dữ liệu RAG &amp; Lịch sử phiên chat)</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Mini-Chat &amp; <code>/AiAssistant</code> — Lọc SQL + câu hỏi nhanh đúng vai trò</div>
+                                </td>
+                                <td class="text-center"><span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Full SQL + Toàn bộ lịch sử</span></td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">Trung tâm AI + Xem NV dưới cấp</span>
+                                    <div class="text-muted mt-1" style="font-size: 0.68rem;">Ẩn Admin &amp; Doanh thu nếu thiếu VIEW_REPORTS</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">Mini-Chat POS/VIP + Lịch sử riêng</span>
+                                    <div class="text-muted mt-1" style="font-size: 0.68rem;">Khóa Kho MAC, Giải, Doanh thu, Lương</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">Mini-Chat Bàn/Menu/Lịch riêng</span>
+                                    <div class="text-muted mt-1" style="font-size: 0.68rem;">Khóa Hóa đơn, VIP, Giải, Kho, Doanh thu</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CẤU HÌNH QUYỀN ĐỘNG THEO TỪNG VAI TRÒ (LƯU TRỰC TIẾP VÀO SQL SERVER) -->
+            <div class="row g-3">
+                @foreach (var r in roles)
+                {
+                    var assignedPermIds = rolePerms.Where(rp => rp.RoleId == r.Id).Select(rp => rp.PermissionId).ToHashSet();
+                    bool canSaveRole = isAdmin && r.Name != "Admin";
+                    bool isWaiterRole = string.Equals(r.Name, "Waiter", StringComparison.OrdinalIgnoreCase);
+                    int activeCount = r.Name == "Admin"
+                        ? perms.Count
+                        : perms.Count(pm => (!isWaiterRole || pm.Code == "POS_SALES") && assignedPermIds.Contains(pm.Id));
+                    string cardAccent = r.Name switch
+                    {
+                        "Admin" => "border-danger",
+                        "Manager" => "border-warning",
+                        "Cashier" => "border-info",
+                        _ => "border-success"
+                    };
+                    string roleIcon = r.Name switch
+                    {
+                        "Admin" => "👑",
+                        "Manager" => "⭐",
+                        "Cashier" => "👤",
+                        _ => "🎱"
+                    };
+                    <div class="col-md-6">
+                        <div class="card bg-dark border @cardAccent border-opacity-50 p-3 h-100">
+                            <form asp-action="UpdateRolePermissions" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="roleId" value="@r.Id" />
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+                                    <div>
+                                        <h6 class="fw-bold text-white mb-0">@roleIcon @r.Name <span class="badge bg-black border border-secondary text-muted ms-1" style="font-size: 0.68rem;">@activeCount/@perms.Count quyền</span></h6>
+                                        <div class="small text-muted">@r.Description</div>
+                                    </div>
+                                    @if (r.Name == "Admin")
+                                    {
+                                        <span class="badge bg-danger">Toàn quyền cố định</span>
+                                    }
+                                    else if (isAdmin)
+                                    {
+                                        <button type="submit" class="btn btn-bolt-neon btn-sm fw-bold"><i class="bi bi-check2-circle me-1"></i>Lưu quyền @r.Name</button>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Chỉ Admin sửa</span>
+                                    }
+                                </div>
+                                @if (isWaiterRole)
+                                {
+                                    <div class="alert alert-warning bg-black border border-warning border-opacity-50 py-1 px-2 mb-2 small text-warning" style="font-size: 0.74rem;">
+                                        <i class="bi bi-shield-fill-check me-1"></i>Chế độ bảo vệ két tiền: Waiter chỉ được mở quyền <strong>POS_SALES</strong> (Order khi có ca Thu ngân đang mở); các quyền tiền bạc &amp; quản trị bị khóa cứng.
+                                    </div>
+                                }
+                                @foreach (var pm in perms)
+                                {
+                                    bool isLockedWaiterPerm = isWaiterRole && pm.Code != "POS_SALES";
+                                    bool hasP = r.Name == "Admin" || (!isLockedWaiterPerm && assignedPermIds.Contains(pm.Id));
+                                    bool inputDisabled = !canSaveRole || isLockedWaiterPerm;
+                                    <div class="form-check mb-2 small @(isLockedWaiterPerm ? "opacity-50" : "")">
+                                        <input class="form-check-input" type="checkbox" name="permissionIds" value="@pm.Id" id="perm_@(r.Id)_@(pm.Id)" checked="@(hasP ? "checked" : null)" disabled="@(inputDisabled ? "disabled" : null)" />
+                                        <label class="form-check-label text-light" for="perm_@(r.Id)_@(pm.Id)">
+                                            <span class="badge bg-black border @ModBadge(pm.Module) me-1" style="font-size: 0.64rem;">@pm.Module</span>
+                                            <code class="text-info me-1">@pm.Code</code> — @pm.Name
+                                            @if (isLockedWaiterPerm)
+                                            {
+                                                <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 ms-1" style="font-size: 0.64rem;"><i class="bi bi-lock-fill me-1"></i>Khóa cứng cho Waiter</span>
+                                            }
+                                        </label>
+                                    </div>
+                                }
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- MODAL CHI TIẾT BẢNG LƯƠNG ĐÃ CHỐT -->
+<div class="modal fade" id="modalPayrollDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-info text-light shadow-lg" style="background-color: #0b1120 !important; opacity: 1 !important; border-radius: 2px !important;">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h6 class="modal-title font-heading fw-bold text-info"><i class="bi bi-file-earmark-spreadsheet me-2"></i>CHI TIẾT PHIẾU LƯƠNG NHÂN VIÊN</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <div class="fw-bold text-white fs-6" id="pdTitleName"></div>
+                        <div class="text-muted">Kỳ lương: <strong class="text-info" id="pdPeriod"></strong> • Phiếu chi: <span class="font-monospace text-warning" id="pdVoucher"></span></div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between py-1"><span>Tổng giờ công thực tế:</span><strong id="pdHours"></strong></div>
+                <div class="d-flex justify-content-between py-1"><span>Đơn giá bình quân kỳ lương:</span><strong id="pdRate"></strong></div>
+                <div class="d-flex justify-content-between py-1"><span>Lương cơ bản (Giờ × Đơn giá):</span><strong id="pdBase"></strong></div>
+                <div class="d-flex justify-content-between py-1 text-success"><span>Phụ cấp cố định:</span><strong id="pdAllowance"></strong></div>
+                <div class="d-flex justify-content-between py-1 text-success"><span>Thưởng thêm:</span><strong id="pdBonus"></strong></div>
+                <div class="d-flex justify-content-between py-1 text-danger"><span>Tổng khấu trừ phạt:</span><strong id="pdPenalty"></strong></div>
+                <div class="d-flex justify-content-between py-2 mt-1 border-top border-secondary border-opacity-50 fs-6 fw-bold" style="color: var(--primary-neon);">
+                    <span>THỰC LĨNH CUỐI KỲ:</span>
+                    <span id="pdNet"></span>
+                </div>
+                <div class="mt-3 p-2 bg-black border border-secondary border-opacity-50" style="border-radius: 2px;">
+                    <div class="fw-bold text-warning mb-1">Chi tiết phiếu phạt trong kỳ:</div>
+                    <div id="pdPenaltyItems"></div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary border-opacity-25">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
