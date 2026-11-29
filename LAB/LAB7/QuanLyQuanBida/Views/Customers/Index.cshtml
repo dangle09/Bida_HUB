@@ -1,0 +1,1308 @@
+@model QuanLyQuanBida.ViewModels.CustomersPageViewModel
+@using QuanLyQuanBida.Utilities
+@{
+    ViewData["Title"] = "Khách hàng & VIP - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    string searchStr = ViewBag.SearchString as string ?? "";
+    int? selectedTierId = ViewBag.SelectedTierId as int?;
+    string lockerSearch = ViewBag.LockerSearch as string ?? "";
+    string lockerStatus = ViewBag.LockerStatus as string ?? "";
+    int totalCustomers = ViewBag.TotalCustomers ?? Model.MemberTotalCount;
+    int totalAllLockers = ViewBag.TotalAllLockers ?? Model.LockerTotalCount;
+    bool isCueTab = Model.ActiveTab == "cogui";
+    bool isPointsTab = Model.ActiveTab == "diem";
+    bool isRentalTab = Model.ActiveTab == "hopdong";
+    bool isMemberTab = !isCueTab && !isPointsTab && !isRentalTab;
+
+    int memStart = Model.MemberTotalCount == 0 ? 0 : (Model.MemberPage - 1) * Model.PageSize + 1;
+    int memEnd = Math.Min(Model.MemberPage * Model.PageSize, Model.MemberTotalCount);
+    int lockStart = Model.LockerTotalCount == 0 ? 0 : (Model.LockerPage - 1) * Model.PageSize + 1;
+    int lockEnd = Math.Min(Model.LockerPage * Model.PageSize, Model.LockerTotalCount);
+    var rentalRows = ViewBag.LockerRentals as List<QuanLyQuanBida.ViewModels.LockerRentalRowViewModel> ?? new();
+}
+
+<div class="container-fluid px-0">
+    <!-- Breadcrumb -->
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a asp-controller="Customers" asp-action="Index">Hội viên &amp; Giải đấu</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Khách hàng &amp; VIP</span>
+    </div>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-white mb-1 d-flex align-items-center gap-2 font-heading">
+                <i class="bi bi-award-fill text-warning"></i>
+                HỘI VIÊN THÂN THIẾT, TÍCH ĐIỂM &amp; GỬI CƠ
+            </h2>
+            <div class="text-muted small">Quản lý hạng thẻ thành viên, tích lũy điểm thưởng ưu đãi và dịch vụ bảo quản tủ đồ, gửi cơ bida</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-dark btn-sm border-secondary text-light action-btn-labeled" data-bs-toggle="modal" data-bs-target="#modalGuiCo">
+                <i class="bi bi-safe2 text-info"></i><span>Nhận Gửi Cơ / Thuê Tủ</span>
+            </button>
+            <button class="btn btn-bolt-neon btn-sm" data-bs-toggle="modal" data-bs-target="#modalThemHoiVien">
+                <i class="bi bi-person-plus-fill"></i> Đăng Ký Hội Viên Mới
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 KPI HỘI VIÊN -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.1);"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <p class="kpi-label">Tổng hội viên CLB</p>
+                    <div class="kpi-value text-white">@totalCustomers <small class="fs-6 text-muted fw-normal">Cơ thủ</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.1);"><i class="bi bi-gem"></i></div>
+                <div>
+                    <p class="kpi-label">VIP Kim Cương (-15%)</p>
+                    <div class="kpi-value" style="color: #38bdf8;">@Model.DiamondCount <small class="fs-6 text-info fw-normal">Cơ thủ</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #eab308; background: rgba(234, 179, 8, 0.1);"><i class="bi bi-shield-fill-check"></i></div>
+                <div>
+                    <p class="kpi-label">VIP Vàng (-10%)</p>
+                    <div class="kpi-value" style="color: #eab308;">@Model.GoldCount <small class="fs-6 text-warning fw-normal">Cơ thủ</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #a855f7; background: rgba(168, 85, 247, 0.1);"><i class="bi bi-safe2"></i></div>
+                <div>
+                    <p class="kpi-label">Hệ thống tủ đồ cá nhân</p>
+                    <div class="kpi-value text-white">@Model.LockerRentedCount / @totalAllLockers <small class="fs-6 text-muted fw-normal">Đang thuê</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills nav-pills-bolt mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link @(isMemberTab ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-hoivien" type="button">
+                <i class="bi bi-card-heading me-1"></i> Danh Sách Hội Viên (@Model.MemberTotalCount)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(isCueTab ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-cogui" type="button">
+                <i class="bi bi-safe me-1"></i> Cơ Gửi &amp; Tủ Đồ (@Model.Cues.Count Cây cơ • @totalAllLockers Tủ)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(isPointsTab ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-diem" type="button">
+                <i class="bi bi-coin me-1 text-warning"></i> Điểm Thưởng &amp; Ví (@((ViewBag.PointTransactions as List<QuanLyQuanBida.ViewModels.PointTransactionRowViewModel>)?.Count ?? 0))
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(isRentalTab ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-hopdong" type="button">
+                <i class="bi bi-file-earmark-check me-1 text-info"></i> Hợp Đồng Thuê Tủ (@((ViewBag.LockerRentals as List<QuanLyQuanBida.ViewModels.LockerRentalRowViewModel>)?.Count ?? 0))
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: DANH SÁCH HỘI VIÊN PHÂN TRANG 30 DÒNG / TRANG -->
+        <div class="tab-pane fade @(isMemberTab ? "show active" : "")" id="tab-hoivien">
+            <div class="alert alert-dark border-secondary border-opacity-50 py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(15, 23, 42, 0.75); border-radius: 2px;">
+                <div>
+                    <i class="bi bi-info-circle-fill text-info me-1"></i>
+                    <strong>Cách tạo Hội viên &amp; Tự động nâng hạng:</strong>
+                    Đăng ký mới hoặc nâng cấp từ nhóm <strong>Khách vãng lai (KHL_)</strong> theo từng bậc mã:
+                    <span class="text-info">VIPBRZ_</span> (Đồng) &bull; <span class="text-light">VIPSIL_</span> (Bạc) &bull; <span class="text-warning">VIPGOLD_</span> (Vàng) &bull; <span class="text-info">VIPDIAMOND_</span> (Kim Cương).
+                    Khi thanh toán, cứ <strong class="text-warning">10,000đ = +1 điểm</strong> theo mốc:
+                    <span class="text-light">@string.Join(" • ", Model.Tiers.OrderBy(t => t.MinPoints).Select(t => $"{t.Name} ≥{t.MinPoints:N0} pts (-{t.DiscountRate:0}%)"))</span>.
+                </div>
+            </div>
+
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-3">
+                    <div class="d-flex flex-wrap gap-2 mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+                        <a asp-action="Index" asp-route-tab="hoivien" asp-route-customerGroup="official" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId"
+                           class="btn btn-sm @(Model.CustomerGroup == "official" ? "btn-bolt-neon fw-bold" : "btn-outline-secondary text-light")">
+                            <i class="bi bi-patch-check-fill me-1"></i>Hội viên chính thức (@Model.OfficialMemberCount)
+                        </a>
+                        <a asp-action="Index" asp-route-tab="hoivien" asp-route-customerGroup="walkin" asp-route-searchString="@searchStr"
+                           class="btn btn-sm @(Model.CustomerGroup == "walkin" ? "btn-warning text-dark fw-bold" : "btn-outline-warning")">
+                            <i class="bi bi-person-walking me-1"></i>Khách vãng lai / Đặt bàn test KHL_ (@Model.WalkInGuestCount)
+                        </a>
+                        <a asp-action="Index" asp-route-tab="hoivien" asp-route-customerGroup="all" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId"
+                           class="btn btn-sm @(Model.CustomerGroup == "all" ? "btn-info text-dark fw-bold" : "btn-outline-info")">
+                            Tất cả (@(Model.OfficialMemberCount + Model.WalkInGuestCount))
+                        </a>
+                    </div>
+                    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" value="hoivien" />
+                        <input type="hidden" name="customerGroup" value="@Model.CustomerGroup" />
+                        <div class="col-12 col-md-4">
+                            <div class="input-group input-group-sm">
+                                <button type="submit" class="input-group-text bg-black text-info border-secondary" title="Tìm kiếm (Enter)"><i class="bi bi-search"></i></button>
+                                <input type="text" name="searchString" value="@searchStr" class="form-control bg-black text-light border-secondary" placeholder="Tìm tên cơ thủ, SĐT, mã thẻ (Enter)..." />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <select name="tierId" class="form-select form-select-sm bg-black text-light border-secondary pe-4" onchange="this.form.submit();">
+                                <option value="">-- Tất cả hạng (@Model.OfficialMemberCount HV) --</option>
+                                @foreach (var t in Model.Tiers)
+                                {
+                                    <option value="@t.Id" selected="@(selectedTierId == t.Id ? "selected" : null)">@t.Name (-@t.DiscountRate% • ≥@t.MinPoints pts)</option>
+                                }
+                            </select>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(searchStr) || selectedTierId.HasValue)
+                        {
+                            <div class="col-auto">
+                                <a asp-action="Index" asp-route-customerGroup="@Model.CustomerGroup" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg me-1"></i>Xóa lọc</a>
+                            </div>
+                        }
+                        <div class="col text-md-end text-muted small">
+                            Trang <strong class="text-white">@Model.MemberPage / @Model.MemberTotalPages</strong> • Hiển thị <strong class="text-white">@memStart–@memEnd</strong> / @Model.MemberTotalCount khách
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive table-scroll-viewport">
+                    <table class="table table-dark table-hover align-middle mb-0 table-bolt-compact">
+                        <thead class="bg-black text-uppercase text-secondary">
+                            <tr>
+                                <th class="ps-2 text-center">#</th>
+                                <th class="text-nowrap">MÃ THẺ</th>
+                                <th>HỌ VÀ TÊN CƠ THỦ</th>
+                                <th class="text-nowrap">SĐT</th>
+                                <th class="text-nowrap">HẠNG THẺ</th>
+                                <th class="text-center text-nowrap">ĐIỂM</th>
+                                <th class="text-end text-nowrap">SỐ DƯ TK</th>
+                                <th class="text-end text-nowrap">CHI TIÊU</th>
+                                <th class="text-end text-nowrap">GIA NHẬP</th>
+                                <th class="pe-2 text-end text-nowrap no-print">THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int khStt = (Model.MemberPage - 1) * Model.PageSize + 1; }
+                            @foreach (var c in Model.Customers)
+                            {
+                                string codeStyle = CustomerCodeUtility.GetCustomerCodeStyle(c.Code);
+                                string tierBadgeStyle = CustomerCodeUtility.GetTierBadgeStyle(c.TierName);
+                                <tr>
+                                    <td class="ps-3 text-secondary font-monospace fw-bold">@(khStt++)</td>
+                                    <td class="font-monospace fw-bold text-nowrap" style="@codeStyle">@c.Code</td>
+                                    <td>
+                                        <div class="fw-bold text-white">@c.FullName</div>
+                                        <div class="small text-muted">@c.InvoiceCount hóa đơn đã thanh toán</div>
+                                    </td>
+                                    <td class="font-monospace text-nowrap">@(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "—" : c.PhoneNumber)</td>
+                                    <td class="text-nowrap">
+                                        @if (c.IsWalkIn)
+                                        {
+                                            <span class="badge bg-dark border border-warning text-warning">Khách vãng lai / Chưa ĐK</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge" style="@tierBadgeStyle">
+                                                @c.TierName (-@c.DiscountRate%)
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center fw-bold text-warning text-nowrap">@c.AccumulatedPoints.ToString("N0")&nbsp;pts</td>
+                                    <td class="text-end text-light text-nowrap">@c.AccountBalance.ToString("N0")&nbsp;đ</td>
+                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">@c.TotalSpent.ToString("N0")&nbsp;đ</td>
+                                    <td class="text-end text-muted text-nowrap">@c.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    <td class="pe-2 text-end text-nowrap no-print">
+                                        <div class="d-inline-flex gap-1 align-items-center">
+                                            @if (c.IsWalkIn && c.Code != "KH_VANGLAI")
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-success btn-sm py-0 px-2"
+                                                        data-id="@c.Id"
+                                                        data-code="@c.Code"
+                                                        data-name="@c.FullName"
+                                                        data-phone="@(c.PhoneNumber ?? "")"
+                                                        data-spent="@c.TotalSpent.ToString("N0")"
+                                                        data-invcount="@c.InvoiceCount"
+                                                        onclick="openUpgradeMemberModal(this)"
+                                                        title="Đưa vào Hội viên chính thức (Yêu cầu SĐT &amp; đồng bộ dữ liệu)">
+                                                    <i class="bi bi-person-check-fill me-1"></i>Lên Hội viên
+                                                </button>
+                                            }
+                                            @if (c.Code != "KH_VANGLAI")
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-info btn-sm py-0 px-2"
+                                                        style="font-size: 0.72rem;"
+                                                        data-id="@c.Id"
+                                                        data-code="@c.Code"
+                                                        data-name="@c.FullName"
+                                                        data-phone="@(c.PhoneNumber ?? "")"
+                                                        data-tiermin="@c.TierMinPoints"
+                                                        data-iswalkin="@(c.IsWalkIn ? "1" : "0")"
+                                                        onclick="openEditCustomerModal(this)"
+                                                        title="Chỉnh sửa thông tin hội viên &amp; đồng bộ hệ thống">
+                                                    <i class="bi bi-pencil-square me-1"></i>Sửa
+                                                </button>
+                                                <form asp-action="CancelMembership" method="post" class="m-0"
+                                                      data-confirm="Xác nhận HỦY / XÓA [@c.Code] @c.FullName? (Nếu có hóa đơn cũ đã chốt, hệ thống vẫn bảo toàn doanh thu sang Khách vãng lai)"
+                                                      data-confirm-tone="danger">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@c.Id" />
+                                                    <input type="hidden" name="customerGroup" value="@Model.CustomerGroup" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.72rem;" title="Hủy hội viên / Xóa khách test">
+                                                        <i class="bi bi-person-x-fill me-1"></i>@(c.IsWalkIn ? "Xóa" : "Hủy")
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.Customers.Any())
+                            {
+                                <tr><td colspan="10" class="text-center text-muted py-4">Không tìm thấy khách hàng nào trong nhóm lọc hiện tại.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.MemberTotalPages > 1)
+                {
+                    <div class="bolt-pagination-bar">
+                        <div class="small text-muted">Hiển thị <strong class="text-white">@memStart–@memEnd</strong> trên tổng số <strong class="text-white">@Model.MemberTotalCount</strong> khách (30 dòng/trang)</div>
+                        <ul class="bolt-pagination">
+                            <li>
+                                <a class="bolt-page-link @(Model.MemberPage <= 1 ? "disabled" : "")"
+                                   asp-action="Index" asp-route-page="@(Model.MemberPage - 1)" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId" asp-route-tab="hoivien" asp-route-customerGroup="@Model.CustomerGroup">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            @for (int p = 1; p <= Model.MemberTotalPages; p++)
+                            {
+                                <li>
+                                    <a class="bolt-page-link @(p == Model.MemberPage ? "active" : "")"
+                                       asp-action="Index" asp-route-page="@p" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId" asp-route-tab="hoivien" asp-route-customerGroup="@Model.CustomerGroup">@p</a>
+                                </li>
+                            }
+                            <li>
+                                <a class="bolt-page-link @(Model.MemberPage >= Model.MemberTotalPages ? "disabled" : "")"
+                                   asp-action="Index" asp-route-page="@(Model.MemberPage + 1)" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId" asp-route-tab="hoivien" asp-route-customerGroup="@Model.CustomerGroup">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- TAB 2: CƠ GỬI BẢO QUẢN & 200 TỦ ĐỒ CÁ NHÂN (PHÂN TRANG 30 TỦ / TRANG) -->
+        <div class="tab-pane fade @(isCueTab ? "show active" : "")" id="tab-cogui">
+            <div class="row g-3">
+                <div class="col-12 col-xl-5">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-40 py-3 d-flex justify-content-between align-items-center">
+                            <span class="fw-bold small text-uppercase text-white font-heading">
+                                <i class="bi bi-safe2 text-info me-2"></i>CƠ KHÁCH GỬI BẢO QUẢN (@Model.Cues.Count)
+                            </span>
+                            <button type="button" class="btn btn-bolt-neon btn-sm py-1 px-2" style="font-size: 0.74rem;" data-bs-toggle="modal" data-bs-target="#modalGuiCo">
+                                <i class="bi bi-plus-circle"></i> Thêm gửi cơ
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                                    <tr>
+                                        <th class="ps-3" style="width: 45px;">STT</th>
+                                        <th class="text-nowrap" style="width: 95px;">MÃ CƠ</th>
+                                        <th>CHỦ SỞ HỮU &amp; NGỌN</th>
+                                        <th class="text-center text-nowrap" style="width: 110px;">TRẠNG THÁI</th>
+                                        <th class="text-end pe-3 text-nowrap" style="width: 85px;">XỬ LÝ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int cueStt = 1; }
+                                    @foreach (var cue in Model.Cues)
+                                    {
+                                        string owner = Model.CustomerNameDict.ContainsKey(cue.CustomerId) ? Model.CustomerNameDict[cue.CustomerId] : $"KH #{cue.CustomerId}";
+                                        bool inStock = cue.Status == "Đang lưu kho";
+                                        <tr>
+                                            <td class="ps-3 text-secondary font-monospace fw-bold">@(cueStt++)</td>
+                                            <td class="font-monospace text-info fw-bold text-nowrap">@cue.Code</td>
+                                            <td>
+                                                <div class="fw-bold text-white">@owner</div>
+                                                <div class="text-muted" style="font-size:0.74rem;">@cue.CueBrand • @cue.ShaftType</div>
+                                            </td>
+                                            <td class="text-center text-nowrap">
+                                                <span class="badge @(inStock ? "bg-success text-dark" : "bg-secondary text-light") fw-bold">@cue.Status</span>
+                                            </td>
+                                            <td class="text-end pe-3 text-nowrap">
+                                                <form asp-action="ReturnCue" asp-route-id="@cue.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn @(inStock ? "btn-outline-warning" : "btn-outline-success") btn-sm py-1 px-2 text-nowrap" style="font-size: 0.74rem; white-space: nowrap !important; min-width: 65px;">
+                                                        @(inStock ? "Trả cơ" : "Nhận lại")
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-7">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-40 py-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <span class="fw-bold small text-uppercase text-white font-heading">
+                                    <i class="bi bi-grid-3x2-gap text-warning me-2"></i>HỆ THỐNG TỦ ĐỒ CÁ NHÂN (@Model.LockerTotalCount / @totalAllLockers TỦ)
+                                </span>
+                                <span class="small text-muted">Trang <strong class="text-white">@Model.LockerPage / @Model.LockerTotalPages</strong> (@lockStart–@lockEnd)</span>
+                            </div>
+                            <form method="get" asp-action="Index" class="row g-2 align-items-center">
+                                <input type="hidden" name="tab" value="cogui" />
+                                <div class="col-7 col-md-6">
+                                    <div class="input-group input-group-sm">
+                                        <button type="submit" class="input-group-text bg-black text-info border-secondary" title="Tìm tủ (Enter)"><i class="bi bi-search"></i></button>
+                                        <input type="text" name="lockerSearch" value="@lockerSearch" class="form-control bg-black text-light border-secondary" placeholder="Tìm số tủ, khu vực (Enter)..." />
+                                    </div>
+                                </div>
+                                <div class="col-5 col-md-4">
+                                    <select name="lockerStatus" class="form-select form-select-sm bg-black text-light border-secondary" onchange="this.form.submit();">
+                                        <option value="">Tất cả trạng thái</option>
+                                        <option value="Trống" selected="@(lockerStatus == "Trống" ? "selected" : null)">Tủ trống</option>
+                                        <option value="Đang thuê" selected="@(lockerStatus == "Đang thuê" ? "selected" : null)">Đang thuê</option>
+                                    </select>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(lockerSearch) || !string.IsNullOrWhiteSpace(lockerStatus))
+                                {
+                                    <div class="col-auto">
+                                        <a asp-action="Index" asp-route-tab="cogui" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg"></i></a>
+                                    </div>
+                                }
+                            </form>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.7rem;">
+                                    <tr>
+                                        <th class="ps-3" style="width: 50px;">STT</th>
+                                        <th class="text-nowrap" style="width: 85px;">SỐ TỦ</th>
+                                        <th class="text-nowrap">KHU VỰC</th>
+                                        <th class="text-end text-nowrap" style="width: 110px;">PHÍ / THÁNG</th>
+                                        <th class="text-center text-nowrap" style="width: 110px;">TRẠNG THÁI</th>
+                                        <th class="text-end pe-3 text-nowrap">THAO TÁC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int lkStt = (Model.LockerPage - 1) * Model.PageSize + 1; }
+                                    @foreach (var lk in Model.Lockers)
+                                    {
+                                        bool isFree = lk.Status == "Trống";
+                                        <tr>
+                                            <td class="ps-3 text-secondary font-monospace fw-bold">@(lkStt++)</td>
+                                            <td class="font-monospace text-warning fw-bold text-nowrap">@lk.LockerNumber</td>
+                                            <td class="text-nowrap">@lk.Area</td>
+                                            <td class="text-end text-nowrap">@lk.MonthlyRent.ToString("N0")&nbsp;đ</td>
+                                            <td class="text-center text-nowrap">
+                                                <span class="badge @(isFree ? "bg-success text-dark" : "bg-info text-dark") fw-bold">@lk.Status</span>
+                                            </td>
+                                            <td class="text-end pe-3 text-nowrap">
+                                                @if (isFree)
+                                                {
+                                                    <form asp-action="ToggleLocker" asp-route-id="@lk.Id" asp-route-lockerPage="@Model.LockerPage" method="post" class="d-inline-flex gap-1 align-items-center">
+                                                        @Html.AntiForgeryToken()
+                                                        <select name="paymentMethod" class="form-select form-select-sm bg-black text-light border-secondary py-0 ps-2 pe-4" style="width: 96px; font-size: 0.72rem;" title="Hình thức thu tiền thuê tủ">
+                                                            <option value="cash">Tiền mặt</option>
+                                                            <option value="qr">VietQR</option>
+                                                            <option value="card">Thẻ</option>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-outline-info btn-sm py-1 px-2 text-nowrap" style="font-size: 0.74rem; white-space: nowrap !important; min-width: 74px;">
+                                                            Cho thuê
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    var activeRen = rentalRows.FirstOrDefault(x => x.LockerId == lk.Id && x.Status == "Đang thuê");
+                                                    if (activeRen != null)
+                                                    {
+                                                        <button type="button"
+                                                                class="btn btn-warning text-dark fw-bold btn-sm py-1 px-2 text-nowrap"
+                                                                style="font-size: 0.74rem; white-space: nowrap !important; min-width: 74px;"
+                                                                data-mode="toggle"
+                                                                data-locker-id="@lk.Id"
+                                                                data-locker-page="@Model.LockerPage"
+                                                                data-rental-id="@activeRen.Id"
+                                                                data-locker="@lk.LockerNumber"
+                                                                data-customer="@activeRen.CustomerName"
+                                                                data-deposit="@activeRen.Deposit.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                                onclick="openLockerTerminateModal(this)">
+                                                            Trả tủ
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <form asp-action="ToggleLocker" asp-route-id="@lk.Id" asp-route-lockerPage="@Model.LockerPage" method="post" class="d-inline-flex gap-1 align-items-center">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm py-1 px-2 text-nowrap" style="font-size: 0.74rem; white-space: nowrap !important; min-width: 74px;">
+                                                                Trả tủ
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if (Model.LockerTotalPages > 1)
+                        {
+                            <div class="bolt-pagination-bar">
+                                <div class="small text-muted">Hiển thị <strong class="text-white">@lockStart–@lockEnd</strong> / @Model.LockerTotalCount tủ (30 tủ/trang)</div>
+                                <ul class="bolt-pagination">
+                                    <li>
+                                        <a class="bolt-page-link @(Model.LockerPage <= 1 ? "disabled" : "")"
+                                           asp-action="Index" asp-route-tab="cogui" asp-route-lockerPage="@(Model.LockerPage - 1)" asp-route-lockerSearch="@lockerSearch" asp-route-lockerStatus="@lockerStatus">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    @for (int p = 1; p <= Model.LockerTotalPages; p++)
+                                    {
+                                        <li>
+                                            <a class="bolt-page-link @(p == Model.LockerPage ? "active" : "")"
+                                               asp-action="Index" asp-route-tab="cogui" asp-route-lockerPage="@p" asp-route-lockerSearch="@lockerSearch" asp-route-lockerStatus="@lockerStatus">@p</a>
+                                        </li>
+                                    }
+                                    <li>
+                                        <a class="bolt-page-link @(Model.LockerPage >= Model.LockerTotalPages ? "disabled" : "")"
+                                           asp-action="Index" asp-route-tab="cogui" asp-route-lockerPage="@(Model.LockerPage + 1)" asp-route-lockerSearch="@lockerSearch" asp-route-lockerStatus="@lockerStatus">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ĐIỂM THƯỞNG, ĐỔI QUÀ & NẠP VÍ HỘI VIÊN (PointTransactions + AccountBalance) -->
+        @{
+            var pointRows = ViewBag.PointTransactions as List<QuanLyQuanBida.ViewModels.PointTransactionRowViewModel> ?? new();
+            var redeemPackages = ViewBag.RedeemPackages as List<QuanLyQuanBida.ViewModels.PointRedeemPackageOption> ?? new();
+        }
+        <div class="tab-pane fade @(isPointsTab ? "show active" : "")" id="tab-diem">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <h6 class="fw-bold text-warning mb-1 font-heading"><i class="bi bi-gift me-2"></i>ĐỔI ĐIỂM THƯỞNG (REDEEM)</h6>
+                                <div class="text-info" style="font-size: 0.72rem;">
+                                    <i class="bi bi-calculator me-1"></i>Quy chuẩn CLB: <strong>10 điểm = 5,000đ ưu đãi</strong>
+                                </div>
+                            </div>
+                            <span class="badge bg-black border border-warning text-warning font-monospace" id="redeemMemberPtsBadge" style="font-size: 0.7rem;">— pts</span>
+                        </div>
+                        <form asp-action="RedeemPoints" method="post" id="redeemPointsForm">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Chọn hội viên (@Model.AllCustomerDropdown.Count HV chính thức):</label>
+                                <input type="text" class="form-control form-control-bolt form-control-sm mb-1" placeholder="Gõ tên, SĐT hoặc hạng để lọc..." oninput="window.filterBoltSelect(this.value, 'redeemCustSelect', null, true); syncRedeemFormState();" autocomplete="off" />
+                                <select name="customerId" id="redeemCustSelect" class="form-select form-select-bolt form-select-sm" onchange="syncRedeemFormState()" required>
+                                    @foreach (var grp in Model.AllCustomerDropdown.GroupBy(c => c.TierName))
+                                    {
+                                        <optgroup label="🏅 @grp.Key (@grp.Count() HV)">
+                                            @foreach (var c in grp)
+                                            {
+                                                <option value="@c.Id" data-points="@c.AccumulatedPoints" data-search="@($"{c.Code} {c.FullName} {c.PhoneNumber} {c.TierName}".ToLower())">[@c.Code] @c.FullName • @c.AccumulatedPoints.ToString("N0") pts • @(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "Chưa có SĐT" : c.PhoneNumber)</option>
+                                            }
+                                        </optgroup>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Chọn gói ưu đãi (Quy chuẩn 10đ = 5,000đ):</label>
+                                <select id="redeemPackageSelect" class="form-select form-select-bolt form-select-sm" onchange="applyRedeemPackagePreset()">
+                                    @foreach (var pkgGrp in redeemPackages.GroupBy(p => p.Category))
+                                    {
+                                        <optgroup label="🎁 @pkgGrp.Key">
+                                            @foreach (var p in pkgGrp)
+                                            {
+                                                <option value="@p.Code"
+                                                        data-points="@p.Points"
+                                                        data-vnd="@p.EquivalentVnd.ToString("0")"
+                                                        data-note="@p.RewardNote"
+                                                        data-title="@p.Title"
+                                                        selected="@(p.Code == "FB_CAFE")">
+                                                    @p.Points.ToString("N0") điểm (@p.EquivalentVnd.ToString("N0")đ) — @p.Title
+                                                </option>
+                                            }
+                                        </optgroup>
+                                    }
+                                    <option value="custom" data-points="0" data-vnd="0" data-note="" data-title="Ưu đãi đặc biệt">✏️ Nhập quà / điểm khác (Yêu cầu đặc biệt đã duyệt...)</option>
+                                </select>
+                                <div class="d-flex justify-content-between align-items-center mt-1" style="font-size: 0.71rem;">
+                                    <span class="text-info" id="redeemValuePreview">Giá trị quy đổi: 25,000đ</span>
+                                    <span class="text-muted">Chọn gói hoặc sửa tay bên dưới</span>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-5">
+                                    <label class="form-label small text-muted">Số điểm đổi:</label>
+                                    <input type="number" name="points" id="redeemPointsInput" class="form-control form-control-bolt form-control-sm" value="50" min="1" oninput="onRedeemManualInput()" required />
+                                </div>
+                                <div class="col-7">
+                                    <label class="form-label small text-muted">Quà / Ưu đãi:</label>
+                                    <input type="text" name="notes" id="redeemNotesInput" class="form-control form-control-bolt form-control-sm" value="Đổi 50đ: Tặng 1 Ly Cà phê pha chế CLB (25,000đ)" placeholder="VD: Đổi 1h chơi miễn phí..." oninput="onRedeemManualInput()" />
+                                </div>
+                            </div>
+                            <div id="redeemBalanceWarning" class="alert alert-danger py-1 px-2 small mb-2 d-none" style="font-size: 0.74rem;"></div>
+                            <button type="submit" id="btnSubmitRedeem" class="btn btn-warning text-dark fw-bold btn-sm w-100">Xác nhận đổi điểm</button>
+                        </form>
+                    </div>
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3">
+                        <h6 class="fw-bold text-info mb-3 font-heading"><i class="bi bi-wallet2 me-2"></i>NẠP TIỀN VÍ THÀNH VIÊN</h6>
+                        <form asp-action="TopUpBalance" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Chọn hội viên (@Model.AllCustomerDropdown.Count HV chính thức):</label>
+                                <input type="text" class="form-control form-control-bolt form-control-sm mb-1" placeholder="Gõ tên, SĐT hoặc hạng để lọc..." oninput="window.filterBoltSelect(this.value, 'topUpCustSelect', null, true)" autocomplete="off" />
+                                <select name="customerId" id="topUpCustSelect" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var grp in Model.AllCustomerDropdown.GroupBy(c => c.TierName))
+                                    {
+                                        <optgroup label="🏅 @grp.Key (@grp.Count() HV)">
+                                            @foreach (var c in grp)
+                                            {
+                                                <option value="@c.Id" data-search="@($"{c.Code} {c.FullName} {c.PhoneNumber} {c.TierName}".ToLower())">[@c.Code] @c.FullName • Ví: @c.AccountBalance.ToString("N0")đ • @(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "Chưa có SĐT" : c.PhoneNumber)</option>
+                                            }
+                                        </optgroup>
+                                    }
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Số tiền nạp (VNĐ):</label>
+                                    <input type="number" name="amount" class="form-control form-control-bolt form-control-sm" value="200000" min="1000" step="1" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Hình thức thu:</label>
+                                    <select name="paymentMethod" class="form-select form-select-bolt form-select-sm">
+                                        <option value="cash">Tiền mặt (Cộng ca POS)</option>
+                                        <option value="qr">Chuyển khoản VietQR</option>
+                                        <option value="card">Quẹt thẻ POS</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm w-100">Nạp Số Dư Ví</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">LỊCH SỬ TÍCH &amp; ĐỔI ĐIỂM (PointTransactions: @pointRows.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr><th class="ps-3">THỜI GIAN</th><th>HỘI VIÊN</th><th>LOẠI</th><th class="text-center">ĐIỂM</th><th class="pe-3">GHI CHÚ</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var pt in pointRows)
+                                    {
+                                        bool isEarn = pt.TransactionType == "EARN";
+                                        <tr>
+                                            <td class="ps-3 font-monospace text-muted">@pt.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td class="fw-bold text-white">@pt.CustomerName <span class="text-muted small">(@pt.CustomerCode)</span></td>
+                                            <td><span class="badge @(isEarn ? "bg-success text-dark" : "bg-warning text-dark")">@pt.TransactionType</span></td>
+                                            <td class="text-center fw-bold @(isEarn ? "text-success" : "text-warning")">@(isEarn ? "+" : "-")@pt.Points</td>
+                                            <td class="pe-3 text-light">@pt.Notes</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: HỢP ĐỒNG THUÊ TỦ CƠ (LockerRentals) -->
+        <div class="tab-pane fade @(isRentalTab ? "show active" : "")" id="tab-hopdong">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">DANH SÁCH HỢP ĐỒNG THUÊ TỦ CÁ NHÂN (@rentalRows.Count HỢP ĐỒNG)</div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                            <tr><th class="ps-3">SỐ TỦ</th><th>KHÁCH THUÊ</th><th>THỜI HẠN</th><th class="text-end">PHÍ / THÁNG</th><th class="text-end">ĐẶT CỌC</th><th class="text-center">TRẠNG THÁI</th><th class="text-end pe-3">THAO TÁC</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in rentalRows)
+                            {
+                                <tr>
+                                    <td class="ps-3 font-monospace text-warning fw-bold">@r.LockerNumber <div class="text-muted" style="font-size:0.7rem;">@r.Area</div></td>
+                                    <td><strong class="text-white">@r.CustomerName</strong> <span class="text-muted font-monospace">(@r.CustomerPhone)</span></td>
+                                    <td class="font-monospace">@r.StartDate.ToString("dd/MM/yy") — @r.EndDate.ToString("dd/MM/yy")</td>
+                                    <td class="text-end">@r.MonthlyRent.ToString("N0")đ</td>
+                                    <td class="text-end text-info">@r.Deposit.ToString("N0")đ</td>
+                                    <td class="text-center"><span class="badge @(r.Status == "Đang thuê" ? "bg-success text-dark" : "bg-secondary")">@r.Status</span></td>
+                                    <td class="text-end pe-3 text-nowrap">
+                                        @if (r.Status == "Đang thuê")
+                                        {
+                                            <div class="d-inline-flex gap-1 align-items-center justify-content-end">
+                                                <form asp-action="ExtendLockerRental" method="post" class="d-inline-flex gap-1 align-items-center m-0">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="rentalId" value="@r.Id" />
+                                                    <select name="paymentMethod" class="form-select form-select-sm bg-black text-light border-secondary py-0 ps-2 pe-4" style="width: 96px; font-size: 0.72rem;" title="Hình thức thu gia hạn">
+                                                        <option value="cash">Tiền mặt</option>
+                                                        <option value="qr">VietQR</option>
+                                                        <option value="card">Thẻ</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-outline-info btn-sm py-0 px-2 text-nowrap">+1 Tháng</button>
+                                                </form>
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm py-0 px-2 text-nowrap"
+                                                        title="Thu hồi &amp; Thanh lý hợp đồng thuê tủ"
+                                                        data-mode="terminate"
+                                                        data-rental-id="@r.Id"
+                                                        data-locker="@r.LockerNumber"
+                                                        data-customer="@r.CustomerName"
+                                                        data-deposit="@r.Deposit.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                                        onclick="openLockerTerminateModal(this)">
+                                                    <i class="bi bi-x-circle me-1"></i>Thu hồi / Thanh lý hợp đồng
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Đã kết thúc</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ĐĂNG KÝ HỘI VIÊN MỚI (CHUYÊN NGHIỆP) -->
+<div class="modal fade" id="modalThemHoiVien" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-plus-fill text-warning fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">ĐĂNG KÝ HỘI VIÊN MỚI</h5>
+                        <div class="small text-muted">Cấp mã thẻ tự động và cộng 20 điểm thưởng chào mừng</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-section-title"><i class="bi bi-person-vcard text-info"></i> Thông tin cơ thủ</div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Họ và tên cơ thủ <span class="text-danger">*</span></label>
+                        <input type="text" name="fullName" class="form-control form-control-bolt" placeholder="VD: Nguyễn Minh Khôi" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="text" name="phoneNumber" class="form-control form-control-bolt font-monospace" placeholder="VD: 0909123456" required />
+                    </div>
+                    <div class="form-section-title mt-3"><i class="bi bi-award text-warning"></i> Hạng thẻ &amp; Số dư</div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Hạng thành viên</label>
+                            <select name="membershipTierId" class="form-select form-select-bolt">
+                                @foreach (var t in Model.Tiers)
+                                {
+                                    <option value="@t.Id">@t.Name (-@t.DiscountRate%)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Nạp số dư ban đầu (VNĐ)</label>
+                            <input type="number" name="accountBalance" class="form-control form-control-bolt fw-bold" value="200000" min="0" step="1" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-check-lg"></i> Lưu hội viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NHẬN GỬI CƠ BIDA & THUÊ TỦ ĐỒ CÁ NHÂN -->
+<div class="modal fade" id="modalGuiCo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-accent-warning text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-safe2-fill text-info fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">TIẾP NHẬN GỬI CƠ &amp; THUÊ TỦ CÁ NHÂN</h5>
+                        <div class="small text-muted">Ghi nhận bảo quản cơ riêng của hội viên và gán tủ lưu trữ (nếu thuê tủ)</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="ReceiveCue" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-section-title"><i class="bi bi-person text-info"></i> Hội viên gửi cơ</div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold text-uppercase text-muted mb-0">Chọn cơ thủ / hội viên <span class="text-danger">*</span></label>
+                            <span id="cueCustomerMatchBadge" class="badge bg-black border border-info text-info font-monospace" style="font-size: 0.72rem;">Đầy đủ @Model.AllCustomerDropdown.Count hội viên</span>
+                        </div>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text bg-black text-secondary border-secondary"><i class="bi bi-search"></i></span>
+                            <input type="text" id="cueCustomerSearch" class="form-control form-control-bolt" placeholder="🔍 Gõ tên, SĐT, mã hoặc hạng thẻ để lọc tức thì..." oninput="filterCueCustomers(this.value)" autocomplete="off" />
+                        </div>
+                        <select name="customerId" id="cueCustomerSelect" class="form-select form-select-bolt" required>
+                            <option value="" disabled selected data-keep="true">-- Chọn cơ thủ / hội viên trong danh sách (Tổng cộng @Model.AllCustomerDropdown.Count hội viên) --</option>
+                            @foreach (var grp in Model.AllCustomerDropdown.GroupBy(c => c.TierName))
+                            {
+                                <optgroup label="🏅 @grp.Key (@grp.Count() hội viên)">
+                                    @foreach (var c in grp)
+                                    {
+                                        <option value="@c.Id" data-search="@($"{c.Code} {c.FullName} {c.PhoneNumber} {c.TierName}".ToLower())">[@c.Code] @c.FullName • @c.TierName (-@c.DiscountRate%) • @c.AccumulatedPoints.ToString("N0") pts • @(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "Chưa có SĐT" : c.PhoneNumber)</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-section-title mt-3"><i class="bi bi-tools text-warning"></i> Thông tin cơ bida</div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Thương hiệu / Dòng cơ <span class="text-danger">*</span></label>
+                            <input type="text" name="cueBrand" class="form-control form-control-bolt" placeholder="VD: Predator P3, Mezz..." required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Loại ngọn</label>
+                            <input type="text" name="shaftType" class="form-control form-control-bolt" placeholder="VD: Revo 12.4 Carbon" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold text-uppercase text-muted mb-0">Gán tủ cá nhân trống (tùy chọn)</label>
+                            <span class="badge bg-black border border-warning text-warning font-monospace" style="font-size: 0.72rem;">@Model.AvailableLockers.Count tủ trống</span>
+                        </div>
+                        <select name="lockerId" id="cueLockerSelect" class="form-select form-select-bolt">
+                            <option value="">-- Chỉ gửi cơ tại quầy (không thuê tủ riêng) -- (Hiện có @Model.AvailableLockers.Count tủ trống)</option>
+                            @foreach (var areaGroup in Model.AvailableLockers.GroupBy(l => l.Area))
+                            {
+                                <optgroup label="📍 Khu vực: @areaGroup.Key (@areaGroup.Count() tủ trống)">
+                                    @foreach (var lk in areaGroup)
+                                    {
+                                        <option value="@lk.Id">@lk.LockerNumber — @lk.Area (@lk.MonthlyRent.ToString("N0") đ/tháng)</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted mb-1">Hình thức thu phí tủ (nếu chọn gán tủ riêng)</label>
+                        <select name="paymentMethod" class="form-select form-select-bolt form-select-sm">
+                            <option value="cash">Tiền mặt (Thu tháng đầu + Cọc 100k vào Ca POS)</option>
+                            <option value="qr">Chuyển khoản VietQR</option>
+                            <option value="card">Quẹt thẻ POS</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-check-circle-fill"></i> Xác nhận tiếp nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NÂNG CẤP KHÁCH VÃNG LAI LÊN HỘI VIÊN CHÍNH THỨC (BẮT BUỘC SĐT + GỢI Ý GỘP NẾU ĐÃ TỒN TẠI + ĐỒNG BỘ) -->
+<div class="modal fade" id="modalLenHoiVien" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-check-fill text-success fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">ĐƯA VÀO HỘI VIÊN CHÍNH THỨC</h5>
+                        <div class="small text-muted">Cấp mã thẻ theo hạng (VIPBRZ_/VIPSIL_...), cập nhật SĐT và đồng bộ toàn hệ thống</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpgradeToMember" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="upgradeMemberId" />
+                <input type="hidden" name="confirmMerge" id="upgradeConfirmMerge" value="false" />
+                <div class="modal-body">
+                    <div class="alert alert-dark border border-info border-opacity-50 py-2 px-3 small mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span>Mã tạm hiện tại: <strong class="text-warning font-monospace" id="upgradeMemberCodeLabel">KHL_</strong></span>
+                            <span class="text-muted">Lịch sử cũ: <strong class="text-info" id="upgradeMemberSpendLabel">0đ</strong></span>
+                        </div>
+                        <div class="text-muted mt-1" id="upgradeRetroHint" style="font-size: 0.78rem;">
+                            Hệ thống sẽ cộng +20 điểm chào mừng và đồng bộ toàn bộ hóa đơn, lịch đặt bàn, gửi cơ, tủ đồ &amp; Tra cứu VIP.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Họ và tên cơ thủ <span class="text-danger">*</span></label>
+                        <input type="text" name="fullName" id="upgradeMemberFullName" class="form-control form-control-bolt" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Số điện thoại hội viên (Bắt buộc) <span class="text-danger">*</span></label>
+                        <input type="tel" name="phoneNumber" id="upgradeMemberPhone" class="form-control form-control-bolt font-monospace fw-bold"
+                               placeholder="VD: 0909123456" pattern="0[0-9]{9,10}" maxlength="11" oninput="scheduleUpgradePhoneCheck()" required />
+                        <div class="form-text text-muted small">
+                            Nhập 10–11 số (bắt đầu bằng số 0). SĐT này sẽ đồng bộ tức thì sang POS, Hóa đơn, Đặt bàn Online &amp; Tra cứu điểm VIP.
+                        </div>
+                    </div>
+                    <div id="upgradeMergeAlert" class="alert small mt-3 mb-0 d-none" style="background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.6);">
+                        <div class="fw-bold mb-1 text-warning"><i class="bi bi-diagram-3-fill me-1"></i>Phát hiện Hội viên chính thức đang dùng SĐT này!</div>
+                        <div id="upgradeMergeDetail" class="text-light"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" id="upgradeSubmitBtn" class="btn btn-success fw-bold btn-sm px-4">
+                        <i class="bi bi-check-circle-fill me-1"></i><span>Xác nhận lên Hội viên</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA THÔNG TIN HỘI VIÊN / KHÁCH HÀNG & ĐỒNG BỘ DỮ LIỆU -->
+<div class="modal fade" id="modalSuaKhachHang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pencil-square text-info fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">SỬA THÔNG TIN CƠ THỦ / HỘI VIÊN</h5>
+                        <div class="small text-muted">Tự động đồng bộ sang POS, Hóa đơn, Giải đấu &amp; Tra cứu điểm VIP</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="EditCustomer" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editCustId" />
+                <input type="hidden" name="customerGroup" value="@Model.CustomerGroup" />
+                <div class="modal-body">
+                    <div class="small text-muted mb-2">Mã định danh hiện tại: <strong class="text-warning font-monospace" id="editCustCodeLabel"></strong></div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Họ và tên cơ thủ <span class="text-danger">*</span></label>
+                        <input type="text" name="fullName" id="editCustFullName" class="form-control form-control-bolt" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Số điện thoại <span id="editPhoneReqMark" class="text-danger">*</span></label>
+                        <input type="tel" name="phoneNumber" id="editCustPhone" class="form-control form-control-bolt font-monospace fw-bold"
+                               placeholder="VD: 0909123456" pattern="0[0-9]{9,10}" maxlength="11" />
+                    </div>
+                    <div class="mb-0" id="editCustTierWrap">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Hạng hội viên (tự động đổi tiền tố mã thẻ VIP)</label>
+                        <select name="membershipTierId" id="editCustTierId" class="form-select form-select-bolt">
+                            @foreach (var t in Model.Tiers.OrderByDescending(t => t.MinPoints))
+                            {
+                                <option value="@t.Id" data-minpts="@t.MinPoints">@t.Name (-@t.DiscountRate% • ≥@t.MinPoints pts)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-save me-1"></i>Lưu &amp; Đồng bộ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XÁC NHẬN THU HỒI / THANH LÝ HỢP ĐỒNG TỦ ĐỒ (HOÀN CỌC VS TỊCH THU CỌC) -->
+<div class="modal fade" id="modalLockerTerminate" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-accent-warning text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-safe2-fill text-warning fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">THU HỒI / THANH LÝ HỢP ĐỒNG TỦ</h5>
+                        <div class="small text-muted">Chọn rõ hình thức xử lý tiền cọc giữ hộ để hạch toán đúng Két POS &amp; Doanh thu</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="lockerTerminateForm" asp-action="TerminateLockerRental" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rentalId" id="termRentalId" />
+                <input type="hidden" name="id" id="termToggleLockerId" />
+                <input type="hidden" name="lockerPage" id="termLockerPage" value="1" />
+                <input type="hidden" name="forfeitDeposit" id="termForfeitDeposit" value="false" />
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div class="p-2 bg-black border border-secondary border-opacity-50 small d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-radius: 2px;">
+                        <div>
+                            Tủ: <strong class="text-warning font-monospace" id="termLockerLabel">--</strong>
+                            <span class="mx-2 text-muted">•</span>
+                            Khách: <strong class="text-white" id="termCustomerLabel">--</strong>
+                        </div>
+                        <div>
+                            Cọc đang giữ: <strong class="text-info font-monospace" id="termDepositLabel">0đ</strong>
+                        </div>
+                    </div>
+
+                    <!-- Tùy chọn 1: Hoàn trả cọc & Trả tủ -->
+                    <div class="p-3 bg-black bg-opacity-75 border border-success border-opacity-50" style="border-radius: 3px;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-success small text-uppercase"><i class="bi bi-arrow-return-left me-1"></i>1. Khách trả tủ nguyên vẹn — Hoàn trả cọc</strong>
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Không tính doanh thu</span>
+                        </div>
+                        <div class="text-muted small mb-2" style="font-size: 0.78rem;">
+                            Trừ tiền mặt két POS (nếu hoàn tiền mặt tại quầy) để khớp két cuối ca; <strong>không</strong> tạo phiếu chi chi phí để tránh giảm oan Lợi nhuận ròng.
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted mb-1">Hình thức hoàn cọc:</label>
+                            <select name="refundMethod" id="termRefundMethod" class="form-select form-select-sm form-select-bolt">
+                                <option value="cash">Tiền mặt tại két POS (Trừ ExpectedCash ca đang mở)</option>
+                                <option value="qr">Chuyển khoản ngân hàng (Không trừ tiền két POS)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btnConfirmRefundLocker" onclick="submitLockerTerminate(false)" class="btn btn-success btn-sm w-100 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i><span id="termBtnRefundLabel">Hoàn cọc 100,000đ &amp; Trả tủ</span>
+                        </button>
+                    </div>
+
+                    <!-- Tùy chọn 2: Tịch thu cọc & Trả tủ -->
+                    <div class="p-3 bg-black bg-opacity-75 border border-danger border-opacity-50" style="border-radius: 3px;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-danger small text-uppercase"><i class="bi bi-exclamation-octagon-fill me-1"></i>2. Khách làm hỏng tủ / Mất chìa khóa — Tịch thu cọc</strong>
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">+Doanh thu khác</span>
+                        </div>
+                        <div class="text-muted small mb-2" style="font-size: 0.78rem;">
+                            Chuyển tiền cọc sang <strong>Doanh thu khác / Tịch thu cọc</strong> để bù chi phí sửa tủ/làm chìa; <strong>không</strong> cộng lại tiền vào két POS vì đã thu cọc từ khi ký hợp đồng.
+                        </div>
+                        <button type="button" id="btnConfirmForfeitLocker" onclick="submitLockerTerminate(true)" class="btn btn-outline-danger btn-sm w-100 fw-bold">
+                            <i class="bi bi-cash-coin me-1"></i><span id="termBtnForfeitLabel">Tịch thu cọc 100,000đ &amp; Trả tủ</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function filterCueCustomers(query) {
+        if (typeof window.filterBoltSelect === 'function') {
+            window.filterBoltSelect(query, 'cueCustomerSelect', 'cueCustomerMatchBadge', true);
+        }
+    }
+
+    let upgradeCheckTimer = null;
+    function scheduleUpgradePhoneCheck() {
+        clearTimeout(upgradeCheckTimer);
+        upgradeCheckTimer = setTimeout(checkUpgradePhoneOwner, 250);
+    }
+
+    async function checkUpgradePhoneOwner() {
+        const phone = (document.getElementById('upgradeMemberPhone')?.value || '').trim();
+        const excludeId = document.getElementById('upgradeMemberId')?.value || '0';
+        const alertEl = document.getElementById('upgradeMergeAlert');
+        const detailEl = document.getElementById('upgradeMergeDetail');
+        const confirmInp = document.getElementById('upgradeConfirmMerge');
+        const btn = document.getElementById('upgradeSubmitBtn');
+        const btnSpan = btn?.querySelector('span');
+
+        const resetMergeState = () => {
+            if (alertEl) alertEl.classList.add('d-none');
+            if (confirmInp) confirmInp.value = 'false';
+            if (btn) {
+                btn.classList.remove('btn-warning', 'text-dark');
+                btn.classList.add('btn-success');
+            }
+            if (btnSpan) btnSpan.textContent = 'Xác nhận lên Hội viên';
+        };
+
+        if (!/^0\d{9,10}$/.test(phone)) {
+            resetMergeState();
+            return;
+        }
+
+        try {
+            const resp = await fetch(`/Customers/CheckPhoneOwner?phone=${encodeURIComponent(phone)}&excludeId=${encodeURIComponent(excludeId)}`);
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (data.found && data.isOfficial) {
+                if (confirmInp) confirmInp.value = 'true';
+                if (detailEl) {
+                    detailEl.innerHTML = `Hồ sơ cũ: <strong>[${data.code}] ${data.fullName}</strong> (${data.tierName} &bull; ${Number(data.points || 0).toLocaleString()} điểm). Nhấn nút bên dưới để <strong>GỘP hóa đơn &amp; lịch sử</strong> vào hội viên cũ thay vì báo lỗi trùng!`;
+                }
+                if (alertEl) {
+                    alertEl.classList.remove('d-none', 'alert-danger', 'text-dark');
+                    alertEl.style.background = 'rgba(245, 158, 11, 0.16)';
+                    alertEl.style.color = '#fde68a';
+                    alertEl.style.borderColor = 'rgba(245, 158, 11, 0.6)';
+                }
+                if (btn) {
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-warning', 'text-dark');
+                }
+                if (btnSpan) btnSpan.textContent = `Gộp vào [${data.code}] ${data.fullName}`;
+            } else if (data.found && !data.isOfficial) {
+                resetMergeState();
+                if (detailEl) {
+                    detailEl.textContent = `SĐT ${phone} đang gắn tạm với khách vãng lai [${data.code}] ${data.fullName}. Hãy xóa hoặc gộp khách tạm đó trước.`;
+                }
+                if (alertEl) {
+                    alertEl.classList.remove('d-none', 'alert-warning', 'text-dark');
+                    alertEl.classList.add('alert-danger', 'text-light');
+                    alertEl.style.background = '';
+                    alertEl.style.color = '';
+                    alertEl.style.borderColor = '';
+                }
+            } else {
+                resetMergeState();
+            }
+        } catch {
+            resetMergeState();
+        }
+    }
+
+    function openUpgradeMemberModal(btn) {
+        if (!btn) return;
+        const d = btn.dataset;
+        document.getElementById('upgradeMemberId').value = d.id || '';
+        document.getElementById('upgradeMemberCodeLabel').textContent = d.code || '';
+        document.getElementById('upgradeMemberFullName').value = d.name || '';
+        document.getElementById('upgradeMemberPhone').value = d.phone || '';
+        const invCount = Number(d.invcount || 0);
+        const spent = d.spent || '0';
+        document.getElementById('upgradeMemberSpendLabel').textContent = `${invCount} HĐ • ${spent} đ`;
+        const hintEl = document.getElementById('upgradeRetroHint');
+        if (hintEl) {
+            hintEl.textContent = invCount > 0
+                ? `Sẽ bảo lưu ${invCount} hóa đơn (${spent}đ), cộng +20đ chào mừng & tự quy đổi điểm từ chi tiêu trước đó, đồng thời đồng bộ POS / Đặt bàn / Tra cứu VIP.`
+                : 'Sẽ cấp mã VIP theo bậc điểm (VIPBRZ_/VIPSIL_...), cộng +20 điểm chào mừng và đồng bộ dữ liệu sang POS, Hóa đơn, Đặt bàn Online & Tra cứu VIP.';
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalLenHoiVien')).show();
+        checkUpgradePhoneOwner();
+        setTimeout(() => document.getElementById('upgradeMemberPhone')?.focus(), 200);
+    }
+
+    function openEditCustomerModal(btn) {
+        if (!btn) return;
+        const d = btn.dataset;
+        const isWalkIn = d.iswalkin === '1';
+        document.getElementById('editCustId').value = d.id || '';
+        document.getElementById('editCustCodeLabel').textContent = d.code || '';
+        document.getElementById('editCustFullName').value = d.name || '';
+        const phoneInp = document.getElementById('editCustPhone');
+        phoneInp.value = d.phone || '';
+        phoneInp.required = !isWalkIn;
+        const reqMark = document.getElementById('editPhoneReqMark');
+        if (reqMark) reqMark.style.display = isWalkIn ? 'none' : 'inline';
+
+        const tierWrap = document.getElementById('editCustTierWrap');
+        const tierSel = document.getElementById('editCustTierId');
+        if (tierWrap && tierSel) {
+            tierWrap.style.display = isWalkIn ? 'none' : 'block';
+            if (!isWalkIn) {
+                const targetMin = Number(d.tiermin || 0);
+                for (const opt of tierSel.options) {
+                    if (Number(opt.dataset.minpts || 0) === targetMin) {
+                        tierSel.value = opt.value;
+                        break;
+                    }
+                }
+            }
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaKhachHang')).show();
+        setTimeout(() => document.getElementById('editCustFullName')?.focus(), 200);
+    }
+
+    function getSelectedRedeemMemberPoints() {
+        const sel = document.getElementById('redeemCustSelect');
+        if (!sel || sel.selectedIndex < 0) return 0;
+        const opt = sel.options[sel.selectedIndex];
+        return Math.max(0, Number(opt?.dataset?.points || 0));
+    }
+
+    function refreshRedeemValidationUi() {
+        const custPts = getSelectedRedeemMemberPoints();
+        const ptsInp = document.getElementById('redeemPointsInput');
+        const notesInp = document.getElementById('redeemNotesInput');
+        const badgeEl = document.getElementById('redeemMemberPtsBadge');
+        const previewEl = document.getElementById('redeemValuePreview');
+        const warnEl = document.getElementById('redeemBalanceWarning');
+        const submitBtn = document.getElementById('btnSubmitRedeem');
+        const pkgSel = document.getElementById('redeemPackageSelect');
+
+        if (badgeEl) badgeEl.textContent = `Số dư: ${custPts.toLocaleString('vi-VN')} pts`;
+        if (ptsInp) ptsInp.max = custPts > 0 ? String(custPts) : '0';
+
+        const enteredPts = Number(ptsInp?.value || 0);
+        const stdValueVnd = Math.max(0, enteredPts) * 500;
+        const isCustom = pkgSel?.value === 'custom';
+        if (previewEl) {
+            previewEl.textContent = isCustom
+                ? `Mức quy chuẩn: ${stdValueVnd.toLocaleString('vi-VN')}đ (hoặc ưu đãi đặc biệt theo duyệt)`
+                : `Giá trị quy đổi chuẩn: ${stdValueVnd.toLocaleString('vi-VN')}đ (${enteredPts.toLocaleString('vi-VN')} pts)`;
+        }
+
+        const tooLow = enteredPts <= 0;
+        const notEnough = enteredPts > custPts;
+        if (warnEl) {
+            if (custPts <= 0) {
+                warnEl.textContent = 'Hội viên hiện đang có 0 điểm, không thể đổi quà.';
+                warnEl.classList.remove('d-none');
+            } else if (notEnough) {
+                warnEl.textContent = `Số điểm đổi (${enteredPts.toLocaleString('vi-VN')}) vượt quá số dư hiện có (${custPts.toLocaleString('vi-VN')} pts)!`;
+                warnEl.classList.remove('d-none');
+            } else {
+                warnEl.classList.add('d-none');
+            }
+        }
+        if (submitBtn) {
+            submitBtn.disabled = custPts <= 0 || tooLow || notEnough;
+        }
+        if (notesInp && !notesInp.placeholder) {
+            notesInp.placeholder = 'VD: Đổi 1h chơi miễn phí...';
+        }
+    }
+
+    function syncRedeemFormState() {
+        const custPts = getSelectedRedeemMemberPoints();
+        const pkgSel = document.getElementById('redeemPackageSelect');
+        if (pkgSel) {
+            let firstAffordableOpt = null;
+            Array.from(pkgSel.options).forEach(opt => {
+                if (opt.value === 'custom') {
+                    opt.disabled = false;
+                    return;
+                }
+                const reqPts = Number(opt.dataset.points || 0);
+                const vnd = Number(opt.dataset.vnd || 0);
+                const title = opt.dataset.title || '';
+                const affordable = reqPts <= custPts;
+                opt.disabled = !affordable;
+                opt.textContent = affordable
+                    ? `${reqPts.toLocaleString('vi-VN')} điểm (${vnd.toLocaleString('vi-VN')}đ) — ${title}`
+                    : `${reqPts.toLocaleString('vi-VN')} điểm (${vnd.toLocaleString('vi-VN')}đ) — ${title} (Thiếu điểm)`;
+                if (affordable && !firstAffordableOpt) firstAffordableOpt = opt;
+            });
+
+            const curOpt = pkgSel.selectedIndex >= 0 ? pkgSel.options[pkgSel.selectedIndex] : null;
+            if (curOpt && curOpt.value !== 'custom' && curOpt.disabled) {
+                if (firstAffordableOpt) {
+                    pkgSel.value = firstAffordableOpt.value;
+                    applyRedeemPackagePreset();
+                    return;
+                } else {
+                    pkgSel.value = 'custom';
+                }
+            }
+        }
+        refreshRedeemValidationUi();
+    }
+
+    function applyRedeemPackagePreset() {
+        const pkgSel = document.getElementById('redeemPackageSelect');
+        const ptsInp = document.getElementById('redeemPointsInput');
+        const notesInp = document.getElementById('redeemNotesInput');
+        if (!pkgSel || !ptsInp || !notesInp) return;
+
+        const opt = pkgSel.selectedIndex >= 0 ? pkgSel.options[pkgSel.selectedIndex] : null;
+        if (!opt) return;
+        if (opt.value === 'custom') {
+            refreshRedeemValidationUi();
+            setTimeout(() => notesInp.focus(), 50);
+            return;
+        }
+        ptsInp.value = opt.dataset.points || '10';
+        notesInp.value = opt.dataset.note || opt.dataset.title || '';
+        refreshRedeemValidationUi();
+    }
+
+    function onRedeemManualInput() {
+        const pkgSel = document.getElementById('redeemPackageSelect');
+        const ptsInp = document.getElementById('redeemPointsInput');
+        const notesInp = document.getElementById('redeemNotesInput');
+        if (pkgSel && pkgSel.value !== 'custom') {
+            const curOpt = pkgSel.options[pkgSel.selectedIndex];
+            const pkgPts = String(curOpt?.dataset?.points || '');
+            const pkgNote = String(curOpt?.dataset?.note || '');
+            if (String(ptsInp?.value || '') !== pkgPts || String(notesInp?.value || '') !== pkgNote) {
+                pkgSel.value = 'custom';
+            }
+        }
+        refreshRedeemValidationUi();
+    }
+
+    function openLockerTerminateModal(btn) {
+        const d = btn.dataset;
+        const form = document.getElementById('lockerTerminateForm');
+        if (!form) return;
+
+        const mode = d.mode || 'terminate';
+        form.action = mode === 'toggle'
+            ? '@Url.Action("ToggleLocker", "Customers")'
+            : '@Url.Action("TerminateLockerRental", "Customers")';
+
+        document.getElementById('termRentalId').value = d.rentalId || '';
+        document.getElementById('termToggleLockerId').value = d.lockerId || '';
+        document.getElementById('termLockerPage').value = d.lockerPage || '1';
+        document.getElementById('termForfeitDeposit').value = 'false';
+
+        const dep = Number(d.deposit || 0);
+        const depFormatted = dep.toLocaleString('vi-VN') + 'đ';
+        document.getElementById('termLockerLabel').textContent = d.locker || '--';
+        document.getElementById('termCustomerLabel').textContent = d.customer || '--';
+        document.getElementById('termDepositLabel').textContent = depFormatted;
+        document.getElementById('termBtnRefundLabel').textContent = `Hoàn cọc ${depFormatted} & Trả tủ`;
+        document.getElementById('termBtnForfeitLabel').textContent = `Tịch thu cọc ${depFormatted} & Trả tủ`;
+
+        const methodSel = document.getElementById('termRefundMethod');
+        if (methodSel) methodSel.value = 'cash';
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalLockerTerminate')).show();
+    }
+
+    function submitLockerTerminate(forfeit) {
+        const form = document.getElementById('lockerTerminateForm');
+        const forfeitInput = document.getElementById('termForfeitDeposit');
+        if (!form || !forfeitInput) return;
+        forfeitInput.value = forfeit ? 'true' : 'false';
+        form.submit();
+    }
+
+    syncRedeemFormState();
+</script>
+}

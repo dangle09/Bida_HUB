@@ -1,0 +1,761 @@
+@model QuanLyQuanBida.ViewModels.InventoryDashboardViewModel
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Kho & Nhập hàng - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var allItems = ViewBag.AllItems as List<QuanLyQuanBida.ViewModels.InventoryItemRow> ?? Model.Items;
+    string searchStr = ViewBag.SearchString as string ?? "";
+    string selectedStatus = ViewBag.SelectedStatus as string ?? "";
+    bool isAdminInv = User.IsInRole("Admin");
+    int curUidInv = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uidTmpInv) ? uidTmpInv : 0;
+}
+
+<div class="container-fluid px-0">
+    <!-- Breadcrumb -->
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Kho & Nhập hàng</span>
+    </div>
+
+    <!-- Header Trang & Tác vụ nhanh -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-white mb-1 d-flex align-items-center gap-2 font-heading">
+                <i class="bi bi-box-seam" style="color: #60a5fa;"></i>
+                QUẢN LÝ KHO & LỊCH SỬ NHẬP HÀNG
+            </h2>
+            <div class="text-muted small">Kiểm soát số lượng tồn kho, cảnh báo mặt hàng sắp hết và quản lý chứng từ nhập kho từ nhà cung cấp</div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button class="btn btn-outline-danger btn-sm action-btn-labeled" data-bs-toggle="modal" data-bs-target="#modalXuatHuy">
+                <i class="bi bi-trash3"></i><span>Xuất Hủy / Hỏng</span>
+            </button>
+            <button class="btn btn-dark btn-sm border-secondary text-light action-btn-labeled" data-bs-toggle="modal" data-bs-target="#modalKiemKeKho">
+                <i class="bi bi-clipboard-check text-info"></i><span>Kiểm Kê Kho</span>
+            </button>
+            <button class="btn btn-bolt-neon btn-sm" onclick="openMultiImportModal()">
+                <i class="bi bi-plus-circle-fill"></i> Tạo Phiếu Nhập Hàng
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 THẺ THỐNG KÊ KPI KHO (ẨN GIÁ TRỊ TIỀN TỒN & NHẬP ĐỐI VỚI MANAGER) -->
+    <div class="row g-3 mb-4">
+        <div class="@(isAdminInv ? "col-6 col-xl-3" : "col-6")">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);">
+                    <i class="bi bi-boxes"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Tổng mặt hàng kho</p>
+                    <div class="kpi-value text-white">@allItems.Count <small class="fs-6 text-muted fw-normal">Mặt hàng</small></div>
+                </div>
+            </div>
+        </div>
+        @if (isAdminInv)
+        {
+            <div class="col-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.1);">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div>
+                        <p class="kpi-label">Giá trị tồn kho</p>
+                        <div class="kpi-value text-white">@Model.TotalInventoryValue.ToString("N0") <small class="fs-6 text-muted fw-normal">đ</small></div>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="@(isAdminInv ? "col-6 col-xl-3" : "col-6")">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div>
+                    <p class="kpi-label">Cảnh báo sắp hết</p>
+                    <div class="kpi-value text-danger">@Model.LowStockCount <small class="fs-6 text-danger fw-normal">Cần nhập</small></div>
+                </div>
+            </div>
+        </div>
+        @if (isAdminInv)
+        {
+            <div class="col-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: #eab308; background: rgba(234, 179, 8, 0.1);">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <div>
+                        <p class="kpi-label">Tổng giá trị đã nhập</p>
+                        <div class="kpi-value text-white">@Model.TotalImportedAmount.ToString("N0") <small class="fs-6 text-muted fw-normal">đ</small></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- TABS ĐIỀU HƯỚNG -->
+    <ul class="nav nav-pills nav-pills-bolt mb-3" id="inventoryTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-tonkho" type="button" role="tab">
+                <i class="bi bi-archive me-1"></i> Tồn Kho Thực Tế (@Model.Items.Count/@allItems.Count Mặt hàng)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-phieunhap" type="button" role="tab">
+                <i class="bi bi-file-earmark-text me-1"></i> Lịch Sử Phiếu Nhập (@Model.Receipts.Count Phiếu)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ncc" type="button" role="tab">
+                <i class="bi bi-building me-1"></i> Nhà Cung Cấp (@Model.Suppliers.Count Đối tác)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-kiemke" type="button" role="tab">
+                <i class="bi bi-clipboard-check me-1 text-warning"></i> Lịch Sử Kiểm Kê &amp; Xuất Hủy (@((ViewBag.Audits as List<QuanLyQuanBida.ViewModels.InventoryAuditRowViewModel>)?.Count ?? 0))
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: TỒN KHO THỰC TẾ ĐỒNG BỘ 100% VỚI /Menu -->
+        <div class="tab-pane fade show active" id="tab-tonkho" role="tabpanel">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 border-secondary border-opacity-25 py-3">
+                    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+                        <div class="col-12 col-md-4">
+                            <div class="input-group input-group-sm">
+                                <button type="submit" class="input-group-text bg-black text-info border-secondary" title="Tìm kiếm (Enter)"><i class="bi bi-search"></i></button>
+                                <input type="text" name="searchString" value="@searchStr" class="form-control bg-black text-light border-secondary" placeholder="Tìm tên hàng, mã SKU, danh mục (Enter)..." />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <select name="status" class="form-select form-select-sm bg-black text-light border-secondary" onchange="this.form.submit();">
+                                <option value="">-- Tất cả tình trạng (@allItems.Count) --</option>
+                                <option value="danger" selected="@(selectedStatus == "danger" ? "selected" : null)">Hết hàng</option>
+                                <option value="warning" selected="@(selectedStatus == "warning" ? "selected" : null)">Sắp hết hàng (Cần nhập)</option>
+                                <option value="success" selected="@(selectedStatus == "success" ? "selected" : null)">Đủ hàng</option>
+                            </select>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(searchStr) || !string.IsNullOrWhiteSpace(selectedStatus))
+                        {
+                            <div class="col-auto">
+                                <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg me-1"></i>Xóa lọc</a>
+                            </div>
+                        }
+                    </form>
+                </div>
+
+                <div class="table-responsive table-scroll-viewport">
+                    <table class="table table-dark table-hover align-middle mb-0 table-bolt-compact action-btn-compact">
+                        <thead class="bg-black text-uppercase text-secondary">
+                            <tr>
+                                <th class="ps-2 text-center">#</th>
+                                <th class="text-nowrap">MÃ SKU</th>
+                                <th class="text-center">ẢNH</th>
+                                <th>TÊN SẢN PHẨM TRONG KHO</th>
+                                <th class="text-center text-nowrap">ĐVT</th>
+                                <th class="text-center text-nowrap">TỒN</th>
+                                <th class="text-center text-nowrap">AN TOÀN</th>
+                                @if (isAdminInv)
+                                {
+                                    <th class="text-end text-nowrap">GIÁ NHẬP</th>
+                                }
+                                <th class="text-end text-nowrap">GIÁ BÁN</th>
+                                <th class="text-center text-nowrap">TÌNH TRẠNG</th>
+                                <th class="text-end pe-2 text-nowrap">THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int khoStt = 1; }
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-3 text-secondary font-monospace fw-bold">@(khoStt++)</td>
+                                    <td class="text-nowrap"><span class="badge bg-black border border-info text-info font-monospace">@item.Code</span></td>
+                                    <td>
+                                        <div class="thumb-category-wrap" style="width: 40px; height: 40px;">
+                                            @if (!string.IsNullOrWhiteSpace(item.Image))
+                                            {
+                                                <img src="~/@item.Image" class="thumb-category-img" alt="@item.Name" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-box text-muted"></i>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-white">@item.Name</div>
+                                        <div class="small text-muted">@item.CategoryName</div>
+                                    </td>
+                                    <td class="text-center text-nowrap">@item.Unit</td>
+                                    <td class="text-center fw-bold fs-6 text-nowrap @(item.StatusKey == "danger" ? "text-danger" : item.StatusKey == "warning" ? "text-warning" : "text-white")">
+                                        @item.StockQuantity
+                                    </td>
+                                    <td class="text-center text-secondary text-nowrap">@item.ReorderLevel</td>
+                                    @if (isAdminInv)
+                                    {
+                                        <td class="text-end text-nowrap">@item.AvgImportPrice.ToString("N0")&nbsp;đ</td>
+                                    }
+                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">@item.UnitPrice.ToString("N0")&nbsp;đ</td>
+                                    <td class="text-center text-nowrap">
+                                        <span class="badge @(item.StatusKey == "danger" ? "bg-danger text-light" : item.StatusKey == "warning" ? "bg-warning text-dark fw-bold" : "bg-success text-dark fw-bold")">
+                                            @item.StatusText
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-3 text-nowrap">
+                                        <div class="action-btn-group">
+                                            <a asp-controller="Menu" asp-action="Details" asp-route-id="@item.ServiceItemId" class="btn btn-outline-info action-btn" title="Xem chi tiết món">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn @(item.StatusKey != "success" ? "btn-warning text-dark" : "btn-outline-success") action-btn"
+                                                    onclick="openQuickImport(@item.ServiceItemId, @(isAdminInv ? (int)item.AvgImportPrice : 0))"
+                                                    title="Nhập nhanh mặt hàng này">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger action-btn"
+                                                    onclick="openQuickDispose(@item.ServiceItemId)"
+                                                    title="Xuất hủy / Hỏng hàng" @(item.StockQuantity <= 0 ? "disabled" : "")>
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: LỊCH SỬ PHIẾU NHẬP HÀNG TỪ SQL SERVER -->
+        <div class="tab-pane fade" id="tab-phieunhap" role="tabpanel">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="font-size: 0.86rem;">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="ps-3 text-nowrap" style="width: 120px;">MÃ PHIẾU</th>
+                                <th class="text-nowrap" style="width: 180px;">NHÀ CUNG CẤP</th>
+                                <th class="text-nowrap" style="width: 150px;">NGÀY NHẬP</th>
+                                <th class="text-nowrap" style="width: 160px;">NGƯỜI LẬP</th>
+                                <th>CHI TIẾT HÀNG HÓA</th>
+                                <th class="text-end text-nowrap" style="width: 130px;">TỔNG TIỀN</th>
+                                <th class="text-center pe-3 text-nowrap" style="width: 120px;">TRẠNG THÁI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Receipts)
+                            {
+                                bool canSeeReceiptTotal = isAdminInv || r.UserId == curUidInv;
+                                <tr>
+                                    <td class="ps-3 font-monospace fw-bold text-info text-nowrap">@r.Code</td>
+                                    <td class="fw-semibold text-white text-nowrap">@r.SupplierName</td>
+                                    <td class="text-muted text-nowrap">@r.ImportDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-nowrap">@r.StaffName</td>
+                                    <td class="small text-light">@r.ItemsSummary <span class="text-muted">(@r.LineCount dòng)</span></td>
+                                    <td class="text-end fw-bold text-nowrap" style="@(canSeeReceiptTotal ? "color: var(--primary-neon);" : "")">
+                                        @if (canSeeReceiptTotal)
+                                        {
+                                            @:@r.TotalImportAmount.ToString("N0")&nbsp;đ
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted font-monospace fw-normal" title="Chỉ Admin hoặc người trực tiếp lập phiếu mới xem được tổng tiền">*** Đã bảo mật</span>
+                                        }
+                                    </td>
+                                    <td class="text-center pe-3 text-nowrap"><span class="badge bg-success text-dark fw-bold">ĐÃ NHẬP KHO</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DANH BẠ & CRUD NHÀ CUNG CẤP -->
+        <div class="tab-pane fade" id="tab-ncc" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3">
+                        <h6 class="fw-bold text-info mb-3 font-heading"><i class="bi bi-building-add me-2"></i>THÊM NHÀ CUNG CẤP MỚI</h6>
+                        <form asp-action="CreateSupplier" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Tên Nhà Cung Cấp (*):</label>
+                                <input type="text" name="name" class="form-control form-control-bolt form-control-sm" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Số điện thoại (*):</label>
+                                <input type="tel" name="phoneNumber" class="form-control form-control-bolt form-control-sm" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Địa chỉ:</label>
+                                <input type="text" name="address" class="form-control form-control-bolt form-control-sm" />
+                            </div>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm w-100"><i class="bi bi-plus-lg me-1"></i>Lưu Nhà Cung Cấp</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        @foreach (var sup in Model.Suppliers)
+                        {
+                            <div class="col-12 col-md-6">
+                                <div class="card bg-dark border-secondary border-opacity-50 h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                                            <h6 class="fw-bold text-white mb-0"><i class="bi bi-building text-info me-2"></i>@sup.Name</h6>
+                                            <form asp-action="DeleteSupplier" method="post" data-confirm="Xác nhận xóa nhà cung cấp [@sup.Name]?" data-confirm-tone="danger">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@sup.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
+                                        <div class="small text-muted mb-1"><i class="bi bi-telephone text-warning me-2"></i>@sup.PhoneNumber</div>
+                                        <div class="small text-muted"><i class="bi bi-geo-alt text-success me-2"></i>@sup.Address</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: LỊCH SỬ KIỂM KÊ KHO (InventoryAudits) -->
+        <div class="tab-pane fade" id="tab-kiemke" role="tabpanel">
+            @{
+                var auditList = ViewBag.Audits as List<QuanLyQuanBida.ViewModels.InventoryAuditRowViewModel> ?? new();
+            }
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="ps-3">MÃ KIỂM KÊ</th>
+                                <th>NGÀY KIỂM KÊ</th>
+                                <th>NGƯỜI THỰC HIỆN</th>
+                                <th class="pe-3">NỘI DUNG &amp; BIÊN BẢN ĐỐI CHIẾU</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in auditList)
+                            {
+                                bool isDispose = a.Code.StartsWith("XH_", StringComparison.OrdinalIgnoreCase);
+                                <tr>
+                                    <td class="ps-3 font-monospace fw-bold text-nowrap">
+                                        <span class="badge @(isDispose ? "bg-danger text-light" : "bg-warning text-dark") me-1">@(isDispose ? "Xuất hủy" : "Kiểm kê")</span>
+                                        <span class="@(isDispose ? "text-danger" : "text-warning")">@a.Code</span>
+                                    </td>
+                                    <td class="text-muted text-nowrap">@a.AuditDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-semibold text-white">@a.StaffName</td>
+                                    <td class="pe-3 text-light">@a.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TẠO PHIẾU NHẬP HÀNG ĐA MẶT HÀNG (MULTI-ITEM + GIÁ VỐN MAC + PHIẾU CHI TỰ ĐỘNG) -->
+<div class="modal fade" id="modalNhapHang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-truck text-info fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">LẬP PHIẾU NHẬP KHO MỚI (NHIỀU MẶT HÀNG)</h5>
+                        <div class="small text-muted">Cộng dồn tồn kho, tự tính lại Giá vốn trung bình (MAC) &amp; liên kết Phiếu chi sang Báo cáo</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="ImportStock" method="post" id="importStockForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-section-title"><i class="bi bi-building text-info"></i> 1. Nhà cung cấp &amp; Đồng bộ tài chính</div>
+                    <div class="row g-3 mb-3 align-items-end">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Nhà cung cấp (@Model.Suppliers.Count ĐV) <span class="text-danger">*</span></label>
+                            <select name="supplierId" class="form-select form-select-bolt" required>
+                                @foreach (var sup in Model.Suppliers)
+                                {
+                                    <option value="@sup.Id">@sup.Name@(!string.IsNullOrWhiteSpace(sup.PhoneNumber) ? $" • SĐT: {sup.PhoneNumber}" : "")@(!string.IsNullOrWhiteSpace(sup.Address) ? $" ({sup.Address})" : "")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-check p-2 px-3 bg-black bg-opacity-50 border border-warning border-opacity-50" style="border-radius: 2px;">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" name="createPaymentVoucher" value="true" id="chkImportVoucher" checked />
+                                <label class="form-check-label small fw-semibold text-warning" for="chkImportVoucher">
+                                    Tự động lập Phiếu chi nhập hàng (sang Báo cáo Doanh thu)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><i class="bi bi-box-seam text-warning"></i> 2. Chi tiết các mặt hàng nhập (<span id="importLineCountBadge">1</span> dòng)</span>
+                        <button type="button" class="btn btn-outline-info btn-sm py-0 px-2 fw-semibold" onclick="addImportOrderRow()">
+                            <i class="bi bi-plus-lg me-1"></i>Thêm mặt hàng
+                        </button>
+                    </div>
+                    <div class="row g-2 mx-0 small text-uppercase text-muted fw-bold px-2 mb-2 d-none d-md-flex" style="font-size: 0.7rem;">
+                        <div class="col-md-6">Mặt hàng cần nhập (Mã SKU • Tồn)</div>
+                        <div class="col-md-2">Số lượng</div>
+                        <div class="col-md-3">Đơn giá nhập (đ)</div>
+                        <div class="col-md-1 text-end">Xóa</div>
+                    </div>
+                    <div id="importOrderRows" class="d-flex flex-column gap-2 mb-3"></div>
+
+                    <div class="modal-summary-box d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="small text-muted">
+                            Tổng số lượng nhập: <strong class="text-info" id="importTotalQtyPreview">24</strong> ĐVT • @(isAdminInv ? "Giá vốn trung bình (MAC) sẽ tự động tính lại sau khi lưu." : "Hệ thống tự động cập nhật tồn kho sau khi lưu.")
+                        </div>
+                        <div>
+                            <span class="small text-uppercase fw-bold text-muted me-2">Tổng tiền phiếu nhập:</span>
+                            <span id="importTotalPreview" class="fs-5 fw-bold font-heading" style="color: var(--primary-neon);">360,000 đ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-check-circle-fill me-1"></i> Xác nhận nhập kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<template id="importItemOptionsTemplate">
+    @foreach (var grp in allItems.GroupBy(x => x.CategoryName))
+    {
+        <optgroup label="📦 @grp.Key (@grp.Count() SP)">
+            @foreach (var it in grp)
+            {
+                <option value="@it.ServiceItemId" data-price="@(isAdminInv ? (long)it.AvgImportPrice : 0)" data-unit="@it.Unit" data-stock="@it.StockQuantity" data-search="@($"{it.Code} {it.Name} {it.CategoryName}".ToLower())">[@it.Code] @it.Name — Tồn: @it.StockQuantity @it.Unit@(isAdminInv ? $" • MAC: {it.AvgImportPrice:N0}đ" : "")</option>
+            }
+        </optgroup>
+    }
+</template>
+
+<!-- MODAL KIỂM KÊ ĐIỀU CHỈNH TỒN KHO (HIỂN THỊ CHÊNH LỆCH KIỂM KÊ TRỰC TIẾP) -->
+<div class="modal fade" id="modalKiemKeKho" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-accent-warning text-light">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clipboard-check text-warning fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">KIỂM KÊ ĐIỀU CHỈNH TỒN KHO</h5>
+                        <div class="small text-muted">Đối chiếu số lượng thực tế với sổ sách và cập nhật mức cảnh báo</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateAudit" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Chọn mặt hàng kiểm kê (@allItems.Count SP)</label>
+                        <select name="serviceItemId" id="auditItemSelect" class="form-select form-select-bolt" required onchange="onAuditItemChange()">
+                            @foreach (var grp in allItems.GroupBy(x => x.CategoryName))
+                            {
+                                <optgroup label="📦 @grp.Key (@grp.Count() SP)">
+                                    @foreach (var it in grp)
+                                    {
+                                        <option value="@it.ServiceItemId"
+                                                data-stock="@it.StockQuantity"
+                                                data-reorder="@it.ReorderLevel"
+                                                data-unit="@it.Unit"
+                                                data-cost="@(isAdminInv ? (long)it.AvgImportPrice : 0)">[@it.Code] @it.Name — Sổ sách: @it.StockQuantity @it.Unit (An toàn &le; @it.ReorderLevel)</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Số lượng thực đếm</label>
+                            <input type="number" name="actualQuantity" id="auditActualQtyInput" class="form-control form-control-bolt fw-bold" value="0" min="0" step="1" required oninput="recalcAuditVariance()" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Định mức cảnh báo</label>
+                            <input type="number" name="reorderLevel" id="auditReorderInput" class="form-control form-control-bolt" value="10" min="1" step="1" required />
+                        </div>
+                    </div>
+                    <div id="auditVarianceBox" class="alert py-2 px-3 small mb-3 font-monospace" style="border-radius: 2px;"></div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Ghi chú kiểm kê</label>
+                        <input type="text" name="notes" class="form-control form-control-bolt" placeholder="VD: Kiểm kê cuối ca tối, bể chai / thiếu..." />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm px-4"><i class="bi bi-save me-1"></i> Lưu kiểm kê</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PHIẾU XUẤT HỦY / HÀNG HỎNG - HẾT HẠN (KHÔNG TÍNH DOANH THU) -->
+<div class="modal fade" id="modalXuatHuy" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-danger text-light" style="border-radius: 2px !important;">
+            <div class="modal-header border-secondary border-opacity-25">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-trash3-fill text-danger fs-5"></i>
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0 text-danger">LẬP PHIẾU XUẤT HỦY / HÀNG HỎNG</h5>
+                        <div class="small text-muted">Trừ hàng hỏng/hết hạn khỏi kho (không ghi nhận vào doanh thu bán hàng)</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="DisposeStock" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Chọn mặt hàng xuất hủy (*)</label>
+                        <select name="serviceItemId" id="disposeItemSelect" class="form-select form-select-bolt" required onchange="onDisposeItemChange()">
+                            @foreach (var grp in allItems.Where(x => x.StockQuantity > 0).GroupBy(x => x.CategoryName))
+                            {
+                                <optgroup label="📦 @grp.Key">
+                                    @foreach (var it in grp)
+                                    {
+                                        <option value="@it.ServiceItemId"
+                                                data-stock="@it.StockQuantity"
+                                                data-unit="@it.Unit"
+                                                data-cost="@(isAdminInv ? (long)it.AvgImportPrice : 0)">[@it.Code] @it.Name — Tồn hiện tại: @it.StockQuantity @it.Unit@(isAdminInv ? $" (MAC: {it.AvgImportPrice:N0}đ)" : "")</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Số lượng hủy (*)</label>
+                            <input type="number" name="quantity" id="disposeQtyInput" class="form-control form-control-bolt fw-bold text-danger" value="1" min="1" step="1" required oninput="recalcDisposePreview()" />
+                        </div>
+                        <div class="col-6 d-flex align-items-end">
+                            <div class="small text-muted w-100 p-2 bg-black border border-secondary border-opacity-50" style="border-radius: 2px;">
+                                Tồn hiện có: <strong class="text-white" id="disposeStockHint">0</strong>
+                                @if (isAdminInv)
+                                {
+                                    <br />@:Giá trị hao hụt: <strong class="text-danger" id="disposeLossPreview">0 đ</strong>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Lý do xuất hủy (*)</label>
+                        <input type="text" name="reason" class="form-control form-control-bolt" placeholder="VD: Hết hạn sử dụng, móp lon / vỡ chai..." required />
+                    </div>
+                    <div class="form-check p-2 px-3 bg-black bg-opacity-50 border border-secondary border-opacity-50 mb-0" style="border-radius: 2px;">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" name="createLossVoucher" value="true" id="chkDisposeVoucher" />
+                        <label class="form-check-label small text-light" for="chkDisposeVoucher">
+                            Ghi nhận thêm Phiếu chi hao hụt kho sang Báo cáo Chi phí
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger btn-sm px-4 fw-bold"><i class="bi bi-check2-circle me-1"></i> Xác nhận Xuất Hủy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const isAdminInv = @(isAdminInv ? "true" : "false");
+        function addImportOrderRow(presetItemId, presetPrice) {
+            const container = document.getElementById('importOrderRows');
+            const tpl = document.getElementById('importItemOptionsTemplate');
+            if (!container || !tpl) return;
+
+            const row = document.createElement('div');
+            row.className = 'row g-2 mx-0 mt-0 align-items-center import-order-line bg-black bg-opacity-25 p-2 border border-secondary border-opacity-25';
+            row.style.borderRadius = '2px';
+            row.innerHTML = `
+                <div class="col-12 col-md-6">
+                    <select name="serviceItemIds" class="form-select form-select-sm form-select-bolt import-item-sel" onchange="onImportRowItemChange(this)" required>
+                        ${tpl.innerHTML}
+                    </select>
+                </div>
+                <div class="col-4 col-md-2">
+                    <input type="number" name="quantities" class="form-control form-control-sm form-control-bolt fw-bold import-qty-inp" value="24" min="1" step="1" required oninput="updateImportTotal()" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <input type="number" name="importPrices" class="form-control form-control-sm form-control-bolt fw-bold text-warning import-price-inp" value="15000" min="0" step="1" required oninput="updateImportTotal()" />
+                </div>
+                <div class="col-2 col-md-1 text-end">
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="removeImportRow(this)" title="Xóa dòng"><i class="bi bi-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(row);
+
+            const sel = row.querySelector('.import-item-sel');
+            const priceInp = row.querySelector('.import-price-inp');
+            if (presetItemId && sel) {
+                sel.value = String(presetItemId);
+            }
+            if (presetPrice !== undefined && presetPrice !== null && Number(presetPrice) > 0) {
+                priceInp.value = Math.round(Number(presetPrice));
+            } else if (sel && sel.options[sel.selectedIndex]) {
+                const defPr = Number(sel.options[sel.selectedIndex].dataset.price || '15000');
+                priceInp.value = defPr > 0 ? defPr : 15000;
+            }
+            updateImportTotal();
+        }
+
+        function removeImportRow(btn) {
+            const container = document.getElementById('importOrderRows');
+            if (!container) return;
+            const rows = container.querySelectorAll('.import-order-line');
+            if (rows.length <= 1) return;
+            btn.closest('.import-order-line')?.remove();
+            updateImportTotal();
+        }
+
+        function onImportRowItemChange(sel) {
+            const row = sel.closest('.import-order-line');
+            const opt = sel.options[sel.selectedIndex];
+            const priceInp = row?.querySelector('.import-price-inp');
+            if (opt && priceInp) {
+                const mac = Number(opt.dataset.price || '0');
+                if (mac > 0) priceInp.value = Math.round(mac);
+            }
+            updateImportTotal();
+        }
+
+        function updateImportTotal() {
+            const rows = document.querySelectorAll('#importOrderRows .import-order-line');
+            let grandTotal = 0;
+            let totalQty = 0;
+            rows.forEach(r => {
+                const q = Number(r.querySelector('.import-qty-inp')?.value || 0);
+                const p = Number(r.querySelector('.import-price-inp')?.value || 0);
+                if (q > 0) totalQty += q;
+                if (q > 0 && p >= 0) grandTotal += q * p;
+            });
+            const totEl = document.getElementById('importTotalPreview');
+            const qtyEl = document.getElementById('importTotalQtyPreview');
+            const cntEl = document.getElementById('importLineCountBadge');
+            if (totEl) totEl.textContent = grandTotal.toLocaleString('en-US') + ' đ';
+            if (qtyEl) qtyEl.textContent = totalQty.toLocaleString('en-US');
+            if (cntEl) cntEl.textContent = String(rows.length);
+        }
+
+        function openMultiImportModal() {
+            const container = document.getElementById('importOrderRows');
+            if (container && container.children.length === 0) {
+                addImportOrderRow();
+            }
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNhapHang')).show();
+        }
+
+        function openQuickImport(itemId, price) {
+            const container = document.getElementById('importOrderRows');
+            if (container) container.innerHTML = '';
+            addImportOrderRow(itemId, price);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNhapHang')).show();
+        }
+
+        function onAuditItemChange() {
+            const sel = document.getElementById('auditItemSelect');
+            if (!sel || !sel.options[sel.selectedIndex]) return;
+            const opt = sel.options[sel.selectedIndex];
+            const stock = Number(opt.dataset.stock || '0');
+            const reorder = Number(opt.dataset.reorder || '10');
+            const actualInp = document.getElementById('auditActualQtyInput');
+            const reorderInp = document.getElementById('auditReorderInput');
+            if (actualInp) actualInp.value = stock;
+            if (reorderInp) reorderInp.value = reorder;
+            recalcAuditVariance();
+        }
+
+        function recalcAuditVariance() {
+            const sel = document.getElementById('auditItemSelect');
+            const actualInp = document.getElementById('auditActualQtyInput');
+            const box = document.getElementById('auditVarianceBox');
+            if (!sel || !actualInp || !box || !sel.options[sel.selectedIndex]) return;
+            const opt = sel.options[sel.selectedIndex];
+            const book = Number(opt.dataset.stock || '0');
+            const unit = opt.dataset.unit || 'ĐVT';
+            const cost = Number(opt.dataset.cost || '0');
+            const actual = Number(actualInp.value || '0');
+            const diff = actual - book;
+            if (diff < 0) {
+                const loss = Math.abs(diff) * cost;
+                box.className = 'alert alert-danger py-2 px-3 small mb-3 font-monospace';
+                const lossSuffix = isAdminInv ? ` • Giá trị hao hụt ~${loss.toLocaleString('en-US')}đ` : '';
+                box.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>Chênh lệch kiểm kê: <strong>${diff} ${unit}</strong> (Thiếu so với sổ sách ${book}${lossSuffix})`;
+            } else if (diff > 0) {
+                box.className = 'alert alert-info py-2 px-3 small mb-3 font-monospace';
+                box.innerHTML = `<i class="bi bi-plus-circle-fill me-1"></i>Chênh lệch kiểm kê: <strong>+${diff} ${unit}</strong> (Thừa so với sổ sách ${book})`;
+            } else {
+                box.className = 'alert alert-success py-2 px-3 small mb-3 font-monospace';
+                box.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Khớp tồn kho sổ sách (${book} ${unit})`;
+            }
+        }
+
+        function onDisposeItemChange() {
+            const sel = document.getElementById('disposeItemSelect');
+            const qtyInp = document.getElementById('disposeQtyInput');
+            if (!sel || !sel.options[sel.selectedIndex]) return;
+            const opt = sel.options[sel.selectedIndex];
+            const stock = Number(opt.dataset.stock || '0');
+            if (qtyInp) {
+                qtyInp.max = stock > 0 ? stock : 1;
+                if (Number(qtyInp.value || '1') > stock && stock > 0) qtyInp.value = stock;
+            }
+            recalcDisposePreview();
+        }
+
+        function recalcDisposePreview() {
+            const sel = document.getElementById('disposeItemSelect');
+            const qtyInp = document.getElementById('disposeQtyInput');
+            const stockEl = document.getElementById('disposeStockHint');
+            const lossEl = document.getElementById('disposeLossPreview');
+            if (!sel || !sel.options[sel.selectedIndex]) return;
+            const opt = sel.options[sel.selectedIndex];
+            const stock = Number(opt.dataset.stock || '0');
+            const unit = opt.dataset.unit || 'ĐVT';
+            const cost = Number(opt.dataset.cost || '0');
+            const qty = Math.max(0, Number(qtyInp?.value || '0'));
+            if (stockEl) stockEl.textContent = `${stock} ${unit}`;
+            if (lossEl) lossEl.textContent = `${(qty * cost).toLocaleString('en-US')} đ`;
+        }
+
+        function openQuickDispose(itemId) {
+            const sel = document.getElementById('disposeItemSelect');
+            if (sel) sel.value = String(itemId);
+            onDisposeItemChange();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalXuatHuy')).show();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            onAuditItemChange();
+            onDisposeItemChange();
+            const quickId = @(ViewBag.QuickImportId ?? 0);
+            if (quickId > 0) {
+                openQuickImport(quickId);
+            } else if (document.getElementById('importOrderRows')?.children.length === 0) {
+                addImportOrderRow();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,369 @@
+@model QuanLyQuanBida.ViewModels.SettingsPageViewModel
+@* ===================================================================================
+   WEB QUẢN LÝ (BIDA POS & ADMIN DASHBOARD) - CÀI ĐẶT HỆ THỐNG (ĐỒNG BỘ SQL SERVER)
+   =================================================================================== *@
+@{
+    ViewData["Title"] = "Cài đặt hệ thống - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var cfg = Model.Config;
+    string logoUrl = "/" + (cfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+    int? sampleInvId = ViewBag.SampleInvoiceId as int?;
+    var aiCfg = ViewBag.AiConfig as QuanLyQuanBida.Utilities.AiProviderConfig ?? new QuanLyQuanBida.Utilities.AiProviderConfig();
+    bool aiHasKey = ViewBag.AiHasKey is true;
+    string aiMaskedKey = ViewBag.AiMaskedKey as string ?? "";
+}
+
+<div class="container-fluid px-0">
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a asp-controller="Reports" asp-action="Index">Quản trị &amp; Báo cáo</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Cài đặt hệ thống</span>
+    </div>
+
+    <form asp-action="SaveConfig" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h2 class="h4 fw-bold text-white mb-1 font-heading">Cài đặt <span style="color: var(--primary-neon);">Hệ Thống &amp; Thiết Bị</span></h2>
+                <div class="text-muted small">Thiết lập thông tin câu lạc bộ, máy in hóa đơn K80, tài khoản VietQR và biểu giá</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                @if (sampleInvId.HasValue)
+                {
+                    <a asp-controller="Invoices" asp-action="Print" asp-route-id="@sampleInvId.Value" target="_blank" class="btn btn-dark btn-sm border-secondary text-light">
+                        <i class="bi bi-printer text-warning me-1"></i> Xem &amp; In Thử Bill K80
+                    </a>
+                }
+                <button type="submit" class="btn btn-bolt-neon btn-sm px-3">
+                    <i class="bi bi-check-lg me-1"></i> Lưu Toàn Bộ Cấu Hình
+                </button>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills nav-pills-bolt mb-4" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-clb" type="button"><i class="bi bi-building me-1"></i> Thông Tin CLB</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-printer" type="button"><i class="bi bi-printer-fill me-1"></i> Máy In Hóa Đơn K80</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-vietqr" type="button"><i class="bi bi-qr-code-scan me-1"></i> Ngân Hàng &amp; VietQR</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-shift" type="button"><i class="bi bi-clock-history me-1"></i> Ca Trực &amp; Chính Sách Giá</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ai" type="button"><i class="bi bi-robot me-1"></i> AI &amp; Gemini RAG</button></li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TAB 1: THÔNG TIN CLB -->
+            <div class="tab-pane fade show active" id="tab-clb">
+                <div class="card bg-dark border-secondary border-opacity-50 p-4">
+                    <div class="row g-4">
+                        <div class="col-md-4 text-center">
+                            <label class="form-label small text-muted d-block text-start mb-2">Logo đại diện CLB:</label>
+                            <div class="p-3 bg-black border border-secondary border-opacity-50 mb-3">
+                                <img id="previewClubLogo" src="@logoUrl" alt="Logo CLB" style="max-height: 120px; object-fit: contain;" />
+                            </div>
+                            <input type="file" name="logoFile" class="form-control form-control-sm bg-black text-light border-secondary" accept="image/*" onchange="previewImage(this, 'previewClubLogo');" />
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Tên thương hiệu CLB (*):</label>
+                                    <input type="text" name="ClubName" class="form-control bg-black text-light border-secondary fw-bold" value="@cfg.ClubName" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Hotline đặt bàn / Zalo (*):</label>
+                                    <input type="text" name="Hotline" class="form-control bg-black text-warning border-secondary fw-bold font-monospace" value="@cfg.Hotline" required />
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Địa chỉ cơ sở (*):</label>
+                                <input type="text" name="Address" class="form-control bg-black text-light border-secondary" value="@cfg.Address" required />
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Email liên hệ:</label>
+                                    <input type="email" name="Email" class="form-control bg-black text-light border-secondary" value="@cfg.Email" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Khẩu hiệu / Slogan:</label>
+                                    <input type="text" name="Slogan" class="form-control bg-black text-light border-secondary" value="@cfg.Slogan" />
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Giờ mở cửa:</label>
+                                    <input type="text" name="OpenTime" class="form-control bg-black text-light border-secondary" value="@cfg.OpenTime" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Giờ đóng cửa:</label>
+                                    <input type="text" name="CloseTime" class="form-control bg-black text-light border-secondary" value="@cfg.CloseTime" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MÁY IN K80 -->
+            <div class="tab-pane fade" id="tab-printer">
+                <div class="card bg-dark border-secondary border-opacity-50 p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Tên máy in:</label>
+                                <input type="text" name="PrinterName" class="form-control bg-black text-light border-secondary" value="@cfg.PrinterName" />
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Khổ giấy:</label>
+                                    <select name="PaperSize" class="form-select bg-black text-light border-secondary">
+                                        <option value="80" selected="@(cfg.PaperSize == "80" ? "selected" : null)">Khổ K80 (80mm)</option>
+                                        <option value="58" selected="@(cfg.PaperSize == "58" ? "selected" : null)">Khổ K58 (58mm)</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Cổng kết nối:</label>
+                                    <input type="text" name="ConnectionPort" class="form-control bg-black text-light border-secondary" value="@cfg.ConnectionPort" />
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label small text-muted">Lời chúc chân hóa đơn:</label>
+                                <textarea name="PrinterFooter" class="form-control bg-black text-light border-secondary" rows="3">@cfg.PrinterFooter</textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-black border border-secondary border-opacity-40 mb-3">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" name="AutoCut" value="true" id="sw1" checked="@(cfg.AutoCut ? "checked" : null)" />
+                                    <label class="form-check-label text-light small" for="sw1">Tự động cắt giấy sau khi in</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" name="PrintQR" value="true" id="sw2" checked="@(cfg.PrintQR ? "checked" : null)" />
+                                    <label class="form-check-label text-light small" for="sw2">In kèm mã VietQR thanh toán ở chân bill</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" name="CashDrawer" value="true" id="sw3" checked="@(cfg.CashDrawer ? "checked" : null)" />
+                                    <label class="form-check-label text-light small" for="sw3">Kích bung ngăn kéo đựng tiền khi thu tiền mặt</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="PrintLogo" value="true" id="sw4" checked="@(cfg.PrintLogo ? "checked" : null)" />
+                                    <label class="form-check-label text-light small" for="sw4">In Logo thương hiệu ở đầu hóa đơn</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: NGÂN HÀNG & VIETQR -->
+            <div class="tab-pane fade" id="tab-vietqr">
+                <div class="card bg-dark border-secondary border-opacity-50 p-4">
+                    <div class="row g-4">
+                        <div class="col-md-4 text-center">
+                            <label class="form-label small text-muted d-block text-start mb-2">Xem trước mã VietQR (đồng bộ Web Khách &amp; POS):</label>
+                            <div class="p-2 bg-white d-inline-block mb-2">
+                                <img id="previewVietQrCode" src="@Model.PreviewQrUrl" alt="VietQR" style="width: 165px; height: 165px; object-fit: contain;" />
+                            </div>
+                            <input type="file" name="qrFile" class="form-control form-control-sm bg-black text-light border-secondary" accept="image/*" onchange="previewImage(this, 'previewVietQrCode');" />
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">Mã NH VietQR:</label>
+                                    <input type="text" name="BankCode" class="form-control bg-black text-info border-secondary fw-bold text-uppercase" value="@cfg.BankCode" />
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small text-muted">Tên ngân hàng:</label>
+                                    <input type="text" name="BankName" class="form-control bg-black text-light border-secondary" value="@cfg.BankName" />
+                                </div>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Số tài khoản (*):</label>
+                                    <input type="text" name="AccountNumber" class="form-control bg-black text-warning border-secondary fw-bold font-monospace" value="@cfg.AccountNumber" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Chủ tài khoản (*):</label>
+                                    <input type="text" name="AccountName" class="form-control bg-black text-light border-secondary fw-bold text-uppercase" value="@cfg.AccountName" required />
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Cú pháp chuyển khoản:</label>
+                                <input type="text" name="TransferSyntax" class="form-control bg-black text-info border-secondary font-monospace" value="@cfg.TransferSyntax" />
+                            </div>
+                            <div class="alert alert-info py-2 small mb-0">
+                                <i class="bi bi-info-circle me-1"></i> Hôm nay hệ thống ghi nhận <strong>@Model.PaidInvoicesToday hóa đơn</strong> đã hoàn tất thanh toán.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: CHÍNH SÁCH TÍNH GIỜ & HỘI VIÊN ĐỒNG BỘ SQL -->
+            <div class="tab-pane fade" id="tab-shift">
+                <div class="card bg-dark border-secondary border-opacity-50 p-4 mb-3">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-white mb-3">QUY TẮC TÍNH TIỀN GIỜ POS</h6>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Làm tròn phút chơi:</label>
+                                <select name="RoundingMinutes" class="form-select bg-black text-light border-secondary">
+                                    <option value="1" selected="@(cfg.RoundingMinutes <= 1 ? "selected" : null)">Chính xác theo từng phút (Làm tròn 1.000đ)</option>
+                                    <option value="10" selected="@(cfg.RoundingMinutes == 10 ? "selected" : null)">Làm tròn mỗi block 10 phút</option>
+                                    <option value="15" selected="@(cfg.RoundingMinutes == 15 ? "selected" : null)">Làm tròn mỗi block 15 phút</option>
+                                </select>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label small text-muted">Phụ thu giờ chơi Lễ / Cuối tuần (%):</label>
+                                <input type="number" name="WeekendSurchargePercent" class="form-control bg-black text-light border-secondary" value="@cfg.WeekendSurchargePercent.ToString("0")" min="0" max="100" step="1" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-white mb-3">CHÍNH SÁCH HỘI VIÊN (@Model.TotalCustomers HỘI VIÊN THỰC TẾ)</h6>
+                            <ul class="list-unstyled small mb-0 text-light">
+                                @foreach (var t in Model.TierSummaries)
+                                {
+                                    <li class="p-2 mb-1 bg-black border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                                        <span><strong>@t.Name</strong> (từ @t.MinPoints pts • Giảm @t.DiscountRate%)</span>
+                                        <span class="badge bg-info text-dark fw-bold">@t.MemberCount cơ thủ</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: CẤU HÌNH GEMINI LLM + SQL RAG + GUARDRAIL (KHÔNG ĐỔI ERD) -->
+            <div class="tab-pane fade" id="tab-ai">
+                <div class="card bg-dark border-secondary border-opacity-50 p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div>
+                            <h6 class="fw-bold text-white mb-1 font-heading"><i class="bi bi-stars text-warning me-2"></i>KẾT NỐI TRỢ LÝ AI THẬT (GEMINI + SQL RAG + GUARDRAIL)</h6>
+                            <div class="small text-muted">Áp dụng đồng thời cho <strong>Web Vãng Lai</strong> &amp; <strong>AI Quản lý / POS</strong>. Khóa chặt phạm vi CLB Bida (từ chối viết code/toán).</div>
+                        </div>
+                        <span class="badge @(aiHasKey ? "bg-success text-dark fw-bold" : "bg-warning text-dark fw-bold")">
+                            @(aiHasKey ? $"Đang bật LLM ({aiCfg.Model})" : "SQL Rule Engine dự phòng (Chưa có API Key)")
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Trạng thái LLM (Google Gemini):</label>
+                            <div class="form-check form-switch p-2 px-3 bg-black border border-secondary border-opacity-50">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" name="aiEnableLlm" value="true" id="chkAiEnableLlm" checked="@(aiCfg.EnableLlm ? "checked" : null)" />
+                                <label class="form-check-label text-light small fw-semibold" for="chkAiEnableLlm">
+                                    Kích hoạt Gemini LLM (tự fallback sang SQL Rule Engine khi mất mạng / hết quota)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Model Gemini:</label>
+                            <select name="aiModel" class="form-select bg-black text-light border-secondary">
+                                <option value="gemini-3-flash-preview" selected="@(aiCfg.Model == "gemini-3-flash-preview" ? "selected" : null)">gemini-3-flash-preview (Mới nhất, Free Tier)</option>
+                                <option value="gemini-3.1-pro-preview" selected="@(aiCfg.Model == "gemini-3.1-pro-preview" ? "selected" : null)">gemini-3.1-pro-preview (Pro mới nhất)</option>
+                                <option value="gemini-2.5-flash" selected="@(aiCfg.Model == "gemini-2.5-flash" ? "selected" : null)">gemini-2.5-flash (Project cũ)</option>
+                                <option value="gemini-2.5-pro" selected="@(aiCfg.Model == "gemini-2.5-pro" ? "selected" : null)">gemini-2.5-pro (Cũ — tự fallback 3.x)</option>
+                            </select>
+                            <div class="text-muted mt-1" style="font-size: 0.7rem;">* Khuyên dùng <code>gemini-3-flash-preview</code> cho phản hồi nhanh nhất.</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">API Endpoint (v1beta):</label>
+                            <input type="url" name="aiBaseUrl" class="form-control bg-black text-info border-secondary font-monospace small" value="@aiCfg.BaseUrl" />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small text-muted">
+                                Gemini API Key mới @(string.IsNullOrEmpty(aiMaskedKey) ? "(hiện chưa cấu hình)" : $"— đang lưu: {aiMaskedKey}"):
+                            </label>
+                            <input type="password" name="newGeminiApiKey" class="form-control bg-black text-warning border-secondary font-monospace"
+                                   placeholder="Dán API Key mới từ Google AI Studio (để trống nếu giữ nguyên key cũ)..." autocomplete="new-password" />
+                        </div>
+                        <div class="col-md-4 d-flex flex-column justify-content-end gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="clearGeminiApiKey" value="true" id="chkClearAiKey" />
+                                <label class="form-check-label small text-danger" for="chkClearAiKey">Xóa API Key đang lưu</label>
+                            </div>
+                            <button type="button" class="btn btn-outline-info btn-sm" id="btnTestAiConn" onclick="testAiConnection()">
+                                <i class="bi bi-plug me-1"></i>Kiểm tra kết nối AI ngay
+                            </button>
+                        </div>
+                    </div>
+                    <div id="aiTestResultBox" class="alert d-none small mt-3 mb-0"></div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- CẤU HÌNH CA TRỰC TRONG BẢNG SHIFTS (FORM RIÊNG) -->
+    <div class="card bg-dark border-secondary border-opacity-50 p-4 mt-3">
+        <h6 class="fw-bold text-warning mb-3 font-heading"><i class="bi bi-clock me-2"></i>CẤU HÌNH CA LÀM VIỆC &amp; ĐƠN GIÁ LƯƠNG GIỜ</h6>
+        <div class="row g-3">
+            @foreach (var sh in Model.Shifts)
+            {
+                <div class="col-12 col-lg-6">
+                    <form asp-action="UpdateShift" method="post" class="p-3 bg-black border @(Model.ActiveShift?.Id == sh.Id ? "border-success" : "border-secondary border-opacity-50")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@sh.Id" />
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <input type="text" name="name" value="@sh.Name" class="form-control form-control-sm bg-dark text-white fw-bold border-secondary" required />
+                            @if (Model.ActiveShift?.Id == sh.Id)
+                            {
+                                <span class="badge bg-success text-dark text-nowrap">Đang trực</span>
+                            }
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label class="small text-muted">Bắt đầu:</label><input type="time" name="startTime" value="@sh.StartTime.ToString(@"hh\:mm")" class="form-control form-control-sm bg-dark text-light border-secondary" required /></div>
+                            <div class="col-6"><label class="small text-muted">Kết thúc:</label><input type="time" name="endTime" value="@sh.EndTime.ToString(@"hh\:mm")" class="form-control form-control-sm bg-dark text-light border-secondary" required /></div>
+                        </div>
+                        <div class="d-flex gap-2 align-items-end">
+                            <div class="flex-grow-1"><label class="small text-muted">Lương/giờ (đ):</label><input type="number" name="hourlyRate" value="@sh.HourlyRate.ToString("0")" min="0" step="1" class="form-control form-control-sm bg-dark text-warning fw-bold border-secondary" required /></div>
+                            <button type="submit" class="btn btn-outline-info btn-sm text-nowrap px-3">Lưu ca</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var img = document.getElementById(previewId);
+                    if (img) img.src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function testAiConnection() {
+            const box = document.getElementById('aiTestResultBox');
+            const btn = document.getElementById('btnTestAiConn');
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+            if (!box || !btn) return;
+            btn.disabled = true;
+            box.className = 'alert alert-secondary small mt-3 mb-0';
+            box.textContent = 'Đang gửi kiểm tra tới AI Endpoint + dữ liệu SQL RAG...';
+            box.classList.remove('d-none');
+
+            const fd = new FormData();
+            fd.append('__RequestVerificationToken', token);
+
+            fetch('/Settings/TestAiConnection', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    box.className = res && res.ok ? 'alert alert-success small mt-3 mb-0' : 'alert alert-warning small mt-3 mb-0';
+                    box.innerHTML = (res && res.message ? res.message : 'Không có phản hồi.') +
+                        (res && res.sample ? `<div class="mt-2 pt-2 border-top border-secondary">${res.sample}</div>` : '');
+                })
+                .catch(() => {
+                    box.className = 'alert alert-danger small mt-3 mb-0';
+                    box.textContent = 'Lỗi kết nối máy chủ khi kiểm tra AI.';
+                })
+                .finally(() => { btn.disabled = false; });
+        }
+    </script>
+}

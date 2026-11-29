@@ -1,0 +1,1586 @@
+@model QuanLyQuanBida.ViewModels.TournamentsPageViewModel
+@using QuanLyQuanBida.Utilities
+@{
+    ViewData["Title"] = "Quản Lý Giải Đấu - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var tour = Model.SelectedTournament;
+    int maxP = Math.Max(4, Model.MaxParticipants);
+    int currentP = Model.Participants.Count;
+    int remainingSlots = Math.Max(0, maxP - currentP);
+    int finishedMatches = Model.Matches.Count(m => m.Status == "Đã kết thúc");
+    bool isSolo = string.Equals(Model.TournamentKind, "MasterSoloChallenge", StringComparison.OrdinalIgnoreCase);
+    bool isTourEnded = tour != null && string.Equals(tour.Status, "Đã kết thúc", StringComparison.OrdinalIgnoreCase);
+    bool canScore = tour != null && TournamentUtility.CanScoreTournament(tour.Status);
+
+    bool hasQualifying = Model.Matches.Any(m => m.RoundName.StartsWith("Vòng Loại"));
+    bool hasR16 = Model.Matches.Any(m => m.RoundName.StartsWith("Vòng 1/8"));
+    bool hasQuarter = Model.Matches.Any(m => m.RoundName.StartsWith("Tứ Kết"));
+    bool hasSemi = Model.Matches.Any(m => m.RoundName.Contains("Bán Kết"));
+    bool hasFinal = Model.Matches.Any(m => m.RoundName.StartsWith("Chung Kết"));
+}
+
+<style>
+    .bolt-tour-pills .nav-link {
+        color: #94a3b8;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: #0d131f;
+        font-size: 0.84rem;
+        border-radius: 2px;
+        padding: 0.45rem 0.9rem;
+    }
+    .bolt-tour-pills .nav-link.active {
+        color: #0b0f17 !important;
+        background: var(--primary-neon) !important;
+        border-color: var(--primary-neon) !important;
+        font-weight: 700;
+    }
+    .bo-score-group .btn-step {
+        width: 22px;
+        height: 28px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #334155;
+        background: #090d16;
+        color: #e2e8f0;
+        font-weight: 700;
+    }
+    .bo-score-group .btn-step:hover:not(:disabled) {
+        border-color: var(--primary-neon);
+        color: var(--primary-neon);
+    }
+    .rule-editor-surface {
+        min-height: 250px;
+        max-height: 400px;
+        overflow-y: auto;
+        background: #090d16;
+        border: 1px solid #334155;
+        padding: 16px;
+        color: #cbd5e1;
+        border-radius: 2px;
+        outline: none;
+        line-height: 1.7;
+    }
+    .rule-editor-surface:focus {
+        border-color: var(--primary-neon);
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Quản lý Giải đấu</span>
+    </div>
+
+    <!-- HEADER GỌN -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h4 class="fs-5 fw-bold text-white mb-0 font-heading d-flex align-items-center gap-2">
+                <i class="bi bi-trophy text-warning"></i>QUẢN LÝ GIẢI ĐẤU &amp; NHÁNH ĐẤU
+            </h4>
+            <small class="text-muted">Giải nhánh chuẩn (Vòng Loại BO1 &rarr; Tứ Kết/Bán Kết BO3 &rarr; Chung Kết BO5) &amp; Solo Kiện Tướng BO3</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm text-light text-nowrap" data-bs-toggle="modal" data-bs-target="#createTourModal">
+                <i class="bi bi-calendar-plus me-1"></i>Tạo Mùa Giải
+            </button>
+            @if (tour != null)
+            {
+                @if (!isTourEnded)
+                {
+                    <button type="button" class="btn btn-warning btn-sm text-dark fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#smartDrawModal" id="btnOpenSmartDrawModal">
+                        <i class="bi bi-diagram-3-fill me-1"></i>Bảng Đấu Xếp Cặp
+                    </button>
+                }
+                <button type="button" class="btn btn-bolt-neon btn-sm fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#regPlayerModal" @(currentP >= maxP || Model.HasKnockoutStarted || tour.Status != "Đang mở đăng ký" ? "disabled" : "")>
+                    <i class="bi bi-plus-circle me-1"></i>Ghi Danh Cơ Thủ (@currentP/@maxP)
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- THANH CHỌN MÙA GIẢI -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var t in Model.AllTournaments)
+        {
+            bool isSel = tour?.Id == t.Id;
+            int cnt = Model.ParticipantCountByTournament.TryGetValue(t.Id, out var pc) ? pc : 0;
+            int mx = Model.MetaByTournament.TryGetValue(t.Id, out var tm) ? tm.MaxParticipants : 40;
+            bool isEnded = t.Status == "Đã kết thúc";
+            <a asp-action="Index" asp-route-tournamentId="@t.Id"
+               class="btn btn-sm d-inline-flex align-items-center gap-2 @(isSel ? "btn-bolt-neon text-dark fw-bold" : isEnded ? "btn-outline-secondary text-muted opacity-75" : "btn-outline-secondary text-light")">
+                <i class="bi bi-trophy"></i>
+                <span>@t.TournamentName</span>
+                <span class="badge @(isSel ? "bg-dark text-white" : "bg-secondary")">@cnt/@mx</span>
+                <span class="badge @(t.EntryFee <= 0 ? "bg-info text-dark" : (isSel ? "bg-dark text-warning" : "bg-black text-warning border border-warning"))">
+                    @(t.EntryFee <= 0 ? "0đ" : $"{t.EntryFee:N0}đ")
+                </span>
+                @if (isEnded)
+                {
+                    <span class="badge bg-secondary text-light">Đã kết thúc</span>
+                }
+            </a>
+        }
+    </div>
+
+    @if (tour != null)
+    {
+        <!-- 4 KPI -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);"><i class="bi bi-people"></i></div>
+                    <div>
+                        <p class="kpi-label">Sĩ Số / Giới Hạn</p>
+                        <div class="kpi-value text-white">@currentP / @maxP <small class="fs-6 text-muted fw-normal">(còn @remainingSlots)</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: #34d399; background: rgba(52, 211, 153, 0.1);"><i class="bi bi-cash-coin"></i></div>
+                    <div>
+                        <p class="kpi-label">Tổng Lệ Phí Đã Thu</p>
+                        <div class="kpi-value text-success">@(tour.EntryFee <= 0 ? "0 đ" : $"{Model.TotalCollectedFees:N0} đ")</div>
+                        <div class="small text-muted" style="font-size: 0.72rem;">@Model.PaidParticipantCount/@currentP đã xác nhận</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.1);"><i class="bi bi-award"></i></div>
+                    <div>
+                        <p class="kpi-label">Quỹ Giải Thưởng</p>
+                        <div class="kpi-value text-white">@tour.TotalPrize.ToString("N0") <small class="fs-6 text-muted fw-normal">đ</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-stat-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon" style="color: #fbbf24; background: rgba(251, 191, 36, 0.1);"><i class="bi bi-diagram-3"></i></div>
+                    <div>
+                        <p class="kpi-label">Tiến Độ Trận Đấu</p>
+                        <div class="kpi-value text-warning">@finishedMatches/@Model.Matches.Count <small class="fs-6 text-muted fw-normal">trận xong</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THÔNG TIN MÙA GIẢI + SỬA / BỘ LUẬT / XÓA -->
+        <div class="card border-secondary border-opacity-50 p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        @{
+                            string stClass = tour.Status == "Đang mở đăng ký" ? "text-dark fw-bold"
+                                : tour.Status == "Đã kết thúc" ? "bg-secondary text-light"
+                                : tour.Status == "Sắp diễn ra" ? "bg-warning text-dark fw-bold"
+                                : "bg-info text-dark fw-bold";
+                        }
+                        <span class="badge @stClass" style="@(tour.Status == "Đang mở đăng ký" ? "background: var(--primary-neon);" : "")">@tour.Status</span>
+                        <span class="badge bg-black border border-secondary text-light">Giới hạn: @maxP cơ thủ</span>
+                        <span class="badge bg-black border border-warning text-warning">Lệ phí: @(tour.EntryFee <= 0 ? "0đ (Miễn phí)" : $"{tour.EntryFee:N0}đ")</span>
+                        <span class="badge bg-black border border-info text-info">@(isSolo ? "Solo Kiện Tướng BO3" : "Nhánh BO1 / BO3 / BO5")</span>
+                    </div>
+                    <h5 class="fw-bold text-white mb-1">@tour.TournamentName</h5>
+                    <div class="small text-muted">
+                        <i class="bi bi-calendar3 text-warning me-1"></i> @tour.StartDate.ToString("dd/MM/yyyy") &mdash; @tour.EndDate.ToString("dd/MM/yyyy")
+                        &bull; <span class="text-light">@Model.FormatNote</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form asp-action="ChangeTournamentStatus" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@tour.Id" />
+                        <div class="input-group input-group-sm" style="width: 126px;">
+                            <span class="input-group-text bg-black text-muted border-secondary">Max</span>
+                            <input type="number" name="maxParticipants" value="@maxP" min="@Math.Max(4, currentP)" max="128" class="form-control bg-black text-white border-secondary fw-bold text-center" />
+                        </div>
+                        <select name="status" class="form-select form-select-sm bg-black text-light border-secondary" style="width: 164px;">
+                            <option value="Sắp diễn ra" selected="@(tour.Status == "Sắp diễn ra")">Sắp diễn ra</option>
+                            <option value="Đang mở đăng ký" selected="@(tour.Status == "Đang mở đăng ký")">Đang mở đăng ký</option>
+                            <option value="Đang thi đấu" selected="@(tour.Status == "Đang thi đấu" || tour.Status == "Đang diễn ra")">Đang thi đấu</option>
+                            <option value="Đã kết thúc" selected="@(tour.Status == "Đã kết thúc")">Đã kết thúc</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-info text-nowrap">Lưu nhanh</button>
+                    </form>
+
+                    <button type="button" class="btn btn-sm btn-outline-light text-nowrap" data-bs-toggle="modal" data-bs-target="#editTourModal">
+                        <i class="bi bi-pencil-square me-1"></i>Sửa Giải
+                    </button>
+                    <button type="button" class="btn btn-sm btn-bolt-outline text-nowrap js-open-rule-editor" data-mode="direct">
+                        <i class="bi bi-book me-1"></i>Soạn Bộ Luật
+                    </button>
+                    @if (!isTourEnded)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-warning text-nowrap" data-bs-toggle="modal" data-bs-target="#createMatchModal">
+                            <i class="bi bi-plus-circle me-1"></i>Tạo Trận
+                        </button>
+                    }
+                    <form asp-action="DeleteTournament" method="post" class="d-inline" data-confirm="Xác nhận xóa vĩnh viễn giải [@tour.TournamentName]? Toàn bộ lịch đấu của giải này sẽ bị xóa và không còn hiện trên Web Khách!" data-confirm-tone="danger">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@tour.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">
+                            <i class="bi bi-trash me-1"></i>Xóa Giải
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SƠ ĐỒ TIẾN TRÌNH & CẢNH BÁO CHẾ ĐỘ CHẤM ĐIỂM -->
+            <div class="mt-3 pt-2 border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    @if (isSolo)
+                    {
+                        <span class="text-muted fw-semibold me-1">Thể thức:</span>
+                        <span class="badge bg-warning text-dark fw-bold">Solo BO3 (Chạm 2) — Đấu 1 trận phân thắng bại với 1 trong 3 Kiện Tướng</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted fw-semibold me-1">Nhánh đấu:</span>
+                        <span class="badge @(hasQualifying ? "bg-success text-dark fw-bold" : "bg-secondary")">1. Vòng Loại • BO1 (@Model.Matches.Count(m => m.RoundName.StartsWith("Vòng Loại")))</span>
+                        @if (hasR16)
+                        {
+                            <i class="bi bi-arrow-right text-muted"></i>
+                            <span class="badge bg-success text-dark fw-bold">Vòng 1/8 • BO3 (@Model.Matches.Count(m => m.RoundName.StartsWith("Vòng 1/8")))</span>
+                        }
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge @(hasQuarter ? "bg-success text-dark fw-bold" : "bg-dark border border-secondary text-muted")">2. Tứ Kết • BO3 (@Model.Matches.Count(m => m.RoundName.StartsWith("Tứ Kết")))</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge @(hasSemi ? "bg-success text-dark fw-bold" : "bg-dark border border-secondary text-muted")">3. Bán Kết • BO3 (@Model.Matches.Count(m => m.RoundName.Contains("Bán Kết")))</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge @(hasFinal ? "bg-warning text-dark fw-bold" : "bg-dark border border-secondary text-muted")">4. Chung Kết • BO5 (@Model.Matches.Count(m => m.RoundName.StartsWith("Chung Kết")))</span>
+                    }
+                </div>
+                @if (isTourEnded)
+                {
+                    <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">
+                        <i class="bi bi-flag-fill me-1"></i>Giải đấu đã kết thúc — Toàn bộ kết quả &amp; nhánh đấu đã được chốt
+                    </span>
+                }
+                else if (!canScore)
+                {
+                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">
+                        <i class="bi bi-lock me-1"></i>Trạng thái [@tour.Status]: Chỉ xếp cặp — Chuyển sang [Đang thi đấu] để mở nhập tỷ số
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success">
+                        <i class="bi bi-unlock me-1"></i>Đang thi đấu: Đã mở chấm tỷ số Live
+                    </span>
+                }
+            </div>
+        </div>
+
+        <!-- HỆ THỐNG AI PHÂN TÍCH & ĐIỀU HÀNH GIẢI ĐẤU -->
+        <div class="card border-info border-opacity-50 p-3 mb-3" style="background: rgba(13, 22, 38, 0.85);">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-info text-dark fw-bold"><i class="bi bi-stars me-1"></i>BOLT AI TOURNAMENT SYSTEM</span>
+                        @if (!string.IsNullOrWhiteSpace(Model.AiOverviewEngine))
+                        {
+                            <span class="badge bg-black border border-info text-info">@Model.AiOverviewEngine</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.AiCurrentStageLabel))
+                        {
+                            <span class="badge bg-black border border-secondary text-light">@Model.AiCurrentStageLabel</span>
+                        }
+                        @if (Model.AiOverviewUpdatedAt.HasValue)
+                        {
+                            <small class="text-muted">Cập nhật: @Model.AiOverviewUpdatedAt.Value.ToString("HH:mm dd/MM")</small>
+                        }
+                    </div>
+                    @if (Model.ShouldPromptSmartDraw)
+                    {
+                        <div class="alert alert-warning py-2 px-3 small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2 bg-warning bg-opacity-10 text-warning border-warning">
+                            <span>
+                                <i class="bi bi-lightbulb-fill me-1"></i>
+                                <strong>@Model.SmartDrawPromptReason</strong> — Đã sẵn sàng chốt danh sách &amp; để <strong>AI Phân tích Hạng / Lịch sử / Xử lý BYE</strong> trước giờ thi đấu!
+                            </span>
+                            <button type="button" class="btn btn-sm btn-warning text-dark fw-bold text-nowrap" onclick="openSmartDrawWithAi()">
+                                <i class="bi bi-stars me-1"></i>AI Phân Tích &amp; Xếp Cặp Ngay
+                            </button>
+                        </div>
+                    }
+                    <div class="small text-light" style="line-height: 1.45;">
+                        @if (!string.IsNullOrWhiteSpace(Model.AiOverviewSummary))
+                        {
+                            <span><i class="bi bi-cpu text-info me-1"></i>@Model.AiOverviewSummary</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Hệ thống AI đánh giá theo <strong>50% Hạng chuyên môn (Open/E/F/G)</strong>, <strong>35% Lịch sử &amp; Phong độ tích lũy qua từng vòng</strong>, và <strong>15% Độ quen mặt bàn CLB</strong> — hỗ trợ cân bằng nhánh đấu &amp; Miễn đấu BYE.</span>
+                        }
+                    </div>
+                    @if (Model.IsCurrentRoundInProgress)
+                    {
+                        <div class="alert alert-warning py-1 px-2 small mt-2 mb-0 bg-warning bg-opacity-10 text-warning border-warning d-inline-block">
+                            <i class="bi bi-lock-fill me-1"></i><strong>Đã khóa xáo cặp lại:</strong> Vòng đấu hiện tại đang thi đấu LIVE hoặc đã có tỷ số — chỉ mở AI chia cặp vòng kế tiếp sau khi vòng này đấu xong!
+                        </div>
+                    }
+                </div>
+                @if (!isTourEnded && Model.PaidParticipantCount >= 2)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.IsCurrentRoundInProgress)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-info text-nowrap" onclick="openSmartDrawWithAi('predict_only')">
+                                <i class="bi bi-stars me-1"></i>AI Dự Báo Win% (Giữ nguyên cặp)
+                            </button>
+                        }
+                        else if (Model.CanAdvanceNextRoundWithAi)
+                        {
+                            <button type="button" class="btn btn-sm btn-info text-dark fw-bold text-nowrap" onclick="openSmartDrawWithAi('auto')">
+                                <i class="bi bi-stars me-1"></i>AI Chia Cặp Vòng Kế Tiếp
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-info text-nowrap" onclick="openSmartDrawWithAi('auto')">
+                                <i class="bi bi-stars me-1"></i>AI Phân Tích &amp; Dự Báo Win%
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <ul class="nav bolt-tour-pills mb-3 gap-2">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-matches">
+                    <i class="bi bi-controller me-1"></i>Lịch &amp; Tỷ Số Live (@Model.Matches.Count)
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-players">
+                    <i class="bi bi-people me-1"></i>Cơ Thủ &amp; Lệ Phí (@currentP/@maxP)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TAB 1: LỊCH & TỶ SỐ LIVE -->
+            <div class="tab-pane fade show active" id="tab-matches">
+                <div class="pos-table-wrap">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 table-bolt-compact" style="font-size: 0.79rem;">
+                            <thead>
+                                <tr class="text-muted small text-uppercase">
+                                    <th>Vòng &amp; Thể Thức</th>
+                                    <th>Bàn Đấu</th>
+                                    <th class="text-end">Cơ Thủ 1</th>
+                                    <th class="text-center" style="min-width: 268px;">Tỷ Số Live @(isTourEnded ? "(Đã Kết Thúc)" : canScore ? "" : "(Đã Khóa)")</th>
+                                    <th>@(isSolo ? "Kiện Tướng Đối Đầu" : "Cơ Thủ 2")</th>
+                                    <th>Kết Quả / Thắng</th>
+                                    <th>Trạng Thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.Matches.Any())
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-5">
+                                            Chưa có cặp đấu nào. Ghi danh cơ thủ để hệ thống tự động xếp cặp.
+                                        </td>
+                                    </tr>
+                                }
+                                @foreach (var m in Model.Matches)
+                                {
+                                    bool isBye = m.IsByeMatch;
+                                    bool isWaiting = m.IsWaitingOpponent;
+                                    bool lockInputs = isWaiting || isBye || !canScore;
+                                    string stBadge = isBye ? "bg-primary text-white fw-bold"
+                                        : m.Status == "Đang đấu" ? "bg-danger"
+                                        : m.Status == "Đã kết thúc" ? "bg-success text-dark fw-bold"
+                                        : "bg-secondary";
+                                    string boColor = m.FormatBo == "BO5" ? "border-warning text-warning"
+                                        : m.FormatBo == "BO3" ? "border-info text-info"
+                                        : "border-secondary text-light";
+                                    <tr class="@(isBye ? "table-active" : "")">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="fw-bold text-white">@m.RoundName</span>
+                                                <span class="badge bg-black border @boColor" style="font-size: 0.68rem;">@m.FormatBo (Chạm @m.WinsRequired)</span>
+                                            </div>
+                                            <small class="text-muted">@m.MatchTime.ToString("dd/MM HH:mm")</small>
+                                            @if (!string.IsNullOrWhiteSpace(m.AiReasoning))
+                                            {
+                                                <div class="small text-info mt-1" title="@m.AiReasoning" style="font-size: 0.68rem; max-width: 195px; white-space: normal; line-height: 1.25;">
+                                                    <i class="bi bi-stars me-1"></i>@m.AiReasoning
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (isBye)
+                                            {
+                                                <span class="badge bg-black border border-secondary text-secondary text-wrap" style="max-width: 96px; font-size: 0.68rem;">@m.TableName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-black border border-secondary text-warning" style="font-size: 0.72rem;">@m.TableName</span>
+                                            }
+                                        </td>
+                                        <td class="text-end" style="max-width: 170px;">
+                                            <div class="fw-semibold text-white">@m.Player1Name</div>
+                                            @if (!isBye && m.Player1WinRate.HasValue)
+                                            {
+                                                <div class="mt-1">
+                                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-50" style="font-size: 0.66rem;">
+                                                        <i class="bi bi-graph-up-arrow me-1"></i>Tỷ lệ thắng AI: @m.Player1WinRate%
+                                                    </span>
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(m.Player1FormTag))
+                                            {
+                                                <div class="text-muted" style="font-size: 0.66rem; line-height: 1.2;">@m.Player1FormTag</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (isBye)
+                                            {
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <span class="badge bg-info bg-opacity-25 text-info border border-info px-3 py-1 fw-bold">
+                                                        <i class="bi bi-fast-forward-fill me-1"></i>BYE (Miễn đấu)
+                                                    </span>
+                                                </div>
+                                            }
+                                            else if (isTourEnded)
+                                            {
+                                                <div class="d-flex align-items-center justify-content-center gap-2 text-muted">
+                                                    <span class="badge bg-black border border-secondary text-light font-monospace px-3 py-1">@m.ScorePlayer1 : @m.ScorePlayer2</span>
+                                                    <span class="small" style="font-size: 0.74rem;"><i class="bi bi-check2-all me-1"></i>Đã kết thúc giải</span>
+                                                </div>
+                                            }
+                                            else if (!canScore)
+                                            {
+                                                <div class="d-flex align-items-center justify-content-center gap-2 text-muted">
+                                                    <span class="badge bg-black border border-secondary text-light font-monospace px-3 py-1">@m.ScorePlayer1 : @m.ScorePlayer2</span>
+                                                    <span class="small" style="font-size: 0.74rem;"><i class="bi bi-lock me-1"></i>Chờ trạng thái Đang thi đấu</span>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="UpdateMatchScore" method="post" class="d-flex align-items-center justify-content-center gap-1 flex-nowrap bo-score-group" data-wins-req="@m.WinsRequired">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="matchId" value="@m.Id" />
+
+                                                    <div class="input-group input-group-sm flex-nowrap" style="width: 76px;">
+                                                        <button type="button" class="btn-step js-step-btn" data-target="s1" data-delta="-1" @(lockInputs ? "disabled" : "")>-</button>
+                                                        <input type="number" name="scorePlayer1" value="@m.ScorePlayer1" min="0" max="@m.WinsRequired"
+                                                               class="form-control form-control-sm bg-black text-warning fw-bold text-center border-secondary px-0 js-score-s1" @(lockInputs ? "readonly" : "") />
+                                                        <button type="button" class="btn-step js-step-btn" data-target="s1" data-delta="1" @(lockInputs ? "disabled" : "")>+</button>
+                                                    </div>
+
+                                                    <span class="text-muted fw-bold px-0">:</span>
+
+                                                    <div class="input-group input-group-sm flex-nowrap" style="width: 76px;">
+                                                        <button type="button" class="btn-step js-step-btn" data-target="s2" data-delta="-1" @(lockInputs ? "disabled" : "")>-</button>
+                                                        <input type="number" name="scorePlayer2" value="@m.ScorePlayer2" min="0" max="@m.WinsRequired"
+                                                               class="form-control form-control-sm bg-black text-warning fw-bold text-center border-secondary px-0 js-score-s2" @(lockInputs ? "readonly" : "") />
+                                                        <button type="button" class="btn-step js-step-btn" data-target="s2" data-delta="1" @(lockInputs ? "disabled" : "")>+</button>
+                                                    </div>
+
+                                                    <select name="status" class="form-select form-select-sm bg-black text-light border-secondary js-match-status px-1" style="width: 98px; font-size: 0.74rem;" @(lockInputs ? "disabled" : "")>
+                                                        <option value="Chưa đấu" selected="@(m.Status == "Chưa đấu")">Chưa đấu</option>
+                                                        <option value="Đang đấu" selected="@(m.Status == "Đang đấu")">Đang đấu</option>
+                                                        <option value="Đã kết thúc" selected="@(m.Status == "Đã kết thúc")">Đã kết thúc</option>
+                                                    </select>
+
+                                                    @if (isWaiting)
+                                                    {
+                                                        <button type="submit" name="byeWin" value="true" class="btn btn-sm btn-outline-warning text-nowrap" title="Đặc cách đi tiếp (Bye)">
+                                                            <i class="bi bi-fast-forward me-1"></i>Bye
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-bolt-neon fw-bold text-nowrap px-2" title="Lưu tỷ số @m.FormatBo">
+                                                            <i class="bi bi-check2"></i>
+                                                        </button>
+                                                    }
+                                                </form>
+                                            }
+                                        </td>
+                                        <td style="max-width: 165px;" class="@(isBye ? "text-info fst-italic" : isWaiting ? "text-warning fst-italic fw-semibold" : isSolo ? "text-info fw-semibold" : "text-white fw-semibold")">
+                                            @if (isBye)
+                                            {
+                                                <span>@m.Player2Name</span>
+                                            }
+                                            else if (isWaiting)
+                                            {
+                                                <span><i class="bi bi-hourglass-split me-1"></i>Chờ đối thủ (Trống)</span>
+                                            }
+                                            else if (isSolo)
+                                            {
+                                                <span><i class="bi bi-award me-1"></i>@m.Player2Name</span>
+                                            }
+                                            else
+                                            {
+                                                <div>@m.Player2Name</div>
+                                            }
+                                            @if (!isBye && m.Player2WinRate.HasValue)
+                                            {
+                                                <div class="mt-1 fw-normal">
+                                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-50" style="font-size: 0.66rem;">
+                                                        <i class="bi bi-graph-up-arrow me-1"></i>Tỷ lệ thắng AI: @m.Player2WinRate%
+                                                    </span>
+                                                </div>
+                                            }
+                                            @if (!isBye && !string.IsNullOrWhiteSpace(m.Player2FormTag))
+                                            {
+                                                <div class="text-muted fw-normal" style="font-size: 0.66rem; line-height: 1.2;">@m.Player2FormTag</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (isBye)
+                                            {
+                                                <span class="badge bg-info bg-opacity-25 text-info border border-info text-wrap text-start">
+                                                    @m.Player1Name (BYE 1-0)
+                                                </span>
+                                            }
+                                            else if (m.WinnerId.HasValue)
+                                            {
+                                                <span class="badge bg-success bg-opacity-25 text-success border border-success">
+                                                    @m.WinnerName @(m.FormatBo == "BO1" ? "(BO1)" : $"(+{m.WinMargin})")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge @stBadge text-nowrap">@(isWaiting && m.Status == "Chưa đấu" ? "Đợi ghép cặp" : m.Status)</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CƠ THỦ & LỆ PHÍ -->
+            <div class="tab-pane fade" id="tab-players">
+                <div class="pos-table-wrap">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 table-bolt-compact" style="font-size: 0.80rem;">
+                            <thead>
+                                <tr class="text-muted small text-uppercase">
+                                    <th>Seed</th>
+                                    <th>Mã KH</th>
+                                    <th>Cơ Thủ</th>
+                                    <th>Hạng &amp; CLB</th>
+                                    <th>Lệ Phí &amp; Thanh Toán</th>
+                                    <th>Hóa Đơn Thu</th>
+                                    <th>Kết Quả</th>
+                                    <th class="text-end">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in Model.Participants)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-black border border-warning text-warning fw-bold">#@(p.SeedNumber?.ToString() ?? "-")</span></td>
+                                        <td class="font-monospace fw-bold" style="@CustomerCodeUtility.GetCustomerCodeStyle(p.CustomerCode)">@p.CustomerCode</td>
+                                        <td>
+                                            <div class="fw-semibold text-white">@p.FullName</div>
+                                            <small class="text-muted">@p.PhoneNumber &bull; @p.TierName</small>
+                                        </td>
+                                        <td class="small">
+                                            @{
+                                                string displayRank = TournamentUtility.NormalizeRankNote(p.RankNote);
+                                                string rawClub = (p.ClubName ?? "").Trim();
+                                                bool isFreeClub = string.IsNullOrWhiteSpace(rawClub)
+                                                    || rawClub.Equals("Tự do / CLB BOLT", StringComparison.OrdinalIgnoreCase)
+                                                    || rawClub.Equals("Tự do", StringComparison.OrdinalIgnoreCase);
+                                                string displayClub = isFreeClub
+                                                    ? "CLB: Tự do"
+                                                    : (rawClub.StartsWith("CLB", StringComparison.OrdinalIgnoreCase) ? rawClub : $"CLB: {rawClub}");
+                                            }
+                                            <div class="text-light fw-semibold">@displayRank</div>
+                                            <small class="text-muted">@displayClub</small>
+                                        </td>
+                                        <td>
+                                            @if (tour.EntryFee <= 0)
+                                            {
+                                                <span class="badge bg-info text-dark fw-bold">Miễn phí (0đ)</span>
+                                            }
+                                            else if (p.IsFeePaid)
+                                            {
+                                                <span class="badge bg-success bg-opacity-25 text-success border border-success">
+                                                    <i class="bi bi-check-circle me-1"></i>Đã đóng @p.AmountPaid.ToString("N0")đ (@p.PaymentMethod)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger bg-opacity-25 text-danger border border-danger">
+                                                    <i class="bi bi-clock me-1"></i>@p.PaymentMethod
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(p.InvoiceCode) && p.InvoiceCode != "MIỄN PHÍ 0Đ")
+                                            {
+                                                <a asp-controller="Invoices" asp-action="Index" asp-route-search="@p.InvoiceCode" class="badge bg-black border border-info text-info text-decoration-none font-monospace">
+                                                    <i class="bi bi-receipt me-1"></i>@p.InvoiceCode
+                                                </a>
+                                            }
+                                            else if (tour.EntryFee <= 0)
+                                            {
+                                                <span class="text-muted small">0đ</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Chưa xuất HĐ</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (p.FinalRank == 1)
+                                            {
+                                                <span class="badge bg-warning text-dark fw-bold">@(isSolo ? "THẮNG KIỆN TƯỚNG" : "VÔ ĐỊCH #1")</span>
+                                            }
+                                            else if (p.FinalRank == 2)
+                                            {
+                                                <span class="badge bg-light text-dark fw-bold">Á QUÂN #2</span>
+                                            }
+                                            else if (p.FinalRank == 99)
+                                            {
+                                                <span class="badge bg-secondary text-light">Dừng thử thách BO3</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="text-light small">@(!string.IsNullOrWhiteSpace(p.AssignedMatchText) ? p.AssignedMatchText : "Đang thi đấu")</div>
+                                            }
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex gap-1 align-items-center justify-content-end">
+                                                @if (tour.EntryFee > 0 && !p.IsFeePaid)
+                                                {
+                                                    <form asp-action="ConfirmParticipantPayment" method="post" class="d-inline-flex gap-1 m-0">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="tournamentId" value="@tour.Id" />
+                                                        <input type="hidden" name="customerId" value="@p.CustomerId" />
+                                                        @if (p.PreferredPaymentMethod == "cash")
+                                                        {
+                                                            <button type="submit" name="paymentMethod" value="cash" class="btn btn-sm btn-outline-success py-0 px-2 text-nowrap" style="font-size: 0.72rem;" title="Xác nhận đã thu Tiền mặt">
+                                                                <i class="bi bi-cash me-1"></i>Tiền mặt
+                                                            </button>
+                                                        }
+                                                        else if (p.PreferredPaymentMethod == "vietqr")
+                                                        {
+                                                            <button type="submit" name="paymentMethod" value="vietqr" class="btn btn-sm btn-outline-info py-0 px-2 text-nowrap" style="font-size: 0.72rem;" title="Xác nhận đã chuyển khoản VietQR">
+                                                                <i class="bi bi-qr-code me-1"></i>QR
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="submit" name="paymentMethod" value="cash" class="btn btn-sm btn-outline-success py-0 px-2 text-nowrap" style="font-size: 0.72rem;" title="Thu tiền mặt">
+                                                                <i class="bi bi-cash me-1"></i>Tiền mặt
+                                                            </button>
+                                                            <button type="submit" name="paymentMethod" value="vietqr" class="btn btn-sm btn-outline-info py-0 px-2 text-nowrap" style="font-size: 0.72rem;" title="Thu QR">
+                                                                <i class="bi bi-qr-code me-1"></i>QR
+                                                            </button>
+                                                        }
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-success small fw-semibold me-1"><i class="bi bi-shield-check me-1"></i>Hợp lệ</span>
+                                                }
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-info py-0 px-2 text-nowrap"
+                                                        style="font-size: 0.72rem;"
+                                                        data-tid="@tour.Id"
+                                                        data-cid="@p.CustomerId"
+                                                        data-code="@p.CustomerCode"
+                                                        data-name="@p.FullName"
+                                                        data-phone="@p.PhoneNumber"
+                                                        data-rank="@p.RankNote"
+                                                        data-club="@p.ClubName"
+                                                        data-seed="@(p.SeedNumber?.ToString() ?? "")"
+                                                        data-ismaster="@(p.CustomerCode.StartsWith("KT_") ? "1" : "0")"
+                                                        onclick="openEditPlayerModal(this)"
+                                                        title="Sửa thông tin cơ thủ &amp; đồng bộ hệ thống">
+                                                    <i class="bi bi-pencil-square me-1"></i>Sửa
+                                                </button>
+                                                @if (tour.EntryFee > 0 && !p.IsFeePaid && !isTourEnded)
+                                                {
+                                                    <form asp-action="RemovePendingParticipant" method="post" class="d-inline m-0"
+                                                          data-confirm="Xác nhận xóa cơ thủ [@p.FullName] đang chờ thanh toán khỏi giải đấu này?" data-confirm-tone="danger">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="tournamentId" value="@tour.Id" />
+                                                        <input type="hidden" name="customerId" value="@p.CustomerId" />
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger py-0 px-2 text-nowrap"
+                                                                style="font-size: 0.72rem;"
+                                                                title="Xóa cơ thủ đang chờ thanh toán">
+                                                            <i class="bi bi-trash me-1"></i>Xóa
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- MODAL: TẠO MÙA GIẢI MỚI -->
+<div class="modal fade" id="createTourModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <form asp-action="CreateTournament" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rulesHtml" id="createRulesHtmlInput" value="" />
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold text-white font-heading"><i class="bi bi-trophy text-warning me-2"></i>TẠO MÙA GIẢI MỚI</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Tên giải đấu *</label>
+                        <input type="text" name="tournamentName" id="createTourNameInput" class="form-control bg-black text-white border-secondary" required placeholder="VD: Giải BOLT Open 40 Cơ Thủ" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Loại giải đấu *</label>
+                        <select name="tournamentKind" id="createTourKindSelect" class="form-select bg-black text-white border-secondary">
+                            <option value="StandardBracket">Giải Nhánh Đấu (Vòng Loại BO1 &rarr; Tứ Kết/Bán Kết BO3 &rarr; Chung Kết BO5)</option>
+                            <option value="MasterSoloChallenge">Giải Solo Kiện Tướng (Random gặp 1/3 Kiện Tướng CLB, đấu BO3)</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-muted">Ngày bắt đầu *</label>
+                            <input type="date" name="startDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control bg-black text-white border-secondary" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted">Ngày kết thúc *</label>
+                            <input type="date" name="endDate" value="@DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")" class="form-control bg-black text-white border-secondary" required />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label small text-muted">Giới hạn người *</label>
+                            <input type="number" name="maxParticipants" value="40" min="4" max="128" class="form-control bg-black text-info fw-bold border-secondary" required />
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small text-muted">Lệ phí (0 = Free)</label>
+                            <input type="number" name="entryFee" value="200000" min="0" step="1" class="form-control bg-black text-white border-secondary" required />
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small text-muted">Tổng thưởng (đ)</label>
+                            <input type="number" name="totalPrize" value="10000000" min="0" step="1" class="form-control bg-black text-warning fw-bold border-secondary" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Ghi chú thể thức hiển thị Web Khách</label>
+                        <input type="text" name="formatNote" class="form-control bg-black text-white border-secondary" placeholder="VD: Pool 9-Ball • Vòng loại BO1..." />
+                    </div>
+                    <div class="p-2 bg-black border border-secondary border-opacity-50 d-flex justify-content-between align-items-center">
+                        <span class="small text-muted" id="createRulesStatus"><i class="bi bi-book text-info me-1"></i>Chưa tùy chỉnh bộ luật (sẽ dùng mẫu chuẩn)</span>
+                        <button type="button" class="btn btn-sm btn-bolt-outline js-open-rule-editor" data-mode="create">
+                            <i class="bi bi-pencil-square me-1"></i>Soạn Bộ Luật
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn btn-bolt-neon fw-bold text-dark">Lưu Mùa Giải</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SỬA THÔNG TIN GIẢI ĐẤU -->
+@if (tour != null)
+{
+    <div class="modal fade" id="editTourModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <form asp-action="EditTournament" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@tour.Id" />
+                    <input type="hidden" name="rulesHtml" id="editRulesHtmlInput" value="@Model.RulesHtml" />
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title fw-bold text-white font-heading"><i class="bi bi-pencil-square text-info me-2"></i>SỬA THÔNG TIN GIẢI ĐẤU</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Tên giải đấu (hiển thị Web Khách) *</label>
+                            <input type="text" name="tournamentName" value="@tour.TournamentName" class="form-control bg-black text-white border-secondary" required />
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Loại giải đấu</label>
+                                <select name="tournamentKind" class="form-select bg-black text-white border-secondary">
+                                    <option value="StandardBracket" selected="@(!isSolo)">Nhánh BO1/BO3/BO5</option>
+                                    <option value="MasterSoloChallenge" selected="@(isSolo)">Solo Kiện Tướng BO3</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Trạng thái</label>
+                                <select name="status" class="form-select bg-black text-white border-secondary">
+                                    <option value="Sắp diễn ra" selected="@(tour.Status == "Sắp diễn ra")">Sắp diễn ra</option>
+                                    <option value="Đang mở đăng ký" selected="@(tour.Status == "Đang mở đăng ký")">Đang mở đăng ký</option>
+                                    <option value="Đang thi đấu" selected="@(tour.Status == "Đang thi đấu" || tour.Status == "Đang diễn ra")">Đang thi đấu</option>
+                                    <option value="Đã kết thúc" selected="@(tour.Status == "Đã kết thúc")">Đã kết thúc</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Ngày bắt đầu *</label>
+                                <input type="date" name="startDate" value="@tour.StartDate.ToString("yyyy-MM-dd")" class="form-control bg-black text-white border-secondary" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Ngày kết thúc *</label>
+                                <input type="date" name="endDate" value="@tour.EndDate.ToString("yyyy-MM-dd")" class="form-control bg-black text-white border-secondary" required />
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Giới hạn người *</label>
+                                <input type="number" name="maxParticipants" value="@maxP" min="@Math.Max(4, currentP)" max="128" class="form-control bg-black text-info fw-bold border-secondary" required />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Lệ phí (đ)</label>
+                                <input type="number" name="entryFee" value="@((long)tour.EntryFee)" min="0" step="1" class="form-control bg-black text-white border-secondary" required />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Tổng thưởng (đ)</label>
+                                <input type="number" name="totalPrize" value="@((long)tour.TotalPrize)" min="0" step="1" class="form-control bg-black text-warning fw-bold border-secondary" required />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Mô tả thể thức hiển thị</label>
+                            <input type="text" name="formatNote" value="@Model.FormatNote" class="form-control bg-black text-white border-secondary" />
+                        </div>
+                        <div class="p-2 bg-black border border-secondary border-opacity-50 d-flex justify-content-between align-items-center">
+                            <span class="small text-info"><i class="bi bi-book me-1"></i>Chỉnh sửa bộ luật hiển thị trên Web Khách</span>
+                            <button type="button" class="btn btn-sm btn-bolt-outline js-open-rule-editor" data-mode="edit">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa Bộ Luật
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="submit" class="btn btn-info fw-bold text-dark">Lưu Thay Đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GHI DANH CƠ THỦ TẠI QUẦY (CHỌN HỘI VIÊN HOẶC NHẬP TÊN/SĐT MỚI TẠI QUÁN) -->
+    <div class="modal fade" id="regPlayerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <form asp-action="RegisterParticipant" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tournamentId" value="@tour.Id" />
+                    <input type="hidden" name="registrationMode" id="regModeInput" value="existing" />
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title fw-bold font-heading" style="color: var(--primary-neon);">GHI DANH CƠ THỦ (@currentP/@maxP)</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="btn-group w-100 mb-3" role="group">
+                            <button type="button" class="btn btn-sm btn-info text-dark fw-bold" id="btnRegModeExisting" onclick="switchTourRegMode('existing')">
+                                <i class="bi bi-person-check-fill me-1"></i>Chọn Hội viên có sẵn (@Model.AvailableCustomers.Count)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning" id="btnRegModeGuest" onclick="switchTourRegMode('guest')">
+                                <i class="bi bi-person-plus-fill me-1"></i>Khách mới tới quán (Tên / SĐT)
+                            </button>
+                        </div>
+
+                        <div id="regExistingWrap" class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small text-muted mb-0">Chọn cơ thủ / hội viên *</label>
+                                <span id="tourCustMatchBadge" class="badge bg-black border border-info text-info font-monospace" style="font-size: 0.68rem;">Đầy đủ @Model.AvailableCustomers.Count cơ thủ</span>
+                            </div>
+                            <input type="text" class="form-control form-control-sm bg-black text-light border-secondary mb-1" placeholder="Gõ tên, SĐT, mã hoặc hạng VIP để lọc nhanh..." oninput="window.filterBoltSelect(this.value, 'tourCustSelect', 'tourCustMatchBadge', true)" autocomplete="off" />
+                            <select name="customerId" id="tourCustSelect" class="form-select bg-black text-white border-secondary" required>
+                                @foreach (var grp in Model.AvailableCustomers.GroupBy(c => Model.TierById.TryGetValue(c.MembershipTierId, out var tt) ? tt.Name : "Hội viên Đồng"))
+                                {
+                                    <optgroup label="🏅 @grp.Key (@grp.Count() cơ thủ)">
+                                        @foreach (var c in grp)
+                                        {
+                                            Model.TierById.TryGetValue(c.MembershipTierId, out var tierObj);
+                                            <option value="@c.Id" data-search="@DropdownSortUtility.FormatCustomerSearchAttr(c, tierObj)">@DropdownSortUtility.FormatCustomerOptionLabel(c, tierObj)</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                        </div>
+
+                        <div id="regGuestWrap" class="mb-3 p-3 bg-black border border-warning border-opacity-50 d-none" style="border-radius: 2px;">
+                            <div class="mb-2">
+                                <label class="form-label small text-muted mb-1">Họ và tên cơ thủ mới *</label>
+                                <input type="text" name="guestName" id="regGuestNameInput" class="form-control bg-dark text-white border-secondary" placeholder="VD: Nguyễn Văn Thành" />
+                            </div>
+                            <div class="mb-1">
+                                <label class="form-label small text-muted mb-1">Số điện thoại (Không bắt buộc)</label>
+                                <input type="tel" name="guestPhone" id="regGuestPhoneInput" class="form-control bg-dark text-white border-secondary font-monospace" placeholder="Nhập SĐT để vào Hội viên Đồng; bỏ trống -> Khách vãng lai KHL_" pattern="0[0-9]{9,10}" maxlength="11" />
+                            </div>
+                            <div class="small text-muted" style="font-size: 0.74rem;">
+                                <i class="bi bi-info-circle text-warning me-1"></i>Có SĐT: tự tạo/liên kết <strong>Hội viên (VIPBRZ_)</strong> • Chỉ nhập tên: vào nhóm <strong>Khách vãng lai (KHL_)</strong>.
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Số hạt giống</label>
+                                <input type="number" name="seedNumber" value="@(currentP + 1)" min="1" class="form-control bg-black text-warning border-secondary" />
+                            </div>
+                            <div class="col-8">
+                                <label class="form-label small text-muted">Thu lệ phí (@(tour.EntryFee <= 0 ? "0đ" : $"{tour.EntryFee:N0}đ"))</label>
+                                <select name="paymentMethod" class="form-select bg-black text-white border-secondary">
+                                    @if (tour.EntryFee <= 0)
+                                    {
+                                        <option value="free">Miễn phí (0đ)</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="paid_cash">Đã thu Tiền mặt tại quầy</option>
+                                        <option value="paid_qr">Đã nhận chuyển khoản VietQR</option>
+                                        <option value="pending_cash">Chờ thu Tiền mặt tại quầy (chưa xếp cặp)</option>
+                                        <option value="pending_qr">Chờ chuyển khoản VietQR (chưa xếp cặp)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-0">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Hạng cơ thủ dự kiến *</label>
+                                <select name="rankNote" class="form-select bg-black text-white border-secondary" required>
+                                    <option value="Hạng E (Chạm 6)">Hạng E (Chạm 6)</option>
+                                    <option value="Hạng F (Chạm 5)">Hạng F (Chạm 5)</option>
+                                    <option value="Hạng G (Chạm 4)">Hạng G (Chạm 4)</option>
+                                    <option value="Hạng Open (Chạm 7)">Mở rộng Open</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">CLB / Đội sinh hoạt</label>
+                                <input type="text" name="clubName" class="form-control bg-black text-white border-secondary" placeholder="Bỏ trống = Tự do" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="submit" class="btn btn-bolt-neon fw-bold text-dark">Xác Nhận Ghi Danh</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TẠO TRẬN ĐẤU THỦ CÔNG -->
+    <div class="modal fade" id="createMatchModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <form asp-action="CreateMatch" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tournamentId" value="@tour.Id" />
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title fw-bold text-warning font-heading">TẠO TRẬN ĐẤU THỦ CÔNG (0 - 0)</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Tên vòng đấu *</label>
+                            <input type="text" name="roundName" class="form-control bg-black text-white border-secondary" placeholder="VD: Vòng Loại - Trận bổ sung" required />
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Bàn thi đấu *</label>
+                                <select name="billiardTableId" class="form-select bg-black text-white border-secondary" required>
+                                    @foreach (var tb in Model.Tables)
+                                    {
+                                        string tbLbl = Model.TableOptionLabelDict.TryGetValue(tb.Id, out var l) ? l : $"[{tb.Code}] {tb.Name} ({tb.Status})";
+                                        <option value="@tb.Id">@tbLbl</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Giờ thi đấu *</label>
+                                <input type="datetime-local" name="matchTime" value="@DateTime.Now.AddHours(1).ToString("yyyy-MM-ddTHH:mm")" class="form-control bg-black text-white border-secondary" required />
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Cơ thủ 1 *</label>
+                                <select name="player1Id" class="form-select bg-black text-white border-secondary" required>
+                                    @foreach (var p in Model.Participants)
+                                    {
+                                        <option value="@p.CustomerId">@p.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">Cơ thủ 2 (Có thể để trống)</label>
+                                <select name="player2Id" class="form-select bg-black text-white border-secondary">
+                                    <option value="0">-- Để trống (Chờ đối thủ) --</option>
+                                    @foreach (var p in Model.Participants)
+                                    {
+                                        <option value="@p.CustomerId">@p.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="submit" class="btn btn-warning fw-bold text-dark">Lưu Cặp Đấu (0 - 0)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- MODAL: TRÌNH SOẠN THẢO BỘ LUẬT GIẢI ĐẤU (RICH TEXT + MÀU CHỮ + CHÈN ICON) -->
+<div class="modal fade" id="ruleEditorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold text-white font-heading"><i class="bi bi-book text-warning me-2"></i>SOẠN &amp; CHỈNH SỬA BỘ LUẬT GIẢI ĐẤU</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Thanh công cụ định dạng + Màu chữ + Chèn Icon -->
+                <div class="p-2 mb-2 bg-black border border-secondary d-flex flex-wrap align-items-center gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-light fw-bold js-cmd" data-cmd="bold" title="In đậm">B</button>
+                    <button type="button" class="btn btn-sm btn-outline-light fst-italic js-cmd" data-cmd="italic" title="In nghiêng">I</button>
+                    <button type="button" class="btn btn-sm btn-outline-light text-decoration-underline js-cmd" data-cmd="underline" title="Gạch chân">U</button>
+                    <button type="button" class="btn btn-sm btn-outline-light js-cmd" data-cmd="insertUnorderedList" title="Gạch đầu dòng"><i class="bi bi-list-ul"></i></button>
+                    <span class="vr mx-1 bg-secondary"></span>
+                    <span class="small text-muted me-1">Màu:</span>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#ffffff" style="width:20px;height:20px;background:#ffffff;border:1px solid #475569;" title="Trắng"></button>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#a6ff00" style="width:20px;height:20px;background:#a6ff00;border:1px solid #475569;" title="Xanh Neon"></button>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#38bdf8" style="width:20px;height:20px;background:#38bdf8;border:1px solid #475569;" title="Xanh dương"></button>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#fbbf24" style="width:20px;height:20px;background:#fbbf24;border:1px solid #475569;" title="Vàng"></button>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#f87171" style="width:20px;height:20px;background:#f87171;border:1px solid #475569;" title="Đỏ cam"></button>
+                    <button type="button" class="btn btn-sm p-0 js-color" data-color="#cbd5e1" style="width:20px;height:20px;background:#cbd5e1;border:1px solid #475569;" title="Xám nhạt"></button>
+                    <input type="color" id="ruleCustomColor" value="#a6ff00" class="form-control form-control-color form-control-sm p-0 border-secondary bg-black" style="width:26px;height:22px;" title="Chọn màu tự do" />
+                    <span class="vr mx-1 bg-secondary"></span>
+                    <span class="small text-muted me-1">Icon:</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="🏆">🏆</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="🎱">🎱</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="⚡">⚡</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="🎯">🎯</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="🔥">🔥</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="✅">✅</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 js-insert-icon" data-icon="⚠️">⚠️</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ms-auto js-reset-default-rule"><i class="bi bi-arrow-counterclockwise me-1"></i>Mẫu chuẩn</button>
+                </div>
+
+                <!-- Khung soạn trực quan -->
+                <div id="richRuleEditor" class="rule-editor-surface" contenteditable="true"></div>
+                <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Nội dung soạn ở đây sẽ hiển thị trực tiếp khi khách bấm nút <strong>Bộ Luật Giải Đấu</strong> ngoài Web Khách.</div>
+            </div>
+            <div class="modal-footer border-secondary">
+                @if (tour != null)
+                {
+                    <form asp-action="SaveTournamentRules" method="post" id="directRuleSaveForm" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="tournamentId" value="@tour.Id" />
+                        <input type="hidden" name="rulesHtml" id="directRulesHtmlInput" />
+                        <button type="button" class="btn btn-bolt-neon fw-bold text-dark" id="btnApplyRuleChanges">
+                            <i class="bi bi-check2 me-1"></i>Áp Dụng Bộ Luật
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-bolt-neon fw-bold text-dark" id="btnApplyRuleChanges">
+                        <i class="bi bi-check2 me-1"></i>Áp Dụng Bộ Luật
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SỬA THÔNG TIN CƠ THỦ TRONG GIẢI ĐẤU (ĐỒNG BỘ SANG HỘI VIÊN / POS / ĐẶT BÀN) -->
+<div class="modal fade" id="editPlayerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <form asp-action="EditPlayer" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tournamentId" id="editPlayerTourId" />
+                <input type="hidden" name="customerId" id="editPlayerCustId" />
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold text-white font-heading"><i class="bi bi-pencil-square text-info me-2"></i>SỬA THÔNG TIN CƠ THỦ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="small text-muted mb-2">Mã định danh: <strong class="text-warning font-monospace" id="editPlayerCodeLabel"></strong></div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Tên cơ thủ *</label>
+                        <input type="text" name="fullName" id="editPlayerName" class="form-control bg-black text-white border-secondary" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label small text-muted">Số điện thoại</label>
+                            <input type="tel" name="phoneNumber" id="editPlayerPhone" class="form-control bg-black text-white border-secondary font-monospace" pattern="0[0-9]{9,10}" maxlength="11" />
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small text-muted">Hạt giống (Seed)</label>
+                            <input type="number" name="seedNumber" id="editPlayerSeed" min="1" class="form-control bg-black text-white border-secondary" />
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted">Hạng cơ thủ *</label>
+                            <select name="rankNote" id="editPlayerRank" class="form-select bg-black text-white border-secondary" required>
+                                <option value="Hạng E (Chạm 6)">Hạng E (Chạm 6)</option>
+                                <option value="Hạng F (Chạm 5)">Hạng F (Chạm 5)</option>
+                                <option value="Hạng G (Chạm 4)">Hạng G (Chạm 4)</option>
+                                <option value="Hạng Open (Chạm 7)">Mở rộng Open</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted">CLB trực thuộc</label>
+                            <input type="text" name="clubName" id="editPlayerClub" class="form-control bg-black text-white border-secondary" placeholder="Bỏ trống = Tự do" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-info text-dark fw-bold btn-sm px-4"><i class="bi bi-save me-1"></i>Lưu &amp; Đồng bộ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (tour != null && !isTourEnded)
+{
+    <!-- MODAL 2 TRONG 1: BẢNG ĐẤU XẾP CẶP THÔNG MINH (NHANH C# HOẶC ✨ AI PHÂN TÍCH HẠNG & PHONG ĐỘ) -->
+    <div class="modal fade" id="smartDrawModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-warning">
+                <div class="modal-header border-secondary">
+                    <div>
+                        <h5 class="modal-title fw-bold text-warning font-heading mb-0">
+                            <i class="bi bi-diagram-3-fill me-1"></i>BẢNG ĐẤU XẾP CẶP &amp; PHÂN TÍCH AI
+                        </h5>
+                        <small class="text-muted">Chọn xếp cặp nhanh hoặc để Hệ thống AI phân tích hạng E/F/G, VIP, lịch sử &amp; hiệu suất từng vòng</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <div class="p-3 bg-black border border-secondary h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                                <div>
+                                    <div class="fw-bold text-white mb-1"><i class="bi bi-shuffle text-warning me-1"></i>1. Xếp cặp ngẫu nhiên / Theo mã (Nhanh)</div>
+                                    <p class="small text-muted mb-3">Dùng thuật toán C# thuần: bỏ qua người chưa đóng phí, tự động cấp suất <strong>Miễn đấu BYE (1-0)</strong> (không chiếm bàn) nếu lẻ người.</p>
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <form asp-action="AutoDrawBracket" method="post" class="d-grid">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="tournamentId" value="@tour.Id" />
+                                        <input type="hidden" name="mode" value="random" />
+                                        <button type="submit" class="btn btn-sm @(Model.CanRedrawOpeningRound ? "btn-outline-warning fw-bold" : "btn-outline-secondary text-muted")" @(Model.CanRedrawOpeningRound ? "" : "disabled")>
+                                            <i class="bi @(Model.CanRedrawOpeningRound ? "bi-shuffle" : "bi-lock-fill") me-1"></i>@(Model.CanRedrawOpeningRound ? "Bốc thăm Ngẫu nhiên (+ BYE)" : "Đã khóa xáo cặp (Đã đấu / có tỷ số)")
+                                        </button>
+                                    </form>
+                                    <form asp-action="AutoDrawBracket" method="post" class="d-grid">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="tournamentId" value="@tour.Id" />
+                                        <input type="hidden" name="mode" value="sync" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary text-light">
+                                            <i class="bi bi-arrow-repeat me-1"></i>Đồng bộ cơ thủ còn thiếu
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <div class="p-3 bg-black border border-info h-100 d-flex flex-column justify-content-between" style="border-radius: 2px;">
+                                <div>
+                                    <div class="fw-bold text-info mb-1"><i class="bi bi-stars me-1"></i>2. AI Phân tích Hạng &amp; Xếp cặp cân bằng</div>
+                                    <p class="small text-light mb-2">
+                                        Trọng số chuẩn thể thao: <strong>50% Hạng chuyên môn (Open/E/F/G)</strong>, <strong>35% Lịch sử &amp; Phong độ</strong> (áp đảo vs suýt soát) và <strong>15% Độ quen mặt bàn CLB</strong> &rarr; cân bằng nhánh đấu (Bracket Balance), ưu tiên suất <strong>BYE</strong> cho top trình độ &amp; tính <strong>Win Rate %</strong>.
+                                    </p>
+                                    @if (Model.IsCurrentRoundInProgress)
+                                    {
+                                        <div class="alert alert-warning py-2 px-2 small mb-2 bg-warning bg-opacity-10 text-warning border-warning">
+                                            <i class="bi bi-lock-fill me-1"></i>Vòng đấu hiện tại đã có trận <strong>LIVE</strong> hoặc <strong>đã có tỷ số</strong> — <strong>đã khóa chạy lại AI xếp cặp</strong> vòng này (chỉ cho phép AI chia cặp vòng kế tiếp sau khi vòng hiện tại đấu xong).
+                                        </div>
+                                    }
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (Model.IsCurrentRoundInProgress)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary text-muted" disabled>
+                                            <i class="bi bi-lock-fill me-1"></i>Khóa AI Xếp Cặp Lại
+                                        </button>
+                                        <button type="button" id="btnRunAiAnalyze" class="btn btn-sm btn-outline-info fw-bold flex-grow-1" onclick="runTournamentAiAnalyze('@tour.Id', 'predict_only')">
+                                            <i class="bi bi-stars me-1"></i>✨ AI Dự Báo Win Rate % (Giữ nguyên cặp)
+                                        </button>
+                                    }
+                                    else if (Model.CanAdvanceNextRoundWithAi)
+                                    {
+                                        <button type="button" id="btnRunAiAnalyze" class="btn btn-sm btn-info text-dark fw-bold flex-grow-1" onclick="runTournamentAiAnalyze('@tour.Id', 'auto')">
+                                            <i class="bi bi-stars me-1"></i>✨ AI Phân Tích Hiệu Suất &amp; Chia Cặp Vòng Kế Tiếp
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" id="btnRunAiAnalyze" class="btn btn-sm btn-info text-dark fw-bold flex-grow-1" onclick="runTournamentAiAnalyze('@tour.Id', 'auto')">
+                                            <i class="bi bi-stars me-1"></i>✨ Chạy AI Phân Tích &amp; Xem Trước
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="aiAnalyzeLoading" class="d-none text-center py-4 bg-black border border-info border-opacity-50 mb-2">
+                        <div class="spinner-border spinner-border-sm text-info me-2"></div>
+                        <span class="text-info fw-semibold small">AI đang đánh giá trình độ, lịch sử &amp; tính toán Win Rate % cho từng cơ thủ...</span>
+                    </div>
+
+                    <div id="aiAnalyzeError" class="alert alert-danger py-2 px-3 small d-none mb-2"></div>
+
+                    <div id="aiDrawPreviewBox" class="d-none">
+                        <div class="p-3 bg-black border border-info border-opacity-75 mb-2" style="border-radius: 2px;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-info text-dark fw-bold" id="aiPreviewEngineBadge">Bolt AI</span>
+                                    <span class="badge bg-warning text-dark fw-bold" id="aiPreviewStageBadge">Vòng Loại</span>
+                                </div>
+                                <span class="small text-muted" id="aiPreviewCountText"></span>
+                            </div>
+                            <div class="small text-light" id="aiPreviewOverviewText" style="line-height: 1.45;"></div>
+                        </div>
+
+                        <div id="aiPreviewMatchList" class="d-flex flex-column gap-2" style="max-height: 320px; overflow-y: auto;"></div>
+
+                        <div class="mt-3 pt-2 border-top border-secondary d-flex justify-content-end gap-2">
+                            <button type="button" id="btnApplyAiPlan" class="btn btn-bolt-neon fw-bold text-dark px-4" onclick="applyTournamentAiPlan('@tour.Id')">
+                                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Áp dụng &amp; Đồng bộ ra Web
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.bo-score-group').forEach(form => {
+            const winsReq = parseInt(form.dataset.winsReq || '1', 10);
+            const inp1 = form.querySelector('.js-score-s1');
+            const inp2 = form.querySelector('.js-score-s2');
+            const statusSel = form.querySelector('.js-match-status');
+
+            form.querySelectorAll('.js-step-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const target = this.dataset.target === 's1' ? inp1 : inp2;
+                    const delta = parseInt(this.dataset.delta || '0', 10);
+                    if (!target || target.readOnly) return;
+                    let val = parseInt(target.value || '0', 10) + delta;
+                    val = Math.max(0, Math.min(winsReq, val));
+                    target.value = val;
+
+                    const v1 = parseInt(inp1.value || '0', 10);
+                    const v2 = parseInt(inp2.value || '0', 10);
+                    if (statusSel) {
+                        if (v1 === winsReq || v2 === winsReq) {
+                            statusSel.value = 'Đã kết thúc';
+                        } else if (v1 + v2 > 0 && statusSel.value === 'Chưa đấu') {
+                            statusSel.value = 'Đang đấu';
+                        }
+                    }
+                });
+            });
+        });
+
+        // Trình soạn Bộ Luật trực quan
+        const editorEl = document.getElementById('richRuleEditor');
+        const ruleModalEl = document.getElementById('ruleEditorModal');
+        const currentTourRulesHtml = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RulesHtml ?? ""));
+        const defaultStandardRule = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TournamentUtility.BuildDefaultRulesHtml("StandardBracket", tour?.TournamentName ?? "GIẢI ĐẤU MỚI", maxP)));
+        const defaultSoloRule = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TournamentUtility.BuildDefaultRulesHtml("MasterSoloChallenge", tour?.TournamentName ?? "GIẢI SOLO KIỆN TƯỚNG", maxP)));
+        let activeRuleMode = 'direct';
+        let reopenModalId = null;
+
+        document.querySelectorAll('.js-open-rule-editor').forEach(btn => {
+            btn.addEventListener('click', function () {
+                activeRuleMode = this.dataset.mode || 'direct';
+                reopenModalId = null;
+                if (activeRuleMode === 'create') {
+                    const curVal = document.getElementById('createRulesHtmlInput')?.value;
+                    const kind = document.getElementById('createTourKindSelect')?.value;
+                    editorEl.innerHTML = curVal || (kind === 'MasterSoloChallenge' ? defaultSoloRule : defaultStandardRule);
+                    reopenModalId = 'createTourModal';
+                } else if (activeRuleMode === 'edit') {
+                    editorEl.innerHTML = document.getElementById('editRulesHtmlInput')?.value || currentTourRulesHtml || defaultStandardRule;
+                    reopenModalId = 'editTourModal';
+                } else {
+                    editorEl.innerHTML = currentTourRulesHtml || defaultStandardRule;
+                }
+                if (reopenModalId) {
+                    bootstrap.Modal.getInstance(document.getElementById(reopenModalId))?.hide();
+                }
+                bootstrap.Modal.getOrCreateInstance(ruleModalEl).show();
+            });
+        });
+
+        document.querySelectorAll('.js-cmd').forEach(btn => {
+            btn.addEventListener('click', () => { editorEl.focus(); document.execCommand(btn.dataset.cmd, false, null); });
+        });
+        document.querySelectorAll('.js-color').forEach(btn => {
+            btn.addEventListener('click', () => { editorEl.focus(); document.execCommand('styleWithCSS', false, true); document.execCommand('foreColor', false, btn.dataset.color); });
+        });
+        document.getElementById('ruleCustomColor')?.addEventListener('input', function () {
+            editorEl.focus(); document.execCommand('styleWithCSS', false, true); document.execCommand('foreColor', false, this.value);
+        });
+        document.querySelectorAll('.js-insert-icon').forEach(btn => {
+            btn.addEventListener('click', () => { editorEl.focus(); document.execCommand('insertText', false, btn.dataset.icon + ' '); });
+        });
+        document.querySelector('.js-reset-default-rule')?.addEventListener('click', () => {
+            const kind = activeRuleMode === 'create' ? document.getElementById('createTourKindSelect')?.value : '@Model.TournamentKind';
+            editorEl.innerHTML = kind === 'MasterSoloChallenge' ? defaultSoloRule : defaultStandardRule;
+        });
+
+        document.getElementById('btnApplyRuleChanges')?.addEventListener('click', function () {
+            const html = editorEl.innerHTML;
+            if (activeRuleMode === 'create') {
+                document.getElementById('createRulesHtmlInput').value = html;
+                const st = document.getElementById('createRulesStatus');
+                if (st) st.innerHTML = '<i class="bi bi-check-circle text-success me-1"></i>Đã soạn bộ luật riêng cho giải mới';
+                bootstrap.Modal.getInstance(ruleModalEl)?.hide();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('createTourModal')).show();
+            } else if (activeRuleMode === 'edit') {
+                document.getElementById('editRulesHtmlInput').value = html;
+                bootstrap.Modal.getInstance(ruleModalEl)?.hide();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('editTourModal')).show();
+            } else {
+                const inp = document.getElementById('directRulesHtmlInput');
+                const frm = document.getElementById('directRuleSaveForm');
+                if (inp && frm) { inp.value = html; if (typeof window.saveBoltAdminScroll === 'function') window.saveBoltAdminScroll(); frm.submit(); }
+            }
+        });
+
+        ruleModalEl?.addEventListener('hidden.bs.modal', function () {
+            if (reopenModalId && activeRuleMode !== 'direct') {
+                const m = document.getElementById(reopenModalId);
+                if (m && !m.classList.contains('show')) {
+                    bootstrap.Modal.getOrCreateInstance(m).show();
+                }
+                reopenModalId = null;
+            }
+        });
+
+        function openEditPlayerModal(btn) {
+            if (!btn) return;
+            const d = btn.dataset;
+            const isMaster = d.ismaster === '1';
+            document.getElementById('editPlayerTourId').value = d.tid || '';
+            document.getElementById('editPlayerCustId').value = d.cid || '';
+            document.getElementById('editPlayerCodeLabel').textContent = d.code || '';
+            const nameInp = document.getElementById('editPlayerName');
+            const phoneInp = document.getElementById('editPlayerPhone');
+            nameInp.value = d.name || '';
+            nameInp.readOnly = isMaster;
+            phoneInp.value = d.phone || '';
+            phoneInp.readOnly = isMaster;
+            document.getElementById('editPlayerSeed').value = d.seed || '';
+            const rkSel = document.getElementById('editPlayerRank');
+            const rawRank = (d.rank || '').trim();
+            if (rkSel) {
+                rkSel.value = Array.from(rkSel.options).some(o => o.value === rawRank) ? rawRank : 'Hạng E (Chạm 6)';
+            }
+            document.getElementById('editPlayerClub').value = d.club || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editPlayerModal')).show();
+            setTimeout(() => (isMaster ? document.getElementById('editPlayerRank') : nameInp)?.focus(), 200);
+        }
+
+        function switchTourRegMode(mode) {
+            const isGuest = mode === 'guest';
+            document.getElementById('regModeInput').value = isGuest ? 'guest' : 'existing';
+            document.getElementById('regExistingWrap')?.classList.toggle('d-none', isGuest);
+            document.getElementById('regGuestWrap')?.classList.toggle('d-none', !isGuest);
+            const sel = document.getElementById('tourCustSelect');
+            const gName = document.getElementById('regGuestNameInput');
+            if (sel) sel.required = !isGuest;
+            if (gName) gName.required = isGuest;
+            const b1 = document.getElementById('btnRegModeExisting');
+            const b2 = document.getElementById('btnRegModeGuest');
+            if (b1 && b2) {
+                b1.className = isGuest ? 'btn btn-sm btn-outline-info' : 'btn btn-sm btn-info text-dark fw-bold';
+                b2.className = isGuest ? 'btn btn-sm btn-warning text-dark fw-bold' : 'btn btn-sm btn-outline-warning';
+            }
+            if (isGuest) setTimeout(() => gName?.focus(), 100);
+        }
+
+        let currentAiDraftToken = '';
+        let currentAiScope = 'auto';
+
+        function escAiHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function openSmartDrawWithAi(scope) {
+            const modalEl = document.getElementById('smartDrawModal');
+            if (!modalEl) return;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            const tourId = modalEl.querySelector('input[name="tournamentId"]')?.value;
+            if (tourId) runTournamentAiAnalyze(tourId, scope || 'auto');
+        }
+
+        async function runTournamentAiAnalyze(tournamentId, scope) {
+            currentAiScope = scope || 'auto';
+            const loading = document.getElementById('aiAnalyzeLoading');
+            const errBox = document.getElementById('aiAnalyzeError');
+            const previewBox = document.getElementById('aiDrawPreviewBox');
+            const listEl = document.getElementById('aiPreviewMatchList');
+            const btn = document.getElementById('btnRunAiAnalyze');
+
+            loading?.classList.remove('d-none');
+            errBox?.classList.add('d-none');
+            previewBox?.classList.add('d-none');
+            if (btn) btn.disabled = true;
+
+            try {
+                const token = document.querySelector('#smartDrawModal input[name="__RequestVerificationToken"]')?.value
+                    || document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const fd = new FormData();
+                fd.append('tournamentId', String(tournamentId));
+                fd.append('scope', currentAiScope);
+                if (token) fd.append('__RequestVerificationToken', token);
+
+                const res = await fetch('/Tournaments/AnalyzeTournamentAi', {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    if (errBox) {
+                        errBox.textContent = (data && data.message) ? data.message : 'Không thể phân tích nhánh đấu lúc này.';
+                        errBox.classList.remove('d-none');
+                    }
+                    return;
+                }
+
+                currentAiDraftToken = data.draftToken || '';
+                const applyBtn = document.getElementById('btnApplyAiPlan');
+                if (applyBtn) {
+                    applyBtn.innerHTML = data.scope === 'predict_only'
+                        ? '<i class="bi bi-check2-circle me-1"></i>Cập nhật Tỷ lệ thắng (Không đổi cặp)'
+                        : '<i class="bi bi-cloud-arrow-up-fill me-1"></i>Áp dụng &amp; Đồng bộ ra Web';
+                }
+                document.getElementById('aiPreviewEngineBadge').textContent = data.engineUsed || 'Bolt AI';
+                document.getElementById('aiPreviewStageBadge').textContent = data.stageLabel || 'Nhánh đấu';
+                document.getElementById('aiPreviewCountText').textContent =
+                    `${data.eligiblePlayerCount || 0} cơ thủ hợp lệ` +
+                    (data.skippedUnpaidCount > 0 ? ` • Bỏ qua ${data.skippedUnpaidCount} chưa đóng phí` : '');
+                document.getElementById('aiPreviewOverviewText').textContent = data.overviewSummary || '';
+
+                if (listEl) {
+                    listEl.innerHTML = (data.matches || []).map(m => {
+                        if (m.isByeMatch) {
+                            return `<div class="p-2 bg-black border border-info border-opacity-75 rounded-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info">${escAiHtml(m.roundName)} (${escAiHtml(m.formatBo)})</span>
+                                    <span class="badge bg-primary text-white">Đã qua vòng • BYE</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center small">
+                                    <span class="text-white fw-bold">${escAiHtml(m.p1Name)} <small class="text-muted">(${escAiHtml(m.p1Form)})</small></span>
+                                    <span class="text-info fst-italic">${escAiHtml(m.p2Name)}</span>
+                                </div>
+                                <div class="small text-secondary mt-1" style="font-size: 0.72rem;"><i class="bi bi-cpu text-info me-1"></i>${escAiHtml(m.aiReasoning)}</div>
+                            </div>`;
+                        }
+                        return `<div class="p-2 bg-black border border-secondary rounded-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-dark border border-warning text-warning">${escAiHtml(m.roundName)} • ${escAiHtml(m.formatBo)}</span>
+                                <span class="small text-info fw-bold">Win Rate: ${m.p1WinRate}% vs ${m.p2WinRate}%</span>
+                            </div>
+                            <div class="row g-2 align-items-center small">
+                                <div class="col-5">
+                                    <div class="text-white fw-semibold text-truncate">${escAiHtml(m.p1Name)}</div>
+                                    <div class="text-muted text-truncate" style="font-size: 0.68rem;">${escAiHtml(m.p1Form)}</div>
+                                </div>
+                                <div class="col-2 text-center">
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info fw-bold">${m.p1WinRate}%</span>
+                                    <span class="text-muted mx-1">:</span>
+                                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning fw-bold">${m.p2WinRate}%</span>
+                                </div>
+                                <div class="col-5 text-end">
+                                    <div class="text-white fw-semibold text-truncate">${escAiHtml(m.p2Name)}</div>
+                                    <div class="text-muted text-truncate" style="font-size: 0.68rem;">${escAiHtml(m.p2Form)}</div>
+                                </div>
+                            </div>
+                            <div class="small text-info mt-1" style="font-size: 0.72rem;"><i class="bi bi-stars me-1"></i>${escAiHtml(m.aiReasoning)}</div>
+                        </div>`;
+                    }).join('');
+                }
+                previewBox?.classList.remove('d-none');
+            } catch {
+                if (errBox) {
+                    errBox.textContent = 'Lỗi kết nối khi chạy AI phân tích giải đấu.';
+                    errBox.classList.remove('d-none');
+                }
+            } finally {
+                loading?.classList.add('d-none');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function applyTournamentAiPlan(tournamentId) {
+            const btn = document.getElementById('btnApplyAiPlan');
+            const errBox = document.getElementById('aiAnalyzeError');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang đồng bộ...'; }
+            try {
+                const token = document.querySelector('#smartDrawModal input[name="__RequestVerificationToken"]')?.value
+                    || document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const fd = new FormData();
+                fd.append('tournamentId', String(tournamentId));
+                fd.append('draftToken', currentAiDraftToken || '');
+                fd.append('scope', currentAiScope || 'auto');
+                if (token) fd.append('__RequestVerificationToken', token);
+
+                const res = await fetch('/Tournaments/ApplyAiTournamentDraw', {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                });
+                const data = await res.json();
+                if (data && data.ok) {
+                    window.location.href = data.redirectUrl || `/Tournaments?tournamentId=${tournamentId}`;
+                } else if (errBox) {
+                    errBox.textContent = (data && data.message) ? data.message : 'Không thể áp dụng nhánh đấu.';
+                    errBox.classList.remove('d-none');
+                }
+            } catch {
+                if (errBox) {
+                    errBox.textContent = 'Lỗi kết nối khi áp dụng nhánh đấu AI.';
+                    errBox.classList.remove('d-none');
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i>Áp dụng & Đồng bộ ra Web'; }
+            }
+        }
+    </script>
+}

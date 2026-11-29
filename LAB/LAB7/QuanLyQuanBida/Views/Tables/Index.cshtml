@@ -1,0 +1,628 @@
+@model QuanLyQuanBida.ViewModels.TablesManageViewModel
+@{
+    ViewData["Title"] = "Quản lý Bàn & Giá - BOLT BILLIARDS";
+    Layout = "_AdminLayout";
+    var allTables = ViewBag.AllTables as List<QuanLyQuanBida.ViewModels.PosTableCardViewModel> ?? Model.Tables;
+    var slotsByType = ViewBag.SlotsByType as Dictionary<int, List<QuanLyQuanBida.Models.TimeSlotPrice>> ?? new Dictionary<int, List<QuanLyQuanBida.Models.TimeSlotPrice>>();
+    var tablesById = ViewBag.TablesById as Dictionary<int, QuanLyQuanBida.Models.BilliardTable> ?? new Dictionary<int, QuanLyQuanBida.Models.BilliardTable>();
+    int? selectedAreaId = ViewBag.SelectedAreaId as int?;
+    string activeTab = ViewBag.ActiveTab as string ?? "dsban";
+
+    int poolCount = allTables.Count(t => t.TableTypeName.Contains("Pool", StringComparison.OrdinalIgnoreCase));
+    int caromCount = allTables.Count(t => t.TableTypeName.Contains("Carom", StringComparison.OrdinalIgnoreCase));
+    int vipCount = allTables.Count(t => t.TableTypeName.Contains("VIP", StringComparison.OrdinalIgnoreCase));
+}
+
+<div class="container-fluid px-0">
+    <!-- Breadcrumb -->
+    <div class="pos-breadcrumb d-flex align-items-center mb-3">
+        <i class="bi bi-geo-alt-fill text-warning me-2"></i>
+        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-white fw-semibold">Quản lý Bàn &amp; Giá</span>
+    </div>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-white mb-1 d-flex align-items-center gap-2 font-heading">
+                <i class="bi bi-gear-wide-connected" style="color: #c084fc;"></i>
+                QUẢN LÝ @allTables.Count BÀN BIDA &amp; BIỂU PHÍ THEO KHUNG GIỜ
+            </h2>
+            <div class="text-muted small">Cấu hình danh sách bàn thi đấu, biểu phí 2 khung giờ và trạng thái đồng bộ trực tiếp theo Sơ đồ bàn POS</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Pos" asp-action="Index" class="btn btn-dark btn-sm border-secondary text-light action-btn-labeled">
+                <i class="bi bi-grid-3x3-gap text-warning"></i><span>Xem Sơ đồ bàn POS</span>
+            </a>
+            <button class="btn btn-bolt-neon btn-sm" data-bs-toggle="modal" data-bs-target="#modalThemBan">
+                <i class="bi bi-plus-circle-fill"></i> Thêm Bàn Mới
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 KPI BÀN -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: var(--primary-neon); background: rgba(166, 255, 0, 0.1);"><i class="bi bi-grid-3x3-gap"></i></div>
+                <div>
+                    <p class="kpi-label">Tổng số bàn thi đấu</p>
+                    <div class="kpi-value text-white">@allTables.Count <small class="fs-6 text-muted fw-normal">Bàn</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);"><i class="bi bi-circle"></i></div>
+                <div>
+                    <p class="kpi-label">Bàn Pool 9-Ball (Lỗ)</p>
+                    <div class="kpi-value" style="color: #60a5fa;">@poolCount <small class="fs-6 text-muted fw-normal">Bàn</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #eab308; background: rgba(234, 179, 8, 0.1);"><i class="bi bi-disc"></i></div>
+                <div>
+                    <p class="kpi-label">Bàn Carom Phăng</p>
+                    <div class="kpi-value" style="color: #eab308;">@caromCount <small class="fs-6 text-muted fw-normal">Bàn</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-stat-card d-flex align-items-center gap-3">
+                <div class="kpi-icon" style="color: #c084fc; background: rgba(192, 132, 252, 0.1);"><i class="bi bi-star-fill"></i></div>
+                <div>
+                    <p class="kpi-label">Phòng VIP 3 Băng</p>
+                    <div class="kpi-value" style="color: #c084fc;">@vipCount <small class="fs-6 text-muted fw-normal">Phòng</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills nav-pills-bolt mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "dsban" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-dsban" type="button">
+                <i class="bi bi-list-columns me-1"></i> Danh Sách Bàn (@Model.Tables.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "banggia" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-banggia" type="button">
+                <i class="bi bi-clock-history me-1"></i> Biểu Phí 2 Khung Giờ (@Model.TimeSlots.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "thietbi" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-thietbi" type="button">
+                <i class="bi bi-lamp me-1"></i> Thiết Bị (@Model.Equipments.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "baotri" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-baotri" type="button">
+                <i class="bi bi-tools me-1 text-warning"></i> Bảo Trì Bàn (@((ViewBag.Maintenances as List<QuanLyQuanBida.ViewModels.TableMaintenanceRowViewModel>)?.Count ?? 0))
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "khuyenmai" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-khuyenmai" type="button">
+                <i class="bi bi-ticket-perforated me-1 text-info"></i> Khuyến Mãi (@((ViewBag.Promotions as List<QuanLyQuanBida.Models.Promotion>)?.Count ?? 0))
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "chuyendat" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-chuyendat" type="button">
+                <i class="bi bi-arrow-left-right me-1"></i> Đặt Bàn &amp; Đổi Bàn
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: DANH SÁCH ĐỦ 20 BÀN KÈM GIÁ 2 KHUNG GIỜ -->
+        <div class="tab-pane fade @(activeTab == "dsban" ? "show active" : "")" id="tab-dsban">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-3 d-flex flex-wrap gap-2">
+                    <a asp-action="Index" class="btn btn-sm @(selectedAreaId == null ? "btn-bolt-neon" : "btn-outline-secondary")">Tất cả (@allTables.Count)</a>
+                    @foreach (var a in Model.Areas)
+                    {
+                        <a asp-action="Index" asp-route-areaId="@a.Id" class="btn btn-sm @(selectedAreaId == a.Id ? "btn-bolt-neon" : "btn-outline-secondary")">@a.Name</a>
+                    }
+                </div>
+                <div class="table-responsive table-scroll-viewport">
+                    <table class="table table-dark table-hover align-middle mb-0 table-bolt-compact">
+                        <thead class="bg-black text-uppercase text-secondary">
+                            <tr>
+                                <th class="ps-2 text-center">#</th>
+                                <th class="text-nowrap">MÃ BÀN</th>
+                                <th>TÊN BÀN</th>
+                                <th>KHU VỰC</th>
+                                <th>LOẠI BÀN</th>
+                                <th class="text-end text-nowrap">GIÁ NGÀY</th>
+                                <th class="text-end text-nowrap">GIÁ TỐI</th>
+                                <th class="text-center pe-2 text-nowrap">TRẠNG THÁI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int tStt = 1; }
+                            @foreach (var t in Model.Tables)
+                            {
+                                var tblEntity = tablesById.ContainsKey(t.Id) ? tablesById[t.Id] : null;
+                                var tSlots = tblEntity != null && slotsByType.ContainsKey(tblEntity.TableTypeId)
+                                    ? slotsByType[tblEntity.TableTypeId]
+                                    : new List<QuanLyQuanBida.Models.TimeSlotPrice>();
+                                decimal p1 = tSlots.Count >= 1 ? tSlots[0].SlotPrice : t.HourlyRate;
+                                decimal p2 = tSlots.Count >= 2 ? tSlots[1].SlotPrice : p1;
+                                string stCls = t.Status == "Đang chơi"
+                                    ? "bg-warning text-dark"
+                                    : t.Status == "Trống"
+                                        ? "bg-success text-dark"
+                                        : t.Status == "Bảo trì"
+                                            ? "bg-danger text-light"
+                                            : "bg-info text-dark";
+                                <tr>
+                                    <td class="ps-3 text-secondary font-monospace fw-bold">@(tStt++)</td>
+                                    <td class="font-monospace text-info fw-bold text-nowrap">@t.Code</td>
+                                    <td class="fw-bold text-white text-nowrap">@t.Name</td>
+                                    <td class="text-nowrap">@t.AreaName</td>
+                                    <td class="text-nowrap">@t.TableTypeName</td>
+                                    <td class="text-end fw-bold text-success text-nowrap">@p1.ToString("N0")&nbsp;đ/h</td>
+                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">@p2.ToString("N0")&nbsp;đ/h</td>
+                                    <td class="text-center pe-3 text-nowrap">
+                                        <span class="badge @stCls fw-bold">@t.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: BIỂU PHÍ 2 KHUNG GIỜ CHO MỖI LOẠI BÀN + NÚT SỬA GIÁ & GIỜ -->
+        <div class="tab-pane fade @(activeTab == "banggia" ? "show active" : "")" id="tab-banggia">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-bold text-white small text-uppercase font-heading"><i class="bi bi-clock-history text-warning me-2"></i>CẤU HÌNH 2 KHUNG GIỜ GIÁ CHO TỪNG LOẠI BÀN</span>
+                        <div class="text-muted small">Mỗi loại bàn có Khung Ngày và Khung Tối. Khi khách đang chơi bước sang khung giờ mới, Sơ đồ bàn POS sẽ tự động tính lại tiền giờ theo từng phút.</div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="ps-3" style="width: 55px;">STT</th>
+                                <th class="text-nowrap" style="width: 140px;">LOẠI BÀN</th>
+                                <th class="text-nowrap" style="width: 160px;">NHÓM KHUNG GIỜ</th>
+                                <th class="text-nowrap" style="width: 150px;">KHUNG GIỜ ÁP DỤNG</th>
+                                <th class="text-end text-nowrap" style="width: 130px;">ĐƠN GIÁ GIỜ</th>
+                                <th class="text-end pe-3 text-nowrap" style="width: 150px;">CHỈNH SỬA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int slotStt = 1;
+                                var seenByType = new Dictionary<string, int>();
+                            }
+                            @foreach (var s in Model.TimeSlots)
+                            {
+                                int idxInType = seenByType.ContainsKey(s.TableTypeName) ? seenByType[s.TableTypeName] + 1 : 1;
+                                seenByType[s.TableTypeName] = idxInType;
+                                bool isDay = idxInType == 1;
+                                <tr>
+                                    <td class="ps-3 text-secondary font-monospace fw-bold">@(slotStt++)</td>
+                                    <td class="fw-bold text-white text-nowrap">@s.TableTypeName</td>
+                                    <td class="text-nowrap">
+                                        <span class="badge @(isDay ? "bg-info text-dark" : "bg-warning text-dark") fw-bold">
+                                            @(isDay ? "☀️ Khung 1 (Ban ngày)" : "🌙 Khung 2 (Buổi tối / Đêm)")
+                                        </span>
+                                    </td>
+                                    <td class="font-monospace text-info fw-semibold text-nowrap">@s.SlotStartTime.ToString(@"hh\:mm") — @s.SlotEndTime.ToString(@"hh\:mm")</td>
+                                    <td class="text-end fw-bold fs-6 text-nowrap" style="color: var(--primary-neon);">@s.SlotPrice.ToString("N0")&nbsp;đ/giờ</td>
+                                    <td class="text-end pe-3 text-nowrap">
+                                        <button type="button" class="btn btn-outline-warning action-btn-labeled"
+                                                onclick="openEditSlotModal(@s.Id, '@s.TableTypeName', '@(isDay ? "Khung 1 (Ban ngày)" : "Khung 2 (Buổi tối / Đêm)")', '@s.SlotStartTime.ToString(@"hh\:mm")', '@s.SlotEndTime.ToString(@"hh\:mm")', @((int)s.SlotPrice))">
+                                            <i class="bi bi-pencil-square"></i><span>Sửa giá &amp; giờ</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: THIẾT BỊ ĐI KÈM ĐẦY ĐỦ 20/20 BÀN -->
+        <div class="tab-pane fade @(activeTab == "thietbi" ? "show active" : "")" id="tab-thietbi">
+            <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                <div class="card-header bg-black bg-opacity-40 py-3">
+                    <span class="fw-bold text-white small text-uppercase font-heading"><i class="bi bi-lamp text-info me-2"></i>DANH MỤC THIẾT BỊ ĐI KÈM ĐẦY ĐỦ @Model.Equipments.Count BÀN</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small">
+                        <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                            <tr>
+                                <th class="ps-3" style="width: 55px;">STT</th>
+                                <th>BÀN ÁP DỤNG</th>
+                                <th>BỘ THIẾT BỊ ĐI KÈM (BI, ĐÈN, PHỤ KIỆN BÀN)</th>
+                                <th class="text-center">SỐ BỘ</th>
+                                <th class="text-center pe-3">TÌNH TRẠNG</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int eqStt = 1; }
+                            @foreach (var eq in Model.Equipments)
+                            {
+                                <tr>
+                                    <td class="ps-3 text-secondary font-monospace fw-bold">@(eqStt++)</td>
+                                    <td class="fw-bold text-info">@(Model.TableNameDict.ContainsKey(eq.BilliardTableId) ? Model.TableNameDict[eq.BilliardTableId] : $"Bàn #{eq.BilliardTableId}")</td>
+                                    <td class="text-white">@eq.Name</td>
+                                    <td class="text-center fw-bold">@eq.Quantity</td>
+                                    <td class="text-center pe-3">
+                                        <form asp-action="UpdateEquipment" method="post" class="d-inline-flex gap-1 align-items-center">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@eq.Id" />
+                                            <input type="hidden" name="name" value="@eq.Name" />
+                                            <input type="hidden" name="quantity" value="@eq.Quantity" />
+                                            <select name="status" class="form-select form-select-sm bg-black text-light border-secondary" style="width: 140px;">
+                                                <option value="Hoạt động tốt" selected="@(eq.Status == "Hoạt động tốt" || eq.Status == "Rất tốt" || eq.Status == "Tốt" ? "selected" : null)">Hoạt động tốt</option>
+                                                <option value="Cần vệ sinh" selected="@(eq.Status == "Cần vệ sinh" ? "selected" : null)">Cần vệ sinh</option>
+                                                <option value="Đang bảo trì" selected="@(eq.Status == "Đang bảo trì" ? "selected" : null)">Đang bảo trì</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-outline-info btn-sm action-btn" title="Lưu tình trạng thiết bị"><i class="bi bi-check2"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: BẢO TRÌ BÀN BIDA (TableMaintenances <-> PaymentVouchers <-> Báo cáo) -->
+        <div class="tab-pane fade @(activeTab == "baotri" ? "show active" : "")" id="tab-baotri">
+            @{
+                var maintRows = ViewBag.Maintenances as List<QuanLyQuanBida.ViewModels.TableMaintenanceRowViewModel> ?? new();
+            }
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3">
+                        <h6 class="fw-bold text-warning mb-3 font-heading"><i class="bi bi-wrench-adjustable me-2"></i>LẬP PHIẾU BẢO TRÌ / THAY NỈ</h6>
+                        <form asp-action="CreateMaintenance" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Chọn bàn cần bảo trì:</label>
+                                <select name="billiardTableId" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var tbl in allTables)
+                                    {
+                                        <option value="@tbl.Id">[@tbl.Code] @tbl.Name • @tbl.AreaName (@tbl.Status)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Hạng mục bảo trì (*):</label>
+                                <input type="text" name="maintenanceType" class="form-control form-control-bolt form-control-sm" placeholder="VD: Thay vải nỉ Simonis 860, cân mặt đá..." required />
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Chi phí (VNĐ):</label>
+                                    <input type="number" name="cost" class="form-control form-control-bolt form-control-sm" value="500000" min="0" step="1" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Đơn vị / Thợ:</label>
+                                    <input type="text" name="performedBy" class="form-control form-control-bolt form-control-sm" placeholder="Thợ kỹ thuật..." />
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Ghi chú thêm:</label>
+                                <input type="text" name="notes" class="form-control form-control-bolt form-control-sm" />
+                            </div>
+                            <div class="form-check small mb-1">
+                                <input class="form-check-input" type="checkbox" name="lockTable" value="true" id="chkLockTbl" checked />
+                                <label class="form-check-label text-light" for="chkLockTbl">Khóa bàn sang trạng thái "Bảo trì" (nếu bàn đang trống)</label>
+                            </div>
+                            <div class="form-check small mb-3">
+                                <input class="form-check-input" type="checkbox" name="createVoucher" value="true" id="chkVoucher" checked />
+                                <label class="form-check-label text-info" for="chkVoucher">Tự động lập Phiếu Chi đồng bộ Báo cáo Tài chính</label>
+                            </div>
+                            <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm w-100"><i class="bi bi-check-lg me-1"></i>Lưu Phiếu Bảo Trì</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">NHẬT KÝ BẢO TRÌ ĐỒNG BỘ BÀN &amp; PHIẾU CHI (@maintRows.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr>
+                                        <th class="ps-3">BÀN</th>
+                                        <th>HẠNG MỤC BẢO TRÌ</th>
+                                        <th>NGƯỜI THỰC HIỆN</th>
+                                        <th>NGÀY</th>
+                                        <th class="text-end">CHI PHÍ</th>
+                                        <th class="text-end pe-3">TRẠNG THÁI BÀN</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var m in maintRows)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 fw-bold text-info">@m.TableName</td>
+                                            <td><div class="text-white fw-semibold">@m.MaintenanceType</div><div class="text-muted" style="font-size: 0.72rem;">@m.Notes</div></td>
+                                            <td>@m.PerformedBy</td>
+                                            <td class="text-muted">@m.MaintenanceDate.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-end fw-bold text-danger">@m.Cost.ToString("N0")đ</td>
+                                            <td class="text-end pe-3">
+                                                @if (m.TableStatus == "Bảo trì")
+                                                {
+                                                    <form asp-action="CompleteMaintenance" method="post" class="d-inline" data-confirm="Xác nhận @m.TableName đã hoàn tất bảo trì và mở lại bàn Trống trên POS?" data-confirm-tone="success">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="tableId" value="@m.BilliardTableId" />
+                                                        <button type="submit" class="btn btn-danger text-white btn-sm px-3 py-1 fw-bold shadow-sm border border-danger text-nowrap">
+                                                            <i class="bi bi-wrench-adjustable-circle me-1"></i>Hoàn tất &amp; Mở bàn
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-black border border-secondary text-muted">@m.TableStatus</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: KHUYẾN MÃI & VOUCHER (Promotions <-> POS <-> Web Khách) -->
+        <div class="tab-pane fade @(activeTab == "khuyenmai" ? "show active" : "")" id="tab-khuyenmai">
+            @{
+                var promos = ViewBag.Promotions as List<QuanLyQuanBida.Models.Promotion> ?? new();
+            }
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card bg-dark border-secondary border-opacity-50 p-3">
+                        <h6 class="fw-bold text-info mb-3 font-heading"><i class="bi bi-ticket-perforated me-2"></i>TẠO MÃ KHUYẾN MÃI MỚI</h6>
+                        <form asp-action="CreatePromotion" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Mã Code (*):</label>
+                                <input type="text" name="code" class="form-control form-control-bolt form-control-sm text-uppercase font-monospace" placeholder="VD: VIP_CUOITUAN" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Tên chương trình (*):</label>
+                                <input type="text" name="name" class="form-control form-control-bolt form-control-sm" placeholder="VD: Giảm 15% giờ chơi cuối tuần" required />
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Giảm % tiền bàn:</label>
+                                    <input type="number" name="discountPercent" class="form-control form-control-bolt form-control-sm" value="15" min="0" max="100" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Hoặc giảm tiền (đ):</label>
+                                    <input type="number" name="discountAmount" class="form-control form-control-bolt form-control-sm" value="0" min="0" step="1" />
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Từ ngày:</label>
+                                    <input type="date" name="startDate" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Đến ngày:</label>
+                                    <input type="date" name="endDate" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.AddMonths(1).ToString("yyyy-MM-dd")" required />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm w-100"><i class="bi bi-plus-lg me-1"></i>Phát hành Voucher</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-white">DANH SÁCH KHUYẾN MÃI ĐỒNG BỘ POS &amp; WEB KHÁCH (@promos.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr>
+                                        <th class="ps-3">MÃ CODE</th>
+                                        <th>CHƯƠNG TRÌNH</th>
+                                        <th class="text-center">MỨC GIẢM</th>
+                                        <th>THỜI HẠN</th>
+                                        <th class="text-center">TRẠNG THÁI</th>
+                                        <th class="text-end pe-3">XÓA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var pr in promos)
+                                    {
+                                        bool active = pr.EndDate >= DateTime.Today;
+                                        <tr>
+                                            <td class="ps-3"><span class="badge bg-black border border-info text-info font-monospace">@pr.Code</span></td>
+                                            <td class="fw-bold text-white">@pr.Name</td>
+                                            <td class="text-center fw-bold" style="color: var(--primary-neon);">@((pr.DiscountPercent ?? 0) > 0 ? $"{pr.DiscountPercent:0.#}%" : $"{pr.DiscountAmount ?? 0:N0}đ")</td>
+                                            <td class="text-muted font-monospace">@pr.StartDate.ToString("dd/MM") — @pr.EndDate.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center"><span class="badge @(active ? "bg-success text-dark" : "bg-secondary")">@(active ? "Đang áp dụng" : "Hết hạn")</span></td>
+                                            <td class="text-end pe-3">
+                                                <form asp-action="DeletePromotion" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@pr.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm action-btn" title="Xóa / Dừng mã"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: LỊCH SỬ ĐỔI BÀN & ĐẶT BÀN ONLINE (TableTransfers + Reservations) -->
+        <div class="tab-pane fade @(activeTab == "chuyendat" ? "show active" : "")" id="tab-chuyendat">
+            @{
+                var transfers = ViewBag.Transfers as List<QuanLyQuanBida.ViewModels.TableTransferRowViewModel> ?? new();
+                var resList = ViewBag.Reservations as List<QuanLyQuanBida.ViewModels.PosReservationRowViewModel> ?? new();
+            }
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-warning">LỊCH SỬ CHUYỂN / GỘP BÀN (TableTransfers: @transfers.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr><th class="ps-3">HÓA ĐƠN</th><th>TỪ BÀN</th><th>SANG BÀN</th><th>THỜI GIAN</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tr in transfers)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 font-monospace text-info">@tr.InvoiceCode</td>
+                                            <td>@tr.FromTableName</td>
+                                            <td class="text-warning fw-bold">@tr.ToTableName</td>
+                                            <td class="text-muted">@tr.TransferTime.ToString("dd/MM HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden h-100">
+                        <div class="card-header bg-black bg-opacity-40 py-2 fw-bold small text-info">DANH SÁCH ĐẶT BÀN ONLINE (Reservations: @resList.Count)</div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0 small">
+                                <thead class="bg-black text-secondary text-uppercase" style="font-size: 0.72rem;">
+                                    <tr><th class="ps-3">KHÁCH</th><th>BÀN</th><th>GIỜ ĐẾN</th><th>TRẠNG THÁI</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var r in resList)
+                                    {
+                                        <tr>
+                                            <td class="ps-3"><strong>@r.CustomerName</strong><div class="text-muted font-monospace" style="font-size:0.7rem;">@r.CustomerPhone</div></td>
+                                            <td>@r.TableName</td>
+                                            <td class="font-monospace">@r.ArrivalTime.ToString("dd/MM HH:mm")</td>
+                                            <td><span class="badge bg-black border border-info text-info">@r.Status</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA KHUNG GIỜ & ĐƠN GIÁ -->
+<div class="modal fade" id="modalEditSlot" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary text-light">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title font-heading fw-bold"><i class="bi bi-clock-history text-warning me-2"></i>CHỈNH SỬA KHUNG GIỜ &amp; ĐƠN GIÁ</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateTimeSlot" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editSlotId" />
+                <div class="modal-body">
+                    <div class="p-2 px-3 mb-3 bg-black border border-secondary border-opacity-50 small">
+                        <div class="fw-bold text-white" id="editSlotTypeName"></div>
+                        <div class="text-warning" id="editSlotGroupLabel"></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Giờ bắt đầu</label>
+                            <input type="time" name="startTime" id="editSlotStart" class="form-control form-control-bolt" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Giờ kết thúc</label>
+                            <input type="time" name="endTime" id="editSlotEnd" class="form-control form-control-bolt" required />
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Đơn giá mỗi giờ (VNĐ)</label>
+                        <input type="number" name="slotPrice" id="editSlotPrice" class="form-control form-control-bolt fw-bold" min="0" step="1" required />
+                        <div class="form-text small">Sau khi lưu, Sơ đồ bàn POS sẽ tự động tính lại tiền giờ theo khung mới.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm"><i class="bi bi-check-lg me-1"></i>Lưu Biểu Phí Mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM BÀN MỚI -->
+<div class="modal fade" id="modalThemBan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary text-light">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title font-heading fw-bold"><i class="bi bi-plus-circle-fill text-success me-2"></i>THÊM BÀN BIDA MỚI</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="CreateTable" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-5">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Mã bàn</label>
+                            <input type="text" name="code" class="form-control form-control-bolt font-monospace text-uppercase" placeholder="VD: BAN_21" required />
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Tên hiển thị</label>
+                            <input type="text" name="name" class="form-control form-control-bolt" placeholder="VD: Bàn 21 (Lỗ Pool)" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Khu vực đặt bàn</label>
+                        <select name="tableAreaId" class="form-select form-select-bolt">
+                            @foreach (var a in Model.Areas)
+                            {
+                                <option value="@a.Id">@a.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Loại bàn &amp; Mức giá</label>
+                        <select name="tableTypeId" class="form-select form-select-bolt">
+                            @foreach (var t in Model.TableTypes)
+                            {
+                                <option value="@t.Id">@t.Name (@t.BasePrice.ToString("N0") đ/giờ)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm"><i class="bi bi-check-lg"></i> Lưu bàn mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openEditSlotModal(id, typeName, groupLabel, start, end, price) {
+            document.getElementById('editSlotId').value = id;
+            document.getElementById('editSlotTypeName').textContent = typeName;
+            document.getElementById('editSlotGroupLabel').textContent = groupLabel;
+            document.getElementById('editSlotStart').value = start;
+            document.getElementById('editSlotEnd').value = end;
+            document.getElementById('editSlotPrice').value = price;
+            new bootstrap.Modal(document.getElementById('modalEditSlot')).show();
+        }
+    </script>
+}
