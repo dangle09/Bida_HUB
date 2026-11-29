@@ -1,0 +1,341 @@
+@* ===================================================================================
+   WEB VÃNG LAI (DÀNH CHO KHÁCH HÀNG) - KHUNG GIAO DIỆN CHÍNH (ĐỒNG BỘ SQL SERVER)
+   =================================================================================== *@
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _layoutDb
+@{
+    var _cfg = BidaPricingUtility.GetSettings(_layoutDb);
+    string _logoUrl = "/" + (_cfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @_cfg.ClubName</title>
+
+    <link rel="icon" type="image/png" href="@_logoUrl" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="customer-body" data-bs-spy="scroll" data-bs-target="#boltNav" data-bs-offset="80">
+
+    <!-- 1. HEADER / NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-xl bolt-navbar sticky-top" id="boltNav">
+        <div class="container-fluid px-lg-4">
+            <a class="bolt-brand" href="#home">
+                <img src="@_logoUrl" alt="@_cfg.ClubName Logo" class="bolt-logo-img" />
+                <div>
+                    <span class="bolt-brand-text"><span class="neon">BOLT</span> BILLIARDS</span>
+                    <span class="bolt-brand-sub">@_cfg.ClubName</span>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <i class="bi bi-list fs-2" style="color: var(--bolt-neon);"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-xl-0">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#pricing">Bảng giá</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#services">Dịch vụ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tournaments">Giải đấu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#booking">Đặt bàn</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#member-lookup">Tra cứu VIP</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Liên hệ</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 flex-nowrap">
+                    <a href="#booking" class="btn btn-bolt-neon-sm">
+                        <i class="bi bi-calendar-check"></i> Đặt bàn
+                    </a>
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Pos" asp-action="Index" class="btn btn-bolt-outline-sm" title="Vào trang Quản lý POS">
+                            <i class="bi bi-speedometer2"></i> Quản lý
+                        </a>
+                        <form asp-controller="Login" asp-action="Logout" method="post" class="d-inline m-0 p-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm" style="border-radius: 2px; padding: 7px 11px; font-size: 0.8rem;" title="Đăng xuất">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Login" asp-action="Login" class="btn btn-bolt-outline-sm" title="Đăng nhập dành cho nhân viên">
+                            <i class="bi bi-shield-lock"></i> Nội bộ
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. MAIN CONTENT -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- 3. FOOTER (ĐỒNG BỘ THÔNG TIN TỪ /Settings) -->
+    <footer class="bolt-footer" id="contact">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <a href="#home" class="footer-brand-row text-decoration-none">
+                        <span class="footer-logo-box">
+                            <img src="@_logoUrl" alt="@_cfg.ClubName" class="footer-logo-img" />
+                        </span>
+                        <span class="footer-brand-title"><span style="color: var(--bolt-neon);">BOLT</span> BILLIARDS</span>
+                    </a>
+                    <p class="text-secondary small pe-lg-4 mb-3">@_cfg.Slogan</p>
+                    <div class="mt-3">
+                        <a href="https://www.facebook.com/giangdeptraibodoiqua" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="https://www.tiktok.com/@@nggiangxclapw_7" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                        <a href="https://www.youtube.com/@@gxxtenclqp" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="https://www.instagram.com/gxxtenclqp/" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-white mb-3 font-heading" style="font-size: 0.95rem;">Khám Phá</h6>
+                    <ul class="footer-link-list small">
+                        <li><a href="#home">Trang chủ</a></li>
+                        <li><a href="#about">Về câu lạc bộ</a></li>
+                        <li><a href="#pricing">Bảng giá bàn</a></li>
+                        <li><a href="#services">Dịch vụ</a></li>
+                        <li><a href="#tournaments">Giải đấu</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="text-white mb-3 font-heading" style="font-size: 0.95rem;">Tiện Ích</h6>
+                    <ul class="footer-link-list small">
+                        <li><a href="#booking">Đặt bàn trước</a></li>
+                        <li><a href="#member-lookup">Tra cứu điểm VIP</a></li>
+                        <li><a href="#services">Gậy &amp; Phụ kiện</a></li>
+                        <li><a href="#tournaments">Đăng ký giải</a></li>
+                        <li><a asp-controller="Login" asp-action="Login">Cổng quản lý</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="text-white mb-3 font-heading" style="font-size: 0.95rem;">Thông Tin Liên Hệ</h6>
+                    <ul class="list-unstyled small text-secondary">
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <i class="bi bi-geo-alt" style="color: var(--bolt-neon);"></i>
+                            <span>@_cfg.Address</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-telephone" style="color: var(--bolt-neon);"></i>
+                            <strong class="text-white">Hotline Đặt Bàn: @_cfg.Hotline</strong>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-clock" style="color: var(--bolt-neon);"></i>
+                            <span>Giờ mở cửa: <strong class="text-white">@_cfg.OpenTime — @_cfg.CloseTime</strong></span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-envelope" style="color: var(--bolt-neon);"></i>
+                            <span>@_cfg.Email</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr style="border-color: var(--bolt-border);" />
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-2 small text-secondary">
+                <div>&copy; 2026 <strong>@_cfg.ClubName</strong> • Đồng bộ thời gian thực cùng hệ thống Bida POS.</div>
+                <div class="mt-2 mt-md-0">
+                    <span class="fw-bold text-uppercase" style="color: var(--bolt-neon); letter-spacing: 0.8px;"><i class="bi bi-patch-check-fill me-1"></i> Đẳng cấp số 1 Việt Nam</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 4. FLOATING HOTLINE -->
+    <a href="tel:@_cfg.Hotline" class="floating-hotline" title="Gọi Hotline đặt bàn ngay!">
+        <div class="hotline-circle"><i class="bi bi-telephone"></i></div>
+        <div class="hotline-label d-none d-md-block">
+            <small style="color: var(--bolt-neon); font-size: 0.7rem;">HOTLINE 24/7</small><br />
+            <span>@_cfg.Hotline</span>
+        </div>
+    </a>
+
+    <!-- 5. FLOATING LIVE AI CHAT 24/7 WIDGET (NỐI CONTROLLER + SQL SERVER) -->
+    <div class="floating-chat">
+        <button class="chat-toggle-btn" id="chatToggleBtn" title="Hỗ trợ &amp; Đặt bàn 24/7">
+            <i class="bi bi-chat-text" id="chatIcon"></i>
+        </button>
+
+        <div class="chat-popup" id="chatPopup">
+            <div class="chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div style="position: relative;">
+                        <img src="@_logoUrl" alt="AI Bolt" style="height: 28px; width: 28px; border-radius: 50%; background: #000; padding: 2px;" />
+                        <span style="position: absolute; bottom: 0; right: 0; width: 7px; height: 7px; background: #10b981; border-radius: 50%;"></span>
+                    </div>
+                    <div>
+                        <div class="text-white fw-bold small">Trợ Lý BOLT AI</div>
+                        <div style="font-size: 0.68rem; color: var(--bolt-neon);">Trực tuyến 24/7 • Tư vấn nhanh</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white btn-sm" id="chatCloseBtn"></button>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="chat-msg bot">
+                    👋 Chào bạn! Cảm ơn bạn đã ghé thăm <strong>@_cfg.ClubName</strong>. Bạn cần kiểm tra bàn trống, xem bảng giá, menu dịch vụ hay khuyến mãi hôm nay?
+                </div>
+                <div class="chat-msg bot chat-quick-card">
+                    <div class="fw-bold text-white mb-2 small"><i class="bi bi-stars text-warning me-1"></i>Chọn nhanh chủ đề bạn quan tâm:</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Hiện còn bao nhiêu bàn trống?">🎱 Bàn trống ngay</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Xem bảng giá giờ chơi các loại bàn">💰 Bảng giá bàn</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="CLB có những dịch vụ, đồ ăn nước uống và thuê phụ kiện gì?">🍹 Dịch vụ &amp; Menu</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Dịch vụ gửi cơ bảo quản và thuê tủ đồ cá nhân thế nào?">🧰 Gửi cơ &amp; Tủ đồ</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Có khuyến mãi và ưu đãi hội viên gì hôm nay?">🎁 Khuyến mãi &amp; VIP</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Hướng dẫn đặt bàn trước và giờ mở cửa CLB?">📅 Đặt bàn &amp; Giờ mở</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                <input type="text" id="chatInput" class="form-control form-control-sm form-control-bolt" placeholder="Nhập câu hỏi..." />
+                <button class="btn btn-bolt-neon btn-sm px-3" id="chatSendBtn">
+                    <i class="bi bi-send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Top-Right Toast Notifications (Web Vãng Lai - không đẩy bố cục, không giật lên đầu trang) -->
+    <div class="toast-container position-fixed end-0 p-3" id="boltCustomerToastHost" style="top: 72px; z-index: 9999; max-width: 390px;">
+        @if (TempData["HomeSuccess"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-success shadow-lg mb-2" role="alert" style="border-radius: 2px;">
+                <div class="toast-header bg-black text-success border-secondary py-1">
+                    <i class="bi bi-check-circle me-2"></i><strong class="me-auto small">Thành công</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">@TempData["HomeSuccess"]</div>
+            </div>
+        }
+        @if (TempData["HomeError"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-danger shadow-lg mb-2" role="alert" style="border-radius: 2px;">
+                <div class="toast-header bg-black text-danger border-secondary py-1">
+                    <i class="bi bi-exclamation-triangle me-2"></i><strong class="me-auto small">Thông báo</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">@TempData["HomeError"]</div>
+            </div>
+        }
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+
+    <script>
+        window.showBoltCustomerToast = function (message, type) {
+            const host = document.getElementById('boltCustomerToastHost');
+            if (!host) return;
+            const isOk = type !== 'danger';
+            const el = document.createElement('div');
+            el.className = `toast bg-dark text-white border ${isOk ? 'border-success' : 'border-danger'} shadow-lg mb-2`;
+            el.style.borderRadius = '2px';
+            el.setAttribute('role', 'alert');
+            el.innerHTML = `<div class="toast-header bg-black ${isOk ? 'text-success' : 'text-danger'} border-secondary py-1">
+                    <i class="bi ${isOk ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2"></i>
+                    <strong class="me-auto small">${isOk ? 'Thành công' : 'Lưu ý'}</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">${message}</div>`;
+            host.appendChild(el);
+            const t = new bootstrap.Toast(el, { delay: 6000 });
+            el.addEventListener('hidden.bs.toast', () => el.remove());
+            t.show();
+        };
+        document.querySelectorAll('#boltCustomerToastHost .toast.show').forEach(el => {
+            new bootstrap.Toast(el, { delay: 6000 }).show();
+        });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $('#chatToggleBtn').click(function () {
+                $('#chatPopup').toggleClass('active');
+                if ($('#chatPopup').hasClass('active')) {
+                    $('#chatIcon').removeClass('bi-chat-text').addClass('bi-x-lg');
+                    $('#chatInput').focus();
+                } else {
+                    $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+                }
+            });
+
+            $('#chatCloseBtn').click(function () {
+                $('#chatPopup').removeClass('active');
+                $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+            });
+
+            $(document).on('click', '.quick-ask', function () {
+                const q = $(this).data('q') || $(this).text().trim();
+                if (q) sendMessage(String(q));
+            });
+
+            $(document).on('click', '#chatBody a[href^="#"]', function () {
+                $('#chatPopup').removeClass('active');
+                $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+            });
+
+            $('#chatSendBtn').click(function () {
+                const text = $('#chatInput').val().trim();
+                if (text) {
+                    sendMessage(text);
+                    $('#chatInput').val('');
+                }
+            });
+
+            $('#chatInput').keypress(function (e) {
+                if (e.which === 13) $('#chatSendBtn').click();
+            });
+
+            function sendMessage(text) {
+                const safeText = $('<div>').text(text).html();
+                $('#chatBody').append(`<div class="chat-msg user">${safeText}</div>`);
+                const typingEl = $(`<div class="chat-msg bot bolt-typing-indicator"><span class="bolt-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>Đang soạn tin</span></div>`);
+                $('#chatBody').append(typingEl);
+                scrollChat();
+
+                $.post('/Home/CustomerChat', { message: text })
+                    .done(function (res) {
+                        typingEl.remove();
+                        $('#chatBody').append(`<div class="chat-msg bot">${res.reply}</div>`);
+                        scrollChat();
+                    })
+                    .fail(function () {
+                        typingEl.remove();
+                        $('#chatBody').append(`<div class="chat-msg bot">Vui lòng gọi Hotline <strong>@_cfg.Hotline</strong> để được hỗ trợ ngay nhé!</div>`);
+                        scrollChat();
+                    });
+            }
+
+            function scrollChat() {
+                const chatBody = document.getElementById('chatBody');
+                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
