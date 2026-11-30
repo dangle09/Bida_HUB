@@ -1682,6 +1682,51 @@ namespace QuanLyQuanBida.Data
 
             // Chuẩn hóa mã thẻ VIP theo từng bậc, mã khách vãng lai KHL_, tên cơ thủ mẫu & sắp xếp chuẩn 200 tủ đồ
             Utilities.CustomerCodeUtility.EnsureCustomerAndLockerStandards(context);
+
+            // Đồng bộ mật khẩu 14 tài khoản theo định dạng <họ và tên đệm viết tắt><tên chính>@123 (chạy một lần trên mỗi DB)
+            const string passwordSyncFlag = "STAFF_PASSWORD_FORMAT_123_V1";
+            if (!context.AiStates.Any(a => a.AiSessionId == null && a.StateKey == passwordSyncFlag))
+            {
+                var standardPasswords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["admin_giang"] = "dngiang@123",
+                    ["manager_dang"] = "lndang@123",
+                    ["manager_hung"] = "nqhung@123",
+                    ["manager_khoa"] = "tdkhoa@123",
+                    ["cashier_mai"] = "ttmai@123",
+                    ["cashier_linh"] = "ptlinh@123",
+                    ["cashier_nam"] = "vmnam@123",
+                    ["cashier_long"] = "ptblong@123",
+                    ["waiter_tuan"] = "hatuan@123",
+                    ["waiter_huy"] = "tghuy@123",
+                    ["waiter_vy"] = "ltvy@123",
+                    ["waiter_khoa"] = "ddkhoa@123",
+                    ["waiter_sang"] = "tntsang@123",
+                    ["waiter_tang"] = "httang@123"
+                };
+
+                var targetUsernames = standardPasswords.Keys.ToList();
+                var staffUsers = context.Users
+                    .Where(u => targetUsernames.Contains(u.Username))
+                    .ToList();
+
+                foreach (var u in staffUsers)
+                {
+                    if (standardPasswords.TryGetValue(u.Username, out var rawPassword))
+                    {
+                        u.PasswordHash = HashPassword(rawPassword);
+                    }
+                }
+
+                context.AiStates.Add(new AiState
+                {
+                    AiSessionId = null,
+                    StateKey = passwordSyncFlag,
+                    StateValue = DateTime.Now.ToString("O"),
+                    UpdatedAt = DateTime.Now
+                });
+                context.SaveChanges();
+            }
         }
 
         // HÀM BĂM MẬT KHẨU SHA256 (Khắc phục góp ý thầy chấm về mật khẩu thô)
