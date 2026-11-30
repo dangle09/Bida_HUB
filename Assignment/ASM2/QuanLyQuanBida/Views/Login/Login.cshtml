@@ -299,16 +299,20 @@
             var quickAccounts = ViewBag.QuickAccounts as List<QuanLyQuanBida.ViewModels.QuickLoginAccountItem> ?? new();
             var pwByUsername = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                ["admin_giang"] = "giangcc111",
-                ["manager_dang"] = "dangcc111",
-                ["manager_hung"] = "hung1234",
-                ["cashier_mai"] = "khoacc111",
-                ["cashier_linh"] = "linh1234",
-                ["cashier_nam"] = "nam1234",
-                ["waiter_tuan"] = "tuan1234",
-                ["waiter_huy"] = "huy1234",
-                ["waiter_vy"] = "vy1234",
-                ["waiter_khoa"] = "khoa1234"
+                ["admin_giang"] = "dngiang@123",
+                ["manager_dang"] = "lndang@123",
+                ["manager_hung"] = "nqhung@123",
+                ["manager_khoa"] = "tdkhoa@123",
+                ["cashier_mai"] = "ttmai@123",
+                ["cashier_linh"] = "ptlinh@123",
+                ["cashier_nam"] = "vmnam@123",
+                ["cashier_long"] = "ptblong@123",
+                ["waiter_tuan"] = "hatuan@123",
+                ["waiter_huy"] = "tghuy@123",
+                ["waiter_vy"] = "ltvy@123",
+                ["waiter_khoa"] = "ddkhoa@123",
+                ["waiter_sang"] = "tntsang@123",
+                ["waiter_tang"] = "httang@123"
             };
             if (!quickAccounts.Any())
             {

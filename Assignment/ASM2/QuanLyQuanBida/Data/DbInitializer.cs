@@ -178,9 +178,9 @@ namespace QuanLyQuanBida.Data
             // 15. Users: 3 Tài khoản quản lý (Admin, Manager, Cashier - Không tạo tài khoản Waiter)
             var users = new User[]
             {
-                new() { Username = "admin", PasswordHash = HashPassword("giangcc111"), FullName = "Đào Ngọc Giang", Email = "giangadmin@bms.com", PhoneNumber = "0347987360", IsActive = true, CreatedAt = DateTime.Now },
-                new() { Username = "manager", PasswordHash = HashPassword("dangcc111"), FullName = "Lê Nhật Đăng", Email = "manager@boltbilliards.vn", PhoneNumber = "0912334455", IsActive = true, CreatedAt = DateTime.Now },
-                new() { Username = "cashier", PasswordHash = HashPassword("khoacc111"), FullName = "Trần Thị Mai", Email = "cashier@boltbilliards.vn", PhoneNumber = "0977889900", IsActive = true, CreatedAt = DateTime.Now }
+                new() { Username = "admin", PasswordHash = HashPassword("dngiang@123"), FullName = "Đào Ngọc Giang", Email = "giangadmin@bms.com", PhoneNumber = "0347987360", IsActive = true, CreatedAt = DateTime.Now },
+                new() { Username = "manager", PasswordHash = HashPassword("lndang@123"), FullName = "Lê Nhật Đăng", Email = "manager@boltbilliards.vn", PhoneNumber = "0912334455", IsActive = true, CreatedAt = DateTime.Now },
+                new() { Username = "cashier", PasswordHash = HashPassword("ttmai@123"), FullName = "Trần Thị Mai", Email = "cashier@boltbilliards.vn", PhoneNumber = "0977889900", IsActive = true, CreatedAt = DateTime.Now }
             };
             context.Users.AddRange(users);
 
@@ -582,13 +582,13 @@ namespace QuanLyQuanBida.Data
             // Bổ sung đầy đủ 10 nhân sự chuẩn quy tắc phânquyền_tên
             var extraStaff = new (string Username, string Password, string FullName, string Email, string Phone, int RoleId, bool IsActive, int DaysAgo)[]
             {
-                ("manager_hung", "hung1234", "Nguyễn Quốc Hùng", "manager.hung@boltbilliards.vn", "0908112233", managerRoleId, true, 25),
-                ("cashier_linh", "linh1234", "Phạm Thùy Linh", "cashier.linh@boltbilliards.vn", "0932445566", cashierRoleId, true, 22),
-                ("cashier_nam", "nam1234", "Võ Minh Nam", "cashier.nam@boltbilliards.vn", "0919556677", cashierRoleId, true, 18),
-                ("waiter_tuan", "tuan1234", "Hoàng Anh Tuấn", "waiter.tuan@boltbilliards.vn", "0973667788", waiterRoleId, true, 16),
-                ("waiter_huy", "huy1234", "Trần Gia Huy", "waiter.huy@boltbilliards.vn", "0964778899", waiterRoleId, true, 14),
-                ("waiter_vy", "vy1234", "Lê Thảo Vy", "waiter.vy@boltbilliards.vn", "0945889900", waiterRoleId, true, 10),
-                ("waiter_khoa", "khoa1234", "Đỗ Đăng Khoa", "waiter.khoa@boltbilliards.vn", "0981990011", waiterRoleId, false, 30)
+                ("manager_hung", "nqhung@123", "Nguyễn Quốc Hùng", "manager.hung@boltbilliards.vn", "0908112233", managerRoleId, true, 25),
+                ("cashier_linh", "ptlinh@123", "Phạm Thùy Linh", "cashier.linh@boltbilliards.vn", "0932445566", cashierRoleId, true, 22),
+                ("cashier_nam", "vmnam@123", "Võ Minh Nam", "cashier.nam@boltbilliards.vn", "0919556677", cashierRoleId, true, 18),
+                ("waiter_tuan", "hatuan@123", "Hoàng Anh Tuấn", "waiter.tuan@boltbilliards.vn", "0973667788", waiterRoleId, true, 16),
+                ("waiter_huy", "tghuy@123", "Trần Gia Huy", "waiter.huy@boltbilliards.vn", "0964778899", waiterRoleId, true, 14),
+                ("waiter_vy", "ltvy@123", "Lê Thảo Vy", "waiter.vy@boltbilliards.vn", "0945889900", waiterRoleId, true, 10),
+                ("waiter_khoa", "ddkhoa@123", "Đỗ Đăng Khoa", "waiter.khoa@boltbilliards.vn", "0981990011", waiterRoleId, false, 30)
             };
 
             foreach (var s in extraStaff)
