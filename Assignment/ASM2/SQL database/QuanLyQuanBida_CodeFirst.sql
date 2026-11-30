@@ -100,6 +100,7 @@ BEGIN
         [Id] int NOT NULL IDENTITY,
         [Code] nvarchar(20) NOT NULL,
         [Name] nvarchar(50) NOT NULL,
+        [Image] nvarchar(255) NULL,
         CONSTRAINT [PK_Categories] PRIMARY KEY ([Id])
     );
 END;
