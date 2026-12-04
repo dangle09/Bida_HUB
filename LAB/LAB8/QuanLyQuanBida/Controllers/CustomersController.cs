@@ -219,35 +219,20 @@ namespace QuanLyQuanBida.Controllers
                     Code = code,
                     Category = cat,
                     Points = pts,
-                    EquivalentVnd = pts * 500m, // Quy chuẩn: 10 điểm = 5,000đ (1 điểm = 500đ)
+                    EquivalentVnd = pts * Utilities.CustomerCodeUtility.PointsToWalletVndRate, // Quy chuẩn: 10 điểm = 5,000đ (1 điểm = 500đ) vào số dư Ví HV
                     Title = title,
                     RewardNote = note
                 };
 
             return new List<PointRedeemPackageOption>
             {
-                Pkg("FB_TRADA",    "Đồ uống & Ăn nhẹ F&B",        10,   "1 Trà đá / Khăn lạnh VIP",                    "Đổi 10đ: Tặng 1 Trà đá / Khăn lạnh VIP (5,000đ)"),
-                Pkg("FB_SUOI",     "Đồ uống & Ăn nhẹ F&B",        20,   "1 Nước suối Aquafina / Trà xanh 0°",          "Đổi 20đ: Tặng 1 Nước suối / Trà xanh 0° (10,000đ)"),
-                Pkg("FB_NGOT",     "Đồ uống & Ăn nhẹ F&B",        40,   "1 Lon Nước ngọt (Coca / Pepsi / Sting)",      "Đổi 40đ: Tặng 1 Lon Nước ngọt tùy chọn (20,000đ)"),
-                Pkg("FB_CAFE",     "Đồ uống & Ăn nhẹ F&B",        50,   "1 Ly Cà phê sữa đá / Bạc xỉu / Espresso",     "Đổi 50đ: Tặng 1 Ly Cà phê pha chế CLB (25,000đ)"),
-                Pkg("FB_REDBULL",  "Đồ uống & Ăn nhẹ F&B",        60,   "1 Lon Bò húc Thái / Trà đào cam sả",          "Đổi 60đ: Tặng 1 Bò húc Thái / Trà đào (30,000đ)"),
-                Pkg("FB_SNACK",    "Đồ uống & Ăn nhẹ F&B",        80,   "1 Đĩa Khoai tây chiên / Xúc xích rán",        "Đổi 80đ: Tặng 1 Phần đồ ăn nhẹ CLB (40,000đ)"),
-                Pkg("FB_COMBO4",   "Đồ uống & Ăn nhẹ F&B",        150,  "Combo 4 Ly Nước giải khát + Khăn cho bàn",    "Đổi 150đ: Tặng Combo 4 Nước giải khát (75,000đ)"),
-
-                Pkg("PLAY_POOL1H", "Giờ chơi Bàn & Phòng VIP",    120,  "Tặng 1 giờ chơi Bàn Lỗ Pool Tiêu Chuẩn",      "Đổi 120đ: Tặng 1 giờ chơi Bàn Pool chuẩn (60,000đ)"),
-                Pkg("PLAY_3C1H",   "Giờ chơi Bàn & Phòng VIP",    160,  "Tặng 1 giờ chơi Bàn Carom / 3 Băng CLB",      "Đổi 160đ: Tặng 1 giờ chơi Bàn 3 Băng (80,000đ)"),
-                Pkg("PLAY_COMBO",  "Giờ chơi Bàn & Phòng VIP",    200,  "Combo 1 giờ Pool + 2 Nước ngọt mát lạnh",     "Đổi 200đ: Tặng 1 giờ Pool + 2 Nước giải khát (100,000đ)"),
-                Pkg("PLAY_VIP1H",  "Giờ chơi Bàn & Phòng VIP",    240,  "Tặng 1 giờ chơi Phòng VIP Luxury",            "Đổi 240đ: Tặng 1 giờ Phòng VIP Luxury (120,000đ)"),
-                Pkg("PLAY_VIP2H",  "Giờ chơi Bàn & Phòng VIP",    360,  "Combo 2 giờ Phòng VIP + 2 Nước giải khát",    "Đổi 360đ: Tặng Combo 2h VIP + 2 Nước (180,000đ)"),
-
-                Pkg("SVC_TU1M",    "Tủ đồ, Giải đấu & Phụ kiện",  300,  "Tặng 1 Tháng Tủ đồ cá nhân (TU-) / Găng tay", "Đổi 300đ: Tặng 1 tháng Tủ TU- hoặc Găng tay thi đấu (150,000đ)"),
-                Pkg("SVC_TOURFEE", "Tủ đồ, Giải đấu & Phụ kiện",  400,  "Tài trợ 100% Lệ phí Giải đấu CLB",            "Đổi 400đ: Tài trợ 100% Lệ phí giải đấu CLB (200,000đ)"),
-                Pkg("SVC_CHALK",   "Tủ đồ, Giải đấu & Phụ kiện",  500,  "Tặng 1 Hộp lơ Taom / Kamui hoặc Bao cơ",      "Đổi 500đ: Tặng 1 Hộp lơ cao cấp / Bao cơ CLB (250,000đ)"),
-                Pkg("SVC_TUVIP1M", "Tủ đồ, Giải đấu & Phụ kiện",  600,  "Tặng 1 Tháng Tủ VIP (TU-VIP-) / Thay đầu cơ", "Đổi 600đ: Tặng 1 tháng Tủ VIP hoặc Thay đầu cơ da (300,000đ)"),
-
-                Pkg("VOUCH_15K",   "Voucher Giảm Trực Tiếp Bill", 30,   "Giảm trực tiếp 15,000đ trên hóa đơn",         "Đổi 30đ: Voucher giảm thẳng 15,000đ hóa đơn"),
-                Pkg("VOUCH_50K",   "Voucher Giảm Trực Tiếp Bill", 100,  "Giảm trực tiếp 50,000đ trên hóa đơn",         "Đổi 100đ: Voucher giảm thẳng 50,000đ hóa đơn"),
-                Pkg("VOUCH_500K",  "Voucher Giảm Trực Tiếp Bill", 1000, "Voucher VIP Đặc Biệt giảm 500,000đ toàn CLB", "Đổi 1,000đ: Voucher VIP giảm thẳng 500,000đ hóa đơn")
+                Pkg("WAL_10",   "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)",  10,   "Cộng +5,000đ vào số dư Ví CLB",    "Đổi 10đ -> Cộng +5,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_20",   "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)",  20,   "Cộng +10,000đ vào số dư Ví CLB",   "Đổi 20đ -> Cộng +10,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_50",   "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)",  50,   "Cộng +25,000đ vào số dư Ví CLB",   "Đổi 50đ -> Cộng +25,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_100",  "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)", 100,   "Cộng +50,000đ vào số dư Ví CLB",   "Đổi 100đ -> Cộng +50,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_200",  "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)", 200,   "Cộng +100,000đ vào số dư Ví CLB",  "Đổi 200đ -> Cộng +100,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_500",  "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)", 500,   "Cộng +250,000đ vào số dư Ví CLB",  "Đổi 500đ -> Cộng +250,000đ vào số dư Ví thành viên"),
+                Pkg("WAL_1000", "Đổi điểm cộng trực tiếp vào Ví thành viên (10đ = 5,000đ)", 1000,  "Cộng +500,000đ vào số dư Ví CLB",  "Đổi 1,000đ -> Cộng +500,000đ vào số dư Ví thành viên")
             };
         }
 
@@ -302,7 +287,7 @@ namespace QuanLyQuanBida.Controllers
                 TransactionType = "EARN",
                 Points = initPts,
                 CreatedAt = DateTime.Now,
-                Notes = $"Điểm khởi tạo khi đăng ký {selectedTier?.Name ?? "Hội viên"} ({code})"
+                Notes = Utilities.ValidationUtility.Truncate($"Điểm khởi tạo khi đăng ký {selectedTier?.Name ?? "Hội viên"} ({code})", 250)
             });
             await _context.SaveChangesAsync();
 
@@ -441,7 +426,7 @@ namespace QuanLyQuanBida.Controllers
                         TransactionType = "EARN",
                         Points = retroPts,
                         CreatedAt = DateTime.Now,
-                        Notes = $"Gộp {cust.Code} -> {existingOfficial.Code} (SĐT {cleanPhone}): +{retroPts}đ từ {custInvoices.Count(i => i.Status == "Đã thanh toán")} hóa đơn cũ"
+                        Notes = Utilities.ValidationUtility.Truncate($"Gộp {cust.Code} -> {existingOfficial.Code} (SĐT {cleanPhone}): +{retroPts}đ từ {custInvoices.Count(i => i.Status == "Đã thanh toán")} hóa đơn cũ", 250)
                     });
                 }
 
@@ -618,7 +603,7 @@ namespace QuanLyQuanBida.Controllers
                             TransactionType = "EARN",
                             Points = delta,
                             CreatedAt = DateTime.Now,
-                            Notes = $"Điều chỉnh hạng lên {targetTier.Name} (+{delta} điểm sàn)"
+                            Notes = Utilities.ValidationUtility.Truncate($"Điều chỉnh hạng lên {targetTier.Name} (+{delta} điểm sàn)", 250)
                         });
                     }
                     await Utilities.CustomerCodeUtility.SyncMemberCodeWithTierAsync(_context, cust, tiers);
@@ -648,10 +633,10 @@ namespace QuanLyQuanBida.Controllers
             return RedirectToAction(nameof(Index), new { customerGroup });
         }
 
-        // POST: /Customers/CancelMembership — Hủy hội viên / Xóa khách test tạo nhầm
+        // POST: /Customers/CancelMembership — Hủy thẻ hội viên / Xóa khách vãng lai + Đối soát hoàn quỹ Ví (PC-HC-)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CancelMembership(int id, string customerGroup = "official")
+        public async Task<IActionResult> CancelMembership(int id, string customerGroup = "official", string refundMethod = "cash")
         {
             var cust = await _context.Customers.FindAsync(id);
             if (cust == null)
@@ -698,6 +683,82 @@ namespace QuanLyQuanBida.Controllers
                 return RedirectToAction(nameof(Index), new { customerGroup });
             }
 
+            int staffUid = GetCurrentUserId();
+            var now = DateTime.Now;
+            decimal refundWalletAmt = Math.Max(0m, cust.AccountBalance);
+            string refundSummary = "";
+            if (refundWalletAmt > 0m)
+            {
+                bool isCashRefund = !string.Equals(refundMethod, "qr", StringComparison.OrdinalIgnoreCase)
+                                 && !string.Equals(refundMethod, "transfer", StringComparison.OrdinalIgnoreCase);
+                if (isCashRefund)
+                {
+                    var shiftCheck = await Utilities.StaffOperationsUtility.ValidateCounterShiftAsync(_context, staffUid);
+                    if (!shiftCheck.Ok)
+                    {
+                        TempData["ErrorMessage"] = $"Hội viên còn {refundWalletAmt:N0}đ trong Ví. Cần mở ca POS để chi hoàn tiền mặt: {shiftCheck.ErrorMessage}";
+                        return RedirectToAction(nameof(Index), new { customerGroup });
+                    }
+                }
+
+                var refundExpType = await _context.ExpenseTypes
+                    .FirstOrDefaultAsync(e => e.Name.Contains("Hoàn quỹ") || e.Name.Contains("Hoàn cọc"));
+                if (refundExpType == null)
+                {
+                    refundExpType = new ExpenseType
+                    {
+                        Name = "Hoàn quỹ Ví hội viên / Cọc giữ hộ",
+                        Description = "Hoàn số dư Ví khi hủy hội viên hoặc hoàn cọc (mã PC-HC-, tách khỏi chi phí vận hành)"
+                    };
+                    _context.ExpenseTypes.Add(refundExpType);
+                    await _context.SaveChangesAsync();
+                }
+
+                string baseVoucher = $"PC-HC-{now:ddMMyyHHmmss}";
+                string voucherCode = Utilities.ValidationUtility.Truncate(baseVoucher, 20);
+                int vSeq = 2;
+                while (await _context.PaymentVouchers.AsNoTracking().AnyAsync(v => v.Code == voucherCode))
+                {
+                    string sfx = $"-{vSeq++}";
+                    voucherCode = Utilities.ValidationUtility.Truncate(baseVoucher, 20 - sfx.Length) + sfx;
+                }
+
+                string refundMethodLabel = isCashRefund ? "Tiền mặt (Trừ két POS)" : "Chuyển khoản ngân hàng";
+                _context.PaymentVouchers.Add(new PaymentVoucher
+                {
+                    ExpenseTypeId = refundExpType.Id,
+                    UserId = staffUid,
+                    Code = voucherCode,
+                    Amount = refundWalletAmt,
+                    CreatedAt = now,
+                    ExpensePurpose = Utilities.ValidationUtility.Truncate($"Hoàn số dư Ví khi hủy thẻ [{cust.Code}] {cust.FullName}", 250),
+                    Notes = Utilities.ValidationUtility.Truncate($"Hình thức: {refundMethodLabel} • Số dư Ví trước hủy: {refundWalletAmt:N0}đ", 500)
+                });
+                await _context.SaveChangesAsync();
+
+                if (isCashRefund)
+                {
+                    await RecordHeldDepositCashAsync("OUT", refundWalletAmt,
+                        $"Hoàn quỹ Ví [{cust.Code}] {cust.FullName} khi hủy thẻ ({voucherCode})");
+                }
+
+                cust.AccountBalance = 0m;
+                refundSummary = $" (Đã đối soát hoàn quỹ Ví {refundWalletAmt:N0}đ qua {refundMethodLabel} • Phiếu {voucherCode})";
+
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = staffUid,
+                    Action = "CANCEL_MEMBERSHIP_REFUND",
+                    TableName = "Customers",
+                    RecordId = cust.Id,
+                    Description = Utilities.ValidationUtility.Truncate(
+                        $"Hủy thẻ [{cust.Code}] {cust.FullName} & hoàn quỹ Ví {refundWalletAmt:N0}đ ({refundMethodLabel}, mã phiếu {voucherCode})",
+                        250),
+                    IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                    CreatedAt = now
+                });
+            }
+
             // Bảo toàn lịch sử hóa đơn/đặt bàn cũ bằng cách chuyển về khách vãng lai mặc định KH_VANGLAI trước khi xóa
             var custInvoices = await _context.Invoices.Where(i => i.CustomerId == id).ToListAsync();
             var custCues = await _context.CustomerCues.Where(c => c.CustomerId == id).ToListAsync();
@@ -739,7 +800,7 @@ namespace QuanLyQuanBida.Controllers
             _context.Customers.Remove(cust);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = $"Đã hủy & xóa khỏi danh sách: {deletedSummary}{(custInvoices.Any() ? $" (đã giữ nguyên {custInvoices.Count} hóa đơn cũ cho báo cáo doanh thu)" : "")}!";
+            TempData["SuccessMessage"] = $"Đã hủy & xóa khỏi danh sách: {deletedSummary}{refundSummary}{(custInvoices.Any() ? $" (giữ nguyên {custInvoices.Count} hóa đơn cũ cho báo cáo doanh thu)" : "")}!";
             return RedirectToAction(nameof(Index), new { customerGroup });
         }
 
@@ -1033,7 +1094,7 @@ namespace QuanLyQuanBida.Controllers
             return RedirectToAction(nameof(Index), new { tab = "hopdong" });
         }
 
-        // POST: /Customers/RedeemPoints — Đổi điểm thưởng (PointTransactions REDEEM + cập nhật hạng VIP & mã thẻ)
+        // POST: /Customers/RedeemPoints — Đổi điểm ra số dư Ví thành viên (10đ = 5,000đ -> cộng AccountBalance + cập nhật hạng VIP & mã thẻ)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RedeemPoints(int customerId, int points, string? notes)
@@ -1045,10 +1106,23 @@ namespace QuanLyQuanBida.Controllers
                 return RedirectToAction(nameof(Index), new { tab = "diem" });
             }
 
+            if (!Utilities.DropdownSortUtility.IsOfficialMember(cust) || Utilities.TournamentUtility.IsWalkInCustomer(cust))
+            {
+                TempData["ErrorMessage"] = "Chỉ Hội viên chính thức mới có Ví thành viên để đổi điểm sang số dư Ví!";
+                return RedirectToAction(nameof(Index), new { tab = "diem" });
+            }
+
+            decimal creditVnd = points * Utilities.CustomerCodeUtility.PointsToWalletVndRate;
             cust.AccumulatedPoints -= points;
+            cust.AccountBalance += creditVnd;
+
             var tiers = await _context.MembershipTiers.OrderBy(t => t.MinPoints).ToListAsync();
             Utilities.BidaPricingUtility.SyncCustomerTierByPoints(cust, tiers);
             await Utilities.CustomerCodeUtility.SyncMemberCodeWithTierAsync(_context, cust, tiers);
+
+            string reasonNote = string.IsNullOrWhiteSpace(notes)
+                ? $"Đổi {points:N0} điểm -> Cộng +{creditVnd:N0}đ vào Ví thành viên"
+                : Utilities.ValidationUtility.Truncate($"{notes.Trim()} (+{creditVnd:N0}đ vào Ví)", 255);
 
             _context.PointTransactions.Add(new PointTransaction
             {
@@ -1056,10 +1130,24 @@ namespace QuanLyQuanBida.Controllers
                 TransactionType = "REDEEM",
                 Points = points,
                 CreatedAt = DateTime.Now,
-                Notes = string.IsNullOrWhiteSpace(notes) ? $"Đổi {points} điểm nhận ưu đãi tại quầy" : Utilities.ValidationUtility.Truncate(notes, 255)
+                Notes = reasonNote
             });
+
+            _context.ActivityLogs.Add(new ActivityLog
+            {
+                UserId = GetCurrentUserId(),
+                Action = "REDEEM_POINTS_TO_WALLET",
+                TableName = "Customers",
+                RecordId = cust.Id,
+                Description = Utilities.ValidationUtility.Truncate(
+                    $"Đổi {points:N0} điểm (+{creditVnd:N0}đ vào Ví HV) cho [{cust.Code}] {cust.FullName}. Ví mới: {cust.AccountBalance:N0}đ",
+                    250),
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                CreatedAt = DateTime.Now
+            });
+
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Đã đổi {points} điểm cho {cust.FullName} ({cust.Code}). Điểm còn lại: {cust.AccumulatedPoints:N0} pts!";
+            TempData["SuccessMessage"] = $"Đã đổi {points:N0} điểm (+{creditVnd:N0}đ vào Ví thành viên) cho {cust.FullName} ({cust.Code}). Số dư Ví mới: {cust.AccountBalance:N0}đ • Điểm còn lại: {cust.AccumulatedPoints:N0} pts!";
             return RedirectToAction(nameof(Index), new { tab = "diem" });
         }
 

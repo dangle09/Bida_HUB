@@ -89,9 +89,12 @@ namespace QuanLyQuanBida.Controllers
 
             var pricingCards = displayTypes.Select((tt, idx) =>
             {
-                var tSlots = slots.Where(s => s.TableTypeId == tt.Id).OrderBy(s => s.Id).ToList();
+                var tSlots = slots.Where(s => s.TableTypeId == tt.Id).ToList();
                 var s1 = tSlots.Count >= 1 ? tSlots[0] : null;
                 var s2 = tSlots.Count >= 2 ? tSlots[1] : s1;
+                var extraSlots = tSlots.Count > 2
+                    ? tSlots.Skip(2).Select(s => $"{s.SlotStartTime:hh\\:mm} - {s.SlotEndTime:hh\\:mm}: {s.SlotPrice:N0}đ/h").ToList()
+                    : new List<string>();
                 var typeTables = tables.Where(t => t.TableTypeId == tt.Id).ToList();
 
                 return new HomePricingCardViewModel
@@ -100,11 +103,13 @@ namespace QuanLyQuanBida.Controllers
                     Name = tt.Name,
                     DayPrice = s1?.SlotPrice ?? tt.BasePrice,
                     NightPrice = s2?.SlotPrice ?? s1?.SlotPrice ?? tt.BasePrice,
-                    DaySlotText = s1 != null ? $"{s1.SlotStartTime:hh\\:mm} - {s1.SlotEndTime:hh\\:mm}" : "08:00 - 17:00",
-                    NightSlotText = s2 != null ? $"{s2.SlotStartTime:hh\\:mm} - {s2.SlotEndTime:hh\\:mm}" : "17:00 - 08:00",
+                    DaySlotText = s1 != null ? $"{s1.SlotStartTime:hh\\:mm} - {s1.SlotEndTime:hh\\:mm}" : "Giá chuẩn 24/24",
+                    NightSlotText = tSlots.Count >= 2 ? $"{s2!.SlotStartTime:hh\\:mm} - {s2.SlotEndTime:hh\\:mm}" : "Đồng giá mọi giờ",
                     TotalTables = typeTables.Count,
                     AvailableTables = typeTables.Count(t => t.Status == "Trống"),
-                    IsFeatured = idx == 1
+                    IsFeatured = idx == 1,
+                    SlotCount = tSlots.Count,
+                    ExtraSlots = extraSlots
                 };
             }).ToList();
 
@@ -1245,9 +1250,7 @@ namespace QuanLyQuanBida.Controllers
                 foreach (var tt in types.Where(t => _context.BilliardTables.Any(b => b.TableTypeId == t.Id)))
                 {
                     var ts = slots.Where(s => s.TableTypeId == tt.Id).ToList();
-                    decimal p1 = ts.Count >= 1 ? ts[0].SlotPrice : tt.BasePrice;
-                    decimal p2 = ts.Count >= 2 ? ts[1].SlotPrice : p1;
-                    lines.Add($"• <strong>{WebUtility.HtmlEncode(tt.Name)}:</strong> {p1:N0}đ/h (ngày) — <strong style=\"color:#a6ff00;\">{p2:N0}đ/h</strong> (tối)");
+                    lines.Add($"• <strong>{WebUtility.HtmlEncode(tt.Name)}:</strong> {WebUtility.HtmlEncode(BidaPricingUtility.FormatTimeSlotsSummary(ts, tt.BasePrice))}");
                 }
                 reply = $"💰 <strong>Bảng giá giờ chơi tại {WebUtility.HtmlEncode(cfg.ClubName)}:</strong><br/>{string.Join("<br/>", lines)}<br/>" +
                         "<small class=\"text-muted\">* Hội viên Bạc/Vàng/Kim Cương được giảm thêm 5%–15% tự động.</small><br/>" +
@@ -1535,9 +1538,10 @@ namespace QuanLyQuanBida.Controllers
         public IActionResult Privacy() => View();
 
         [AllowAnonymous]
-        public IActionResult AccessDenied()
+        public IActionResult AccessDenied(string? returnUrl = null)
         {
             ViewData["Title"] = "Không có quyền truy cập (403)";
+            ViewBag.DenialInfo = PermissionUtility.DescribeAccessDenial(_context, User, returnUrl);
             return View();
         }
 

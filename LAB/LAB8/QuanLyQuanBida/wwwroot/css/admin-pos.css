@@ -520,6 +520,24 @@ button.text-nowrap,
     border-color: var(--primary-neon) !important;
 }
 
+.btn-outline-warning:hover,
+.btn-outline-warning:focus,
+.btn-outline-warning:focus-visible,
+.btn-outline-warning:active,
+.btn-outline-warning.active {
+    background-color: #eab308 !important;
+    border-color: #eab308 !important;
+    color: #05080c !important;
+}
+
+.btn-outline-warning:hover *,
+.btn-outline-warning:focus *,
+.btn-outline-warning:focus-visible *,
+.btn-outline-warning:active *,
+.btn-outline-warning.active * {
+    color: #05080c !important;
+}
+
 /* Thumbnail danh mục / sản phẩm */
 .thumb-category-wrap {
     width: 54px;

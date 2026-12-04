@@ -1,7 +1,9 @@
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _staffViewDb
 @* ===================================================================================
    LAB 5 (BÀI 1B) — QUẢN LÝ NHÂN VIÊN & PHÂN QUYỀN TÀI KHOẢN (MVC + EF CORE)
    - Dữ liệu: Đọc/ghi trực tiếp bảng Users, Roles, UserRoles (SQL Server)
-   - Phân quyền: Chỉ Admin (AdminOnly)
+   - Phân quyền: Perm_HR_MANAGEMENT (Admin toàn quyền; Manager xếp lịch/chấm công khi bật HR_MANAGEMENT)
    =================================================================================== *@
 @model IEnumerable<QuanLyQuanBida.ViewModels.StaffViewModel>
 @{
@@ -12,6 +14,7 @@
     string searchStr = ViewBag.SearchString as string ?? "";
     string activeTab = ViewBag.ActiveTab as string ?? "dsnhanvien";
     bool isAdmin = User.IsInRole("Admin");
+    bool canViewReports = PermissionUtility.HasPermission(_staffViewDb, User, PermissionUtility.ViewReports);
 }
 
 <div class="container-fluid px-0">
@@ -20,7 +23,14 @@
         <i class="bi bi-geo-alt-fill text-warning me-2"></i>
         <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
         <span class="mx-2 text-muted">/</span>
-        <a asp-controller="Reports" asp-action="Index">Quản trị & Báo cáo</a>
+        @if (canViewReports)
+        {
+            <a asp-controller="Reports" asp-action="Index">Quản trị &amp; Báo cáo</a>
+        }
+        else
+        {
+            <span class="text-muted">Quản trị &amp; Báo cáo</span>
+        }
         <span class="mx-2 text-muted">/</span>
         <span class="text-white fw-semibold">Nhân sự & Phân ca</span>
     </div>

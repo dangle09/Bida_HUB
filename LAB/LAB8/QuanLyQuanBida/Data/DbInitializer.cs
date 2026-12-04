@@ -18,8 +18,16 @@ namespace QuanLyQuanBida.Data
                     ALTER TABLE dbo.AiStates ALTER COLUMN StateValue NVARCHAR(MAX) NOT NULL;
                 IF COL_LENGTH('dbo.AiMessages', 'Content') BETWEEN 1 AND 8000
                     ALTER TABLE dbo.AiMessages ALTER COLUMN Content NVARCHAR(MAX) NOT NULL;
-                IF COL_LENGTH('dbo.LockerRentals', 'Status') BETWEEN 1 AND 48
+                IF COL_LENGTH('dbo.LockerRentals', 'Status') BETWEEN 1 AND 98
                     ALTER TABLE dbo.LockerRentals ALTER COLUMN Status NVARCHAR(50) NOT NULL;
+                IF COL_LENGTH('dbo.Reservations', 'Status') BETWEEN 1 AND 98
+                    ALTER TABLE dbo.Reservations ALTER COLUMN Status NVARCHAR(50) NOT NULL;
+                IF COL_LENGTH('dbo.Categories', 'Image') IS NULL
+                    ALTER TABLE dbo.Categories ADD Image NVARCHAR(255) NULL;
+                IF COL_LENGTH('dbo.GoodsReceipts', 'ReceiptImageUrl') IS NULL
+                    ALTER TABLE dbo.GoodsReceipts ADD ReceiptImageUrl NVARCHAR(500) NULL;
+                IF COL_LENGTH('dbo.PaymentVouchers', 'ReceiptImageUrl') IS NULL
+                    ALTER TABLE dbo.PaymentVouchers ADD ReceiptImageUrl NVARCHAR(500) NULL;
             ");
 
             // Nếu database đã có bảng nền, vẫn chạy đồng bộ & bổ sung dữ liệu mẫu phong phú (idempotent)
@@ -124,7 +132,8 @@ namespace QuanLyQuanBida.Data
             {
                 new() { Name = "Tiền mặt (Cash)", IsActive = true },
                 new() { Name = "Chuyển khoản VietQR", IsActive = true },
-                new() { Name = "Quẹt thẻ POS", IsActive = true }
+                new() { Name = "Quẹt thẻ POS", IsActive = true },
+                new() { Name = Utilities.CustomerCodeUtility.WalletPaymentMethodName, IsActive = true }
             };
             context.PaymentMethods.AddRange(paymentMethods);
 
@@ -178,9 +187,9 @@ namespace QuanLyQuanBida.Data
             // 15. Users: 3 Tài khoản quản lý (Admin, Manager, Cashier - Không tạo tài khoản Waiter)
             var users = new User[]
             {
-                new() { Username = "admin", PasswordHash = HashPassword("giangcc111"), FullName = "Đào Ngọc Giang", Email = "giangadmin@bms.com", PhoneNumber = "0347987360", IsActive = true, CreatedAt = DateTime.Now },
-                new() { Username = "manager", PasswordHash = HashPassword("dangcc111"), FullName = "Lê Nhật Đăng", Email = "manager@boltbilliards.vn", PhoneNumber = "0912334455", IsActive = true, CreatedAt = DateTime.Now },
-                new() { Username = "cashier", PasswordHash = HashPassword("khoacc111"), FullName = "Trần Thị Mai", Email = "cashier@boltbilliards.vn", PhoneNumber = "0977889900", IsActive = true, CreatedAt = DateTime.Now }
+                new() { Username = "admin", PasswordHash = HashPassword("dngiang@123"), FullName = "Đào Ngọc Giang", Email = "giangadmin@bms.com", PhoneNumber = "0347987360", IsActive = true, CreatedAt = DateTime.Now },
+                new() { Username = "manager", PasswordHash = HashPassword("lndang@123"), FullName = "Lê Nhật Đăng", Email = "manager@boltbilliards.vn", PhoneNumber = "0912334455", IsActive = true, CreatedAt = DateTime.Now },
+                new() { Username = "cashier", PasswordHash = HashPassword("ttmai@123"), FullName = "Trần Thị Mai", Email = "cashier@boltbilliards.vn", PhoneNumber = "0977889900", IsActive = true, CreatedAt = DateTime.Now }
             };
             context.Users.AddRange(users);
 
@@ -582,13 +591,13 @@ namespace QuanLyQuanBida.Data
             // Bổ sung đầy đủ 10 nhân sự chuẩn quy tắc phânquyền_tên
             var extraStaff = new (string Username, string Password, string FullName, string Email, string Phone, int RoleId, bool IsActive, int DaysAgo)[]
             {
-                ("manager_hung", "hung1234", "Nguyễn Quốc Hùng", "manager.hung@boltbilliards.vn", "0908112233", managerRoleId, true, 25),
-                ("cashier_linh", "linh1234", "Phạm Thùy Linh", "cashier.linh@boltbilliards.vn", "0932445566", cashierRoleId, true, 22),
-                ("cashier_nam", "nam1234", "Võ Minh Nam", "cashier.nam@boltbilliards.vn", "0919556677", cashierRoleId, true, 18),
-                ("waiter_tuan", "tuan1234", "Hoàng Anh Tuấn", "waiter.tuan@boltbilliards.vn", "0973667788", waiterRoleId, true, 16),
-                ("waiter_huy", "huy1234", "Trần Gia Huy", "waiter.huy@boltbilliards.vn", "0964778899", waiterRoleId, true, 14),
-                ("waiter_vy", "vy1234", "Lê Thảo Vy", "waiter.vy@boltbilliards.vn", "0945889900", waiterRoleId, true, 10),
-                ("waiter_khoa", "khoa1234", "Đỗ Đăng Khoa", "waiter.khoa@boltbilliards.vn", "0981990011", waiterRoleId, false, 30)
+                ("manager_hung", "nqhung@123", "Nguyễn Quốc Hùng", "manager.hung@boltbilliards.vn", "0908112233", managerRoleId, true, 25),
+                ("cashier_linh", "ptlinh@123", "Phạm Thùy Linh", "cashier.linh@boltbilliards.vn", "0932445566", cashierRoleId, true, 22),
+                ("cashier_nam", "vmnam@123", "Võ Minh Nam", "cashier.nam@boltbilliards.vn", "0919556677", cashierRoleId, true, 18),
+                ("waiter_tuan", "hatuan@123", "Hoàng Anh Tuấn", "waiter.tuan@boltbilliards.vn", "0973667788", waiterRoleId, true, 16),
+                ("waiter_huy", "tghuy@123", "Trần Gia Huy", "waiter.huy@boltbilliards.vn", "0964778899", waiterRoleId, true, 14),
+                ("waiter_vy", "ltvy@123", "Lê Thảo Vy", "waiter.vy@boltbilliards.vn", "0945889900", waiterRoleId, true, 10),
+                ("waiter_khoa", "ddkhoa@123", "Đỗ Đăng Khoa", "waiter.khoa@boltbilliards.vn", "0981990011", waiterRoleId, false, 30)
             };
 
             foreach (var s in extraStaff)
@@ -1122,9 +1131,8 @@ namespace QuanLyQuanBida.Data
                 }
                 context.SaveChanges();
 
-                var activeTypeIds = new[] { activeTypes[0].Id, activeTypes[1].Id, activeTypes[2].Id };
                 var currentSlots = context.TimeSlotPrices.ToList();
-                bool needInitSlots = !currentSlots.Any() || activeTypeIds.Any(tid => !currentSlots.Any(s => s.TableTypeId == tid));
+                bool needInitSlots = !currentSlots.Any();
                 if (needInitSlots)
                 {
                     if (currentSlots.Any()) context.TimeSlotPrices.RemoveRange(currentSlots);
@@ -1677,11 +1685,67 @@ namespace QuanLyQuanBida.Data
                 context.SaveChanges();
             }
 
+            // Đảm bảo luôn có phương thức thanh toán thứ 4: Ví thành viên (Wallet) (idempotent cho cả DB cũ)
+            if (!context.PaymentMethods.Any(p => p.Name.Contains("Ví") || p.Name.Contains("Wallet")))
+            {
+                context.PaymentMethods.Add(new PaymentMethod
+                {
+                    Name = Utilities.CustomerCodeUtility.WalletPaymentMethodName,
+                    IsActive = true
+                });
+                context.SaveChanges();
+            }
+
             // Chuẩn hóa tên tài khoản, tách dữ liệu bàn giao ca khỏi Lịch dự kiến & khởi tạo bậc lương nhân viên
             Utilities.StaffOperationsUtility.EnsureCleanStaffAndScheduleData(context);
 
             // Chuẩn hóa mã thẻ VIP theo từng bậc, mã khách vãng lai KHL_, tên cơ thủ mẫu & sắp xếp chuẩn 200 tủ đồ
             Utilities.CustomerCodeUtility.EnsureCustomerAndLockerStandards(context);
+
+            // Đồng bộ mật khẩu 14 tài khoản theo định dạng <họ và tên đệm viết tắt><tên chính>@123 (chạy một lần trên mỗi DB)
+            const string passwordSyncFlag = "STAFF_PASSWORD_FORMAT_123_V1";
+            if (!context.AiStates.Any(a => a.AiSessionId == null && a.StateKey == passwordSyncFlag))
+            {
+                var standardPasswords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["admin_giang"] = "dngiang@123",
+                    ["manager_dang"] = "lndang@123",
+                    ["manager_hung"] = "nqhung@123",
+                    ["manager_khoa"] = "tdkhoa@123",
+                    ["cashier_mai"] = "ttmai@123",
+                    ["cashier_linh"] = "ptlinh@123",
+                    ["cashier_nam"] = "vmnam@123",
+                    ["cashier_long"] = "ptblong@123",
+                    ["waiter_tuan"] = "hatuan@123",
+                    ["waiter_huy"] = "tghuy@123",
+                    ["waiter_vy"] = "ltvy@123",
+                    ["waiter_khoa"] = "ddkhoa@123",
+                    ["waiter_sang"] = "tntsang@123",
+                    ["waiter_tang"] = "httang@123"
+                };
+
+                var targetUsernames = standardPasswords.Keys.ToList();
+                var staffUsers = context.Users
+                    .Where(u => targetUsernames.Contains(u.Username))
+                    .ToList();
+
+                foreach (var u in staffUsers)
+                {
+                    if (standardPasswords.TryGetValue(u.Username, out var rawPassword))
+                    {
+                        u.PasswordHash = HashPassword(rawPassword);
+                    }
+                }
+
+                context.AiStates.Add(new AiState
+                {
+                    AiSessionId = null,
+                    StateKey = passwordSyncFlag,
+                    StateValue = DateTime.Now.ToString("O"),
+                    UpdatedAt = DateTime.Now
+                });
+                context.SaveChanges();
+            }
         }
 
         // HÀM BĂM MẬT KHẨU SHA256 (Khắc phục góp ý thầy chấm về mật khẩu thô)

@@ -12,6 +12,7 @@ namespace QuanLyQuanBida.Models
         public DateTime CreatedAt { get; set; }
         public string ExpensePurpose { get; set; } = string.Empty;
         public string? Notes { get; set; }
+        public string? ReceiptImageUrl { get; set; }
 
         // HÀM KHỞI TẠO
         public PaymentVoucher() { }

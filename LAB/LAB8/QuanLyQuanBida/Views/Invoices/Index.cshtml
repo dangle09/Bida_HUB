@@ -74,6 +74,10 @@
                     <div class="min-w-0">
                         <p class="kpi-label text-truncate">Tổng doanh thu đã thu</p>
                         <div class="kpi-value text-white text-nowrap">@Model.TotalRevenue.ToString("N0") <small class="fs-6 text-muted fw-normal">đ</small></div>
+                        @if (Model.WalletTopUpTotal > 0)
+                        {
+                            <div class="text-muted" style="font-size: 0.7rem;">Nạp ví thu hộ: @Model.WalletTopUpTotal.ToString("N0")đ (chưa tính DT)</div>
+                        }
                     </div>
                 </div>
             </div>
@@ -110,6 +114,10 @@
                     <div class="min-w-0">
                         <p class="kpi-label text-truncate">Chuyển khoản VietQR</p>
                         <div class="kpi-value text-white text-nowrap">@Model.TransferTotal.ToString("N0") <small class="text-muted fw-normal" style="font-size: 0.78rem;">(@qrPct%)</small></div>
+                        @if (Model.WalletTotal > 0 || Model.CardTotal > 0)
+                        {
+                            <div class="text-muted" style="font-size: 0.7rem;">Ví HV: <strong style="color:#c084fc;">@Model.WalletTotal.ToString("N0")đ</strong> • Thẻ: @Model.CardTotal.ToString("N0")đ</div>
+                        }
                     </div>
                 </div>
             </div>
@@ -140,6 +148,7 @@
                         <option value="">Tất cả thanh toán</option>
                         <option value="qr" selected="@(methodKey == "qr" ? "selected" : null)">Chuyển khoản VietQR</option>
                         <option value="cash" selected="@(methodKey == "cash" ? "selected" : null)">Tiền mặt</option>
+                        <option value="wallet" selected="@(methodKey == "wallet" ? "selected" : null)">Ví thành viên (Wallet)</option>
                         <option value="card" selected="@(methodKey == "card" ? "selected" : null)">Quẹt thẻ POS</option>
                     </select>
                 </div>
@@ -258,6 +267,10 @@
                                     else if (inv.PaymentMethodKey == "cash")
                                     {
                                         <span class="badge bg-dark text-warning border border-warning">Tiền mặt</span>
+                                    }
+                                    else if (inv.PaymentMethodKey == "wallet")
+                                    {
+                                        <span class="badge bg-dark border" style="color: #c084fc; border-color: #a855f7 !important;">Ví HV</span>
                                     }
                                     else if (inv.PaymentMethodKey == "card")
                                     {
@@ -457,14 +470,14 @@
                                 <span id="createCustMatchBadge" class="badge bg-black border border-info text-info font-monospace" style="font-size: 0.68rem;">Đầy đủ @Model.Customers.Count mục</span>
                             </div>
                             <input type="text" id="createCustSearch" class="form-control form-control-bolt form-control-sm mb-1" placeholder="Gõ tên, SĐT, mã thẻ hoặc tên hạng VIP để lọc nhanh..." autocomplete="off" oninput="window.filterBoltSelect(this.value, 'createCustomerSelect', 'createCustMatchBadge', true)" />
-                            <select name="customerId" id="createCustomerSelect" class="form-select form-select-bolt">
+                            <select name="customerId" id="createCustomerSelect" class="form-select form-select-bolt" onchange="validateCreateWalletPayment()">
                                 @if (officialCusts.Any())
                                 {
                                     <optgroup label="🌟 HỘI VIÊN CHÍNH THỨC (@officialCusts.Count — Hạng cao &amp; Điểm cao lên đầu)">
                                         @foreach (var c in officialCusts)
                                         {
                                             Model.CustomerTierDict.TryGetValue(c.MembershipTierId, out var tierObj);
-                                            <option value="@c.Id" data-search="@DropdownSortUtility.FormatCustomerSearchAttr(c, tierObj)">@DropdownSortUtility.FormatCustomerOptionLabel(c, tierObj)</option>
+                                            <option value="@c.Id" data-official="true" data-balance="@c.AccountBalance.ToString("0")" data-search="@DropdownSortUtility.FormatCustomerSearchAttr(c, tierObj)">@DropdownSortUtility.FormatCustomerOptionLabel(c, tierObj) • Ví @c.AccountBalance.ToString("N0")đ</option>
                                         }
                                     </optgroup>
                                 }
@@ -473,7 +486,7 @@
                                     <optgroup label="🚶 KHÁCH VÃNG LAI / ĐẶT BÀN (@walkInCusts.Count — Mới nhất lên đầu)">
                                         @foreach (var c in walkInCusts)
                                         {
-                                            <option value="@c.Id" data-search="@DropdownSortUtility.FormatCustomerSearchAttr(c, null)">@DropdownSortUtility.FormatCustomerOptionLabel(c, null)</option>
+                                            <option value="@c.Id" data-official="false" data-balance="0" data-search="@DropdownSortUtility.FormatCustomerSearchAttr(c, null)">@DropdownSortUtility.FormatCustomerOptionLabel(c, null)</option>
                                         }
                                     </optgroup>
                                 }
@@ -508,14 +521,15 @@
                         </div>
                         <div class="col-md-3" id="createPmGroup">
                             <label class="form-label small fw-bold text-uppercase text-muted">Phương thức TT</label>
-                            <select name="paymentMethodId" class="form-select form-select-bolt">
+                            <select name="paymentMethodId" id="createPmSelect" class="form-select form-select-bolt" onchange="validateCreateWalletPayment()">
                                 @foreach (var pm in Model.PaymentMethods)
                                 {
-                                    <option value="@pm.Id">@pm.Name</option>
+                                    <option value="@pm.Id" data-is-wallet="@(CustomerCodeUtility.IsWalletPaymentMethodName(pm.Name) ? "true" : "false")">@pm.Name</option>
                                 }
                             </select>
                         </div>
                     </div>
+                    <div id="createWalletWarnBox" class="alert alert-danger py-1 px-2 small mb-3 d-none" style="font-size: 0.76rem;"></div>
 
                     <div class="modal-summary-box d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="small text-muted">
@@ -528,7 +542,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Hủy bỏ</button>
-                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4">
+                    <button type="submit" id="btnSubmitCreateInv" class="btn btn-bolt-neon btn-sm px-4">
                         <i class="bi bi-check-circle-fill me-1"></i>Xác nhận Tạo Hóa Đơn
                     </button>
                 </div>
@@ -664,11 +678,41 @@
             document.getElementById('createFnbPreview').textContent = fnb.toLocaleString('vi-VN') + ' đ';
             document.getElementById('createTablePreview').textContent = tblAmt.toLocaleString('vi-VN') + ' đ';
             document.getElementById('createGrandPreview').textContent = grand.toLocaleString('vi-VN') + ' đ';
+            window._createInvGrandTotal = grand;
+            validateCreateWalletPayment();
+        }
+
+        function validateCreateWalletPayment() {
+            const payNow = document.getElementById('createPayNow')?.value === 'true';
+            const pmSel = document.getElementById('createPmSelect');
+            const pmOpt = pmSel?.options[pmSel.selectedIndex];
+            const isWallet = payNow && pmOpt?.dataset?.isWallet === 'true';
+            const custSel = document.getElementById('createCustomerSelect');
+            const custOpt = custSel?.options[custSel.selectedIndex];
+            const isOfficial = custOpt?.dataset?.official === 'true';
+            const bal = Number(custOpt?.dataset?.balance || '0');
+            const due = Number(window._createInvGrandTotal || 0);
+            const warn = document.getElementById('createWalletWarnBox');
+            const submitBtn = document.getElementById('btnSubmitCreateInv');
+
+            if (isWallet && (!isOfficial || bal < due)) {
+                if (warn) {
+                    warn.textContent = !isOfficial
+                        ? 'Khách vãng lai chưa có Ví thành viên. Vui lòng chọn Hội viên chính thức hoặc đổi sang Tiền mặt / VietQR / Quẹt thẻ!'
+                        : `Số dư Ví (${bal.toLocaleString('vi-VN')}đ) không đủ thanh toán ${due.toLocaleString('vi-VN')}đ!`;
+                    warn.classList.remove('d-none');
+                }
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                if (warn) warn.classList.add('d-none');
+                if (submitBtn) submitBtn.disabled = false;
+            }
         }
 
         function togglePayMethodSelect() {
             const payNow = document.getElementById('createPayNow').value === 'true';
             document.getElementById('createPmGroup').style.opacity = payNow ? '1' : '0.4';
+            validateCreateWalletPayment();
         }
 
         document.addEventListener('DOMContentLoaded', function () {

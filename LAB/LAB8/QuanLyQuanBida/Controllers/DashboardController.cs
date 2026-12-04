@@ -90,7 +90,8 @@ namespace QuanLyQuanBida.Controllers
             }).ToList();
 
             var paidInvoices = invoices.Where(i => i.Status == "Đã thanh toán").ToList();
-            var paidIds = paidInvoices.Select(i => i.Id).ToHashSet();
+            var earnedPaidInvoices = paidInvoices.Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode)).ToList();
+            var paidIds = earnedPaidInvoices.Select(i => i.Id).ToHashSet();
             var payByInvoice = invoicePayments.GroupBy(p => p.InvoiceId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.PaymentTime).First());
             DateTime EffectivePaidAt(Models.Invoice i) => payByInvoice.TryGetValue(i.Id, out var pay) ? pay.PaymentTime : (i.EndTime ?? i.StartTime);
 
@@ -183,7 +184,7 @@ namespace QuanLyQuanBida.Controllers
 
             // Top 7 hội viên VIP tích điểm (chỉ tính Hội viên chính thức)
             var officialMembers = customers.Where(DropdownSortUtility.IsOfficialMember).ToList();
-            var spendByCust = paidInvoices.GroupBy(i => i.CustomerId)
+            var spendByCust = earnedPaidInvoices.GroupBy(i => i.CustomerId)
                 .ToDictionary(g => g.Key, g => new { Total = g.Sum(x => x.TotalPayment), Count = g.Count() });
             var topCustomers = officialMembers.Take(7).Select(c => new CustomerRowViewModel
             {
@@ -197,20 +198,20 @@ namespace QuanLyQuanBida.Controllers
                 InvoiceCount = spendByCust.ContainsKey(c.Id) ? spendByCust[c.Id].Count : 0
             }).ToList();
 
-            decimal todayPaidRevenue = paidInvoices.Where(i => EffectivePaidAt(i).Date == today).Sum(i => i.TotalPayment);
+            decimal todayPaidRevenue = earnedPaidInvoices.Where(i => EffectivePaidAt(i).Date == today).Sum(i => i.TotalPayment);
             decimal ownShiftRevenue = isShiftOwned
-                ? (activeShiftSummary.CashSales + activeShiftSummary.VietQrSales + activeShiftSummary.CardSales)
+                ? (activeShiftSummary.CashSales + activeShiftSummary.VietQrSales + activeShiftSummary.CardSales + activeShiftSummary.WalletSales)
                 : 0m;
 
             var vm = new DashboardOverviewViewModel
             {
                 // Phân quyền dữ liệu ngay từ Server:
-                // - Admin hoặc có VIEW_REPORTS: thấy Tổng doanh thu CLB, Hôm nay (theo ngày thanh toán), Tổng chi phí
+                // - Admin hoặc có VIEW_REPORTS: thấy Tổng doanh thu CLB (đã loại trừ phiếu thu hộ nạp ví NAPVI- để không trùng khi tiêu dùng bằng Ví), Hôm nay, Tổng chi phí (loại trừ PC-HC- hoàn quỹ)
                 // - Manager (không có VIEW_REPORTS): ẩn tổng doanh thu & chi phí CLB
                 // - Cashier: chỉ thấy số liệu ca trực của bản thân
-                TotalRevenue = canViewReports ? paidInvoices.Sum(i => i.TotalPayment) : 0m,
+                TotalRevenue = canViewReports ? earnedPaidInvoices.Sum(i => i.TotalPayment) : 0m,
                 TodayRevenue = canViewReports ? todayPaidRevenue : ownShiftRevenue,
-                TotalExpenses = canViewReports ? vouchers.Sum(v => v.Amount) : 0m,
+                TotalExpenses = canViewReports ? vouchers.Where(v => !v.Code.StartsWith("PC-HC-", StringComparison.OrdinalIgnoreCase)).Sum(v => v.Amount) : 0m,
                 PlayingTables = tables.Count(t => t.Status == "Đang chơi"),
                 TotalTables = tables.Count,
                 PaidInvoicesCount = paidInvoices.Count,

@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyQuanBida.Data;
@@ -22,10 +24,12 @@ namespace QuanLyQuanBida.Controllers
     public class InventoryController : Controller
     {
         private readonly QuanLyQuanBidaContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public InventoryController(QuanLyQuanBidaContext context)
+        public InventoryController(QuanLyQuanBidaContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
         public async Task<IActionResult> Index(string? searchString, string? status, int? quickImportId = null, string tab = "tonkho")
@@ -116,7 +120,8 @@ namespace QuanLyQuanBida.Controllers
                     ImportDate = r.ImportDate,
                     TotalImportAmount = r.TotalImportAmount,
                     ItemsSummary = summary,
-                    LineCount = lines.Count
+                    LineCount = lines.Count,
+                    ReceiptImageUrl = r.ReceiptImageUrl
                 };
             }).ToList();
 
@@ -156,7 +161,8 @@ namespace QuanLyQuanBida.Controllers
             bool createPaymentVoucher = false,
             int? serviceItemId = null,
             int? quantity = null,
-            decimal? importPrice = null)
+            decimal? importPrice = null,
+            IFormFile? receiptImage = null)
         {
             var rawLines = new List<(int ItemId, int Qty, decimal Price)>();
             if (serviceItemIds != null && serviceItemIds.Length > 0)
@@ -199,6 +205,13 @@ namespace QuanLyQuanBida.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var vatRes = await BidaPricingUtility.SaveUploadedImageAsync(receiptImage, _env.WebRootPath, "uploads/invoices", "vat_nk", maxSizeMb: 10);
+            if (!vatRes.Ok)
+            {
+                TempData["ErrorMessage"] = vatRes.ErrorMessage;
+                return RedirectToAction(nameof(Index));
+            }
+
             int userId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 1;
             var now = DateTime.Now;
             string code = $"PN-{now:yyMM}-{now:HHmmss}";
@@ -214,7 +227,8 @@ namespace QuanLyQuanBida.Controllers
                 UserId = userId,
                 Code = ValidationUtility.Truncate(code, 20),
                 ImportDate = now,
-                TotalImportAmount = total
+                TotalImportAmount = total,
+                ReceiptImageUrl = vatRes.RelativePath
             };
             _context.GoodsReceipts.Add(receipt);
             await _context.SaveChangesAsync();
@@ -292,7 +306,8 @@ namespace QuanLyQuanBida.Controllers
                     Amount = total,
                     CreatedAt = now,
                     ExpensePurpose = ValidationUtility.Truncate($"Chi nhập kho phiếu {receipt.Code} ({supplier.Name})", 255),
-                    Notes = ValidationUtility.Truncate(string.Join(", ", descParts), 255)
+                    Notes = ValidationUtility.Truncate(string.Join(", ", descParts), 255),
+                    ReceiptImageUrl = vatRes.RelativePath
                 });
             }
 

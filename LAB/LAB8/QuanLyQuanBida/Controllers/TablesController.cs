@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using QuanLyQuanBida.Data;
+using QuanLyQuanBida.Hubs;
 using QuanLyQuanBida.Models;
 using QuanLyQuanBida.Utilities;
 using QuanLyQuanBida.ViewModels;
@@ -14,18 +16,19 @@ using System.Threading.Tasks;
 namespace QuanLyQuanBida.Controllers
 {
     // ===================================================================================
-    // CONTROLLER: QUẢN LÝ HÀNG HÓA - QUẢN LÝ 20 BÀN BIDA & BIỂU PHÍ 2 KHUNG GIỜ
-    // - Đồng bộ 100% SQL Server: BilliardTables (20 bàn), TimeSlotPrices (2 khung/loại bàn), TableEquipments (20 bàn)
-    // - Khi chỉnh sửa giờ hoặc giá ở đây -> Sơ đồ bàn POS tự động tính tiền theo khung giờ mới!
+    // CONTROLLER: QUẢN LÝ HÀNG HÓA - QUẢN LÝ 20 BÀN BIDA & BIỂU PHÍ KHUNG GIỜ
+    // - Đồng bộ 100% SQL Server & SignalR sang Sơ đồ bàn POS, Web Vãng Lai & AI Trợ lý!
     // ===================================================================================
     [Authorize(Policy = "AdminOrManager")]
     public class TablesController : Controller
     {
         private readonly QuanLyQuanBidaContext _context;
+        private readonly IHubContext<BidaHub> _hub;
 
-        public TablesController(QuanLyQuanBidaContext context)
+        public TablesController(QuanLyQuanBidaContext context, IHubContext<BidaHub> hub)
         {
             _context = context;
+            _hub = hub;
         }
 
         public async Task<IActionResult> Index(int? areaId, string? tab = null)
@@ -75,6 +78,7 @@ namespace QuanLyQuanBida.Controllers
                 TimeSlots = slots.Select(s => new TimeSlotRowViewModel
                 {
                     Id = s.Id,
+                    TableTypeId = s.TableTypeId,
                     TableTypeName = typeDict.ContainsKey(s.TableTypeId) ? typeDict[s.TableTypeId].Name : $"Loại #{s.TableTypeId}",
                     SlotStartTime = s.SlotStartTime,
                     SlotEndTime = s.SlotEndTime,
@@ -148,42 +152,36 @@ namespace QuanLyQuanBida.Controllers
             return View(vm);
         }
 
-        // POST: /Tables/UpdateTimeSlot — Sửa khung giờ & đơn giá cho Khung 1 / Khung 2 (lưu thẳng SQL Server, đồng bộ ngay sang POS)
+        // POST: /Tables/CreateTimeSlot — Thêm mới khung giờ & đơn giá
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateTimeSlot(int tableTypeId, string startTime, string endTime, decimal slotPrice)
+        {
+            var (ok, msg) = await BidaPricingUtility.CreateTimeSlotAsync(_context, tableTypeId, startTime, endTime, slotPrice);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Thêm khung giờ giá", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index), new { tab = "banggia" });
+        }
+
+        // POST: /Tables/UpdateTimeSlot — Sửa khung giờ & đơn giá (lưu thẳng SQL Server, đồng bộ ngay sang POS)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateTimeSlot(int id, string startTime, string endTime, decimal slotPrice)
         {
-            var slot = await _context.TimeSlotPrices.FindAsync(id);
-            if (slot == null)
-            {
-                TempData["ErrorMessage"] = "Không tìm thấy khung giờ cần cập nhật.";
-                return RedirectToAction(nameof(Index));
-            }
+            var (ok, msg) = await BidaPricingUtility.UpdateTimeSlotAsync(_context, id, startTime, endTime, slotPrice);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Cập nhật khung giờ giá", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index), new { tab = "banggia" });
+        }
 
-            if (!TimeSpan.TryParse(startTime, out var tsStart) || !TimeSpan.TryParse(endTime, out var tsEnd) || slotPrice < 0)
-            {
-                TempData["ErrorMessage"] = "Giờ bắt đầu, giờ kết thúc hoặc đơn giá không hợp lệ.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            slot.SlotStartTime = tsStart;
-            slot.SlotEndTime = tsEnd;
-            slot.SlotPrice = slotPrice;
-
-            // Nếu là khung đầu tiên của loại bàn, đồng bộ BasePrice cho TableType
-            var firstSlot = await _context.TimeSlotPrices
-                .Where(s => s.TableTypeId == slot.TableTypeId)
-                .OrderBy(s => s.Id)
-                .FirstOrDefaultAsync();
-            if (firstSlot != null && firstSlot.Id == slot.Id)
-            {
-                var tt = await _context.TableTypes.FindAsync(slot.TableTypeId);
-                if (tt != null) tt.BasePrice = slotPrice;
-            }
-
-            await _context.SaveChangesAsync();
-            var tType = await _context.TableTypes.FindAsync(slot.TableTypeId);
-            TempData["SuccessMessage"] = $"Đã cập nhật khung giờ {tsStart:hh\\:mm} – {tsEnd:hh\\:mm} ({slotPrice:N0} đ/giờ) cho {tType?.Name}. Sơ đồ bàn POS đã tự động áp dụng biểu phí mới!";
+        // POST: /Tables/DeleteTimeSlot — Xóa khung giờ tính giá
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteTimeSlot(int id)
+        {
+            var (ok, msg) = await BidaPricingUtility.DeleteTimeSlotAsync(_context, id);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Xóa khung giờ giá", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
             return RedirectToAction(nameof(Index), new { tab = "banggia" });
         }
 
@@ -191,41 +189,30 @@ namespace QuanLyQuanBida.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateTable(string code, string name, int tableAreaId, int tableTypeId)
         {
-            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
-            {
-                TempData["ErrorMessage"] = "Vui lòng nhập đầy đủ mã bàn và tên bàn.";
-                return RedirectToAction(nameof(Index));
-            }
+            var (ok, msg, _) = await BidaPricingUtility.CreateTableAsync(_context, code, name, tableAreaId, tableTypeId);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Thêm bàn mới", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index), new { tab = "dsban" });
+        }
 
-            var normCode = code.Trim().ToUpper();
-            if (await _context.BilliardTables.AnyAsync(t => t.Code == normCode))
-            {
-                TempData["ErrorMessage"] = $"Mã bàn '{normCode}' đã tồn tại.";
-                return RedirectToAction(nameof(Index));
-            }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateTable(int id, string code, string name, int tableAreaId, int tableTypeId)
+        {
+            var (ok, msg) = await BidaPricingUtility.UpdateTableAsync(_context, id, code, name, tableAreaId, tableTypeId);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Cập nhật bàn", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index), new { tab = "dsban" });
+        }
 
-            var newTable = new BilliardTable
-            {
-                Code = normCode,
-                Name = name.Trim(),
-                TableAreaId = tableAreaId,
-                TableTypeId = tableTypeId,
-                Status = "Trống"
-            };
-            _context.BilliardTables.Add(newTable);
-            await _context.SaveChangesAsync();
-
-            _context.TableEquipments.Add(new TableEquipment
-            {
-                BilliardTableId = newTable.Id,
-                Name = "Bộ bi Aramith Pro Cup + Đèn LED 3 chao + Cơ CLB tiêu chuẩn",
-                Quantity = 1,
-                Status = "Hoạt động tốt"
-            });
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = $"Đã thêm bàn mới '{newTable.Name}' ({normCode}) và thiết bị đi kèm.";
-            return RedirectToAction(nameof(Index));
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteTable(int id)
+        {
+            var (ok, msg) = await BidaPricingUtility.DeleteTableAsync(_context, id);
+            if (ok) await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Xóa bàn", message = msg });
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index), new { tab = "dsban" });
         }
 
         [HttpPost]

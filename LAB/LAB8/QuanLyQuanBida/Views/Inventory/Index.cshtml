@@ -16,7 +16,14 @@
         <i class="bi bi-geo-alt-fill text-warning me-2"></i>
         <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
         <span class="mx-2 text-muted">/</span>
-        <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        }
+        else
+        {
+            <span class="text-muted">Quản lý hàng hóa</span>
+        }
         <span class="mx-2 text-muted">/</span>
         <span class="text-white fw-semibold">Kho & Nhập hàng</span>
     </div>
@@ -246,6 +253,7 @@
                                 <th class="text-nowrap" style="width: 160px;">NGƯỜI LẬP</th>
                                 <th>CHI TIẾT HÀNG HÓA</th>
                                 <th class="text-end text-nowrap" style="width: 130px;">TỔNG TIỀN</th>
+                                <th class="text-center text-nowrap" style="width: 130px;">CHỨNG TỪ VAT</th>
                                 <th class="text-center pe-3 text-nowrap" style="width: 120px;">TRẠNG THÁI</th>
                             </tr>
                         </thead>
@@ -267,6 +275,24 @@
                                         else
                                         {
                                             <span class="text-muted font-monospace fw-normal" title="Chỉ Admin hoặc người trực tiếp lập phiếu mới xem được tổng tiền">*** Đã bảo mật</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-nowrap">
+                                        @if (!string.IsNullOrWhiteSpace(r.ReceiptImageUrl))
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-info btn-sm py-0 px-2 text-nowrap"
+                                                    style="border-radius: 2px;"
+                                                    data-url="/@r.ReceiptImageUrl.TrimStart('/')"
+                                                    data-code="@r.Code"
+                                                    data-subtitle="@r.SupplierName • @r.ImportDate.ToString("dd/MM/yyyy HH:mm")"
+                                                    onclick="window.showVatReceiptModal(this)">
+                                                <i class="bi bi-file-earmark-image me-1"></i>Xem chứng từ
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">—</span>
                                         }
                                     </td>
                                     <td class="text-center pe-3 text-nowrap"><span class="badge bg-success text-dark fw-bold">ĐÃ NHẬP KHO</span></td>
@@ -380,7 +406,7 @@
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form asp-action="ImportStock" method="post" id="importStockForm">
+            <form asp-action="ImportStock" method="post" id="importStockForm" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <div class="modal-body">
                     <div class="form-section-title"><i class="bi bi-building text-info"></i> 1. Nhà cung cấp &amp; Đồng bộ tài chính</div>
@@ -402,6 +428,14 @@
                                 </label>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="mb-3 p-2 px-3 bg-black bg-opacity-50 border border-secondary border-opacity-50" style="border-radius: 2px;">
+                        <label class="form-label small fw-bold text-uppercase text-info mb-1">
+                            <i class="bi bi-file-earmark-image me-1"></i>Ảnh hóa đơn VAT / Chứng từ đính kèm
+                        </label>
+                        <input type="file" name="receiptImage" accept="image/*" class="form-control form-control-sm form-control-bolt" />
+                        <div class="form-text text-muted mb-0" style="font-size: 0.72rem;">Đính kèm ảnh chụp hóa đơn VAT đầu vào / phiếu giao hàng từ nhà cung cấp (JPG, PNG, WEBP — tối đa 10MB).</div>
                     </div>
 
                     <div class="form-section-title d-flex flex-wrap justify-content-between align-items-center gap-2">

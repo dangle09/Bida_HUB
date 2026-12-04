@@ -1,725 +1,2539 @@
-﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+﻿USE [master]
+GO
+/****** Object:  Database [QuanLyQuanBida]    Script Date: 12/04/2026 ******/
+IF DB_ID(N'QuanLyQuanBida') IS NOT NULL
 BEGIN
-    CREATE TABLE [__EFMigrationsHistory] (
-        [MigrationId] nvarchar(150) NOT NULL,
-        [ProductVersion] nvarchar(32) NOT NULL,
-        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
-    );
-END;
+    ALTER DATABASE [QuanLyQuanBida] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE [QuanLyQuanBida];
+END
+GO
+CREATE DATABASE [QuanLyQuanBida]
+GO
+ALTER DATABASE [QuanLyQuanBida] SET READ_COMMITTED_SNAPSHOT ON
+GO
+ALTER DATABASE [QuanLyQuanBida] SET RECOVERY SIMPLE
+GO
+USE [QuanLyQuanBida]
+GO
+/****** Object:  Table [dbo].[__EFMigrationsHistory]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[__EFMigrationsHistory](
+	[MigrationId] [nvarchar](150) NOT NULL,
+	[ProductVersion] [nvarchar](32) NOT NULL,
+ CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY CLUSTERED 
+(
+	[MigrationId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ActivityLogs]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ActivityLogs](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Action] [nvarchar](50) NOT NULL,
+	[TableName] [nvarchar](50) NULL,
+	[RecordId] [int] NULL,
+	[Description] [nvarchar](255) NULL,
+	[IpAddress] [nvarchar](45) NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_ActivityLogs] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AiMessages]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AiMessages](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[AiSessionId] [int] NOT NULL,
+	[Role] [nvarchar](20) NOT NULL,
+	[Content] [nvarchar](max) NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_AiMessages] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AiSessions]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AiSessions](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NULL,
+	[CustomerId] [int] NULL,
+	[SessionKey] [nvarchar](50) NOT NULL,
+	[Title] [nvarchar](100) NOT NULL,
+	[StartedAt] [datetime2](7) NOT NULL,
+	[LastActiveAt] [datetime2](7) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+ CONSTRAINT [PK_AiSessions] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AiStates]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AiStates](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[AiSessionId] [int] NULL,
+	[StateKey] [nvarchar](100) NOT NULL,
+	[StateValue] [nvarchar](max) NOT NULL,
+	[UpdatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_AiStates] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[BilliardTables]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[BilliardTables](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TableAreaId] [int] NOT NULL,
+	[TableTypeId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_BilliardTables] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Categories]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Categories](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[Image] [nvarchar](255) NULL,
+ CONSTRAINT [PK_Categories] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CustomerCues]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CustomerCues](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[CueBrand] [nvarchar](100) NULL,
+	[ShaftType] [nvarchar](100) NULL,
+	[ReceivedDate] [datetime2](7) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_CustomerCues] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Customers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Customers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[MembershipTierId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[FullName] [nvarchar](100) NOT NULL,
+	[PhoneNumber] [nvarchar](15) NOT NULL,
+	[AccumulatedPoints] [int] NOT NULL,
+	[AccountBalance] [decimal](18, 2) NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_Customers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ExpenseTypes]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ExpenseTypes](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[Description] [nvarchar](255) NULL,
+ CONSTRAINT [PK_ExpenseTypes] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[GoodsReceiptDetails]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[GoodsReceiptDetails](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[GoodsReceiptId] [int] NOT NULL,
+	[ServiceItemId] [int] NOT NULL,
+	[Quantity] [int] NOT NULL,
+	[ImportPrice] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_GoodsReceiptDetails] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[GoodsReceipts]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[GoodsReceipts](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[SupplierId] [int] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[ImportDate] [datetime2](7) NOT NULL,
+	[TotalImportAmount] [decimal](18, 2) NOT NULL,
+	[ReceiptImageUrl] [nvarchar](500) NULL,
+ CONSTRAINT [PK_GoodsReceipts] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Inventories]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Inventories](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[ServiceItemId] [int] NOT NULL,
+	[StockQuantity] [int] NOT NULL,
+	[ReorderLevel] [int] NOT NULL,
+ CONSTRAINT [PK_Inventories] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[InventoryAudits]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[InventoryAudits](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[AuditDate] [datetime2](7) NOT NULL,
+	[Notes] [nvarchar](255) NULL,
+ CONSTRAINT [PK_InventoryAudits] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[InvoiceDetails]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[InvoiceDetails](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[InvoiceId] [int] NOT NULL,
+	[ServiceItemId] [int] NOT NULL,
+	[Quantity] [int] NOT NULL,
+	[UnitPrice] [decimal](18, 2) NOT NULL,
+	[TotalAmount] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_InvoiceDetails] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[InvoicePayments]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[InvoicePayments](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[InvoiceId] [int] NOT NULL,
+	[PaymentMethodId] [int] NOT NULL,
+	[Amount] [decimal](18, 2) NOT NULL,
+	[PaymentTime] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_InvoicePayments] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Invoices]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Invoices](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[BilliardTableId] [int] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[PromotionId] [int] NULL,
+	[InvoiceCode] [nvarchar](20) NOT NULL,
+	[StartTime] [datetime2](7) NOT NULL,
+	[EndTime] [datetime2](7) NULL,
+	[TableAmount] [decimal](18, 2) NOT NULL,
+	[ServiceAmount] [decimal](18, 2) NOT NULL,
+	[DiscountAmount] [decimal](18, 2) NOT NULL,
+	[TotalPayment] [decimal](18, 2) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_Invoices] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LockerRentals]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LockerRentals](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[LockerId] [int] NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[StartDate] [datetime2](7) NOT NULL,
+	[EndDate] [datetime2](7) NOT NULL,
+	[MonthlyRent] [decimal](18, 2) NOT NULL,
+	[Deposit] [decimal](18, 2) NOT NULL,
+	[Status] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_LockerRentals] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Lockers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Lockers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[LockerNumber] [nvarchar](20) NOT NULL,
+	[Area] [nvarchar](50) NULL,
+	[Status] [nvarchar](20) NOT NULL,
+	[MonthlyRent] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_Lockers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Matches]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Matches](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TournamentId] [int] NOT NULL,
+	[BilliardTableId] [int] NOT NULL,
+	[RoundName] [nvarchar](50) NOT NULL,
+	[Player1Id] [int] NOT NULL,
+	[Player2Id] [int] NOT NULL,
+	[ScorePlayer1] [int] NULL,
+	[ScorePlayer2] [int] NULL,
+	[WinnerId] [int] NULL,
+	[MatchTime] [datetime2](7) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_Matches] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[MembershipTiers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[MembershipTiers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[MinPoints] [int] NOT NULL,
+	[DiscountRate] [decimal](5, 2) NOT NULL,
+	[Description] [nvarchar](255) NULL,
+ CONSTRAINT [PK_MembershipTiers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PaymentMethods]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PaymentMethods](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+ CONSTRAINT [PK_PaymentMethods] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PaymentVouchers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PaymentVouchers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[ExpenseTypeId] [int] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Amount] [decimal](18, 2) NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+	[ExpensePurpose] [nvarchar](255) NOT NULL,
+	[Notes] [nvarchar](255) NULL,
+	[ReceiptImageUrl] [nvarchar](500) NULL,
+ CONSTRAINT [PK_PaymentVouchers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Payrolls]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Payrolls](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[SalaryMonth] [int] NOT NULL,
+	[SalaryYear] [int] NOT NULL,
+	[TotalHours] [decimal](6, 2) NOT NULL,
+	[BaseSalary] [decimal](18, 2) NOT NULL,
+	[Allowance] [decimal](18, 2) NOT NULL,
+	[Bonus] [decimal](18, 2) NOT NULL,
+	[Penalty] [decimal](18, 2) NOT NULL,
+	[NetSalary] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_Payrolls] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Permissions]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Permissions](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[Module] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_Permissions] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PointTransactions]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PointTransactions](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[TransactionType] [nvarchar](20) NOT NULL,
+	[Points] [int] NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+	[Notes] [nvarchar](255) NULL,
+ CONSTRAINT [PK_PointTransactions] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Promotions]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Promotions](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[DiscountPercent] [decimal](5, 2) NULL,
+	[DiscountAmount] [decimal](18, 2) NULL,
+	[StartDate] [datetime2](7) NOT NULL,
+	[EndDate] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_Promotions] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Reservations]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Reservations](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[BilliardTableId] [int] NOT NULL,
+	[ArrivalTime] [datetime2](7) NOT NULL,
+	[GuestCount] [int] NOT NULL,
+	[Deposit] [decimal](18, 2) NOT NULL,
+	[Status] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_Reservations] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[RolePermissions]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[RolePermissions](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[RoleId] [int] NOT NULL,
+	[PermissionId] [int] NOT NULL,
+ CONSTRAINT [PK_RolePermissions] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Roles]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Roles](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[Description] [nvarchar](255) NULL,
+ CONSTRAINT [PK_Roles] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ServiceItems]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ServiceItems](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[CategoryId] [int] NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[Unit] [nvarchar](20) NOT NULL,
+	[UnitPrice] [decimal](18, 2) NOT NULL,
+	[Image] [nvarchar](255) NULL,
+	[IsActive] [bit] NOT NULL,
+ CONSTRAINT [PK_ServiceItems] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Shifts]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Shifts](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[StartTime] [time](7) NOT NULL,
+	[EndTime] [time](7) NOT NULL,
+	[HourlyRate] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_Shifts] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Suppliers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Suppliers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[PhoneNumber] [nvarchar](15) NOT NULL,
+	[Address] [nvarchar](200) NULL,
+ CONSTRAINT [PK_Suppliers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TableAreas]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TableAreas](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](20) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+ CONSTRAINT [PK_TableAreas] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TableEquipments]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TableEquipments](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[BilliardTableId] [int] NOT NULL,
+	[Name] [nvarchar](100) NOT NULL,
+	[Quantity] [int] NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_TableEquipments] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TableMaintenances]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TableMaintenances](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[BilliardTableId] [int] NOT NULL,
+	[MaintenanceType] [nvarchar](100) NOT NULL,
+	[Cost] [decimal](18, 2) NOT NULL,
+	[MaintenanceDate] [datetime2](7) NOT NULL,
+	[PerformedBy] [nvarchar](100) NULL,
+	[Notes] [nvarchar](255) NULL,
+ CONSTRAINT [PK_TableMaintenances] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TableTransfers]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TableTransfers](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[InvoiceId] [int] NOT NULL,
+	[FromTableId] [int] NOT NULL,
+	[ToTableId] [int] NOT NULL,
+	[TransferTime] [datetime2](7) NOT NULL,
+	[Notes] [nvarchar](255) NULL,
+ CONSTRAINT [PK_TableTransfers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TableTypes]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TableTypes](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+	[BasePrice] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_TableTypes] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Timekeepings]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Timekeepings](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[WorkDate] [datetime2](7) NOT NULL,
+	[CheckInTime] [datetime2](7) NOT NULL,
+	[CheckOutTime] [datetime2](7) NULL,
+	[WorkHours] [decimal](4, 2) NULL,
+	[LateMinutes] [int] NULL,
+	[EarlyLeaveMinutes] [int] NULL,
+ CONSTRAINT [PK_Timekeepings] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TimeSlotPrices]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TimeSlotPrices](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TableTypeId] [int] NOT NULL,
+	[SlotStartTime] [time](7) NOT NULL,
+	[SlotEndTime] [time](7) NOT NULL,
+	[SlotPrice] [decimal](18, 2) NOT NULL,
+ CONSTRAINT [PK_TimeSlotPrices] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TournamentParticipants]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TournamentParticipants](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TournamentId] [int] NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[SeedNumber] [int] NULL,
+	[RegisteredDate] [datetime2](7) NOT NULL,
+	[FinalRank] [int] NULL,
+ CONSTRAINT [PK_TournamentParticipants] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Tournaments]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Tournaments](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TournamentName] [nvarchar](100) NOT NULL,
+	[StartDate] [datetime2](7) NOT NULL,
+	[EndDate] [datetime2](7) NOT NULL,
+	[EntryFee] [decimal](18, 2) NOT NULL,
+	[TotalPrize] [decimal](18, 2) NOT NULL,
+	[Status] [nvarchar](20) NOT NULL,
+ CONSTRAINT [PK_Tournaments] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[UserRoles]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[UserRoles](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[RoleId] [int] NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_UserRoles] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Users]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Users](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Username] [nvarchar](50) NOT NULL,
+	[PasswordHash] [nvarchar](255) NOT NULL,
+	[FullName] [nvarchar](100) NOT NULL,
+	[Email] [nvarchar](100) NULL,
+	[PhoneNumber] [nvarchar](15) NULL,
+	[Avatar] [nvarchar](255) NULL,
+	[IsActive] [bit] NOT NULL,
+	[CreatedAt] [datetime2](7) NOT NULL,
+ CONSTRAINT [PK_Users] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[WorkSchedules]    Script Date: 12/04/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[WorkSchedules](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [int] NOT NULL,
+	[ShiftId] [int] NOT NULL,
+	[WorkDate] [datetime2](7) NOT NULL,
+	[Notes] [nvarchar](255) NULL,
+ CONSTRAINT [PK_WorkSchedules] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+INSERT [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261111155220_InitialCreateWithAiSessionsMessagesStates', N'10.0.0')
+GO
+SET IDENTITY_INSERT [dbo].[ActivityLogs] ON
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1, 1, N'LOGIN', N'Users', 1, N'Quản trị viên đăng nhập vào hệ thống', N'192.168.1.10', CAST(N'2026-11-11T22:52:45.6917581' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (2, 3, N'OPEN_TABLE', N'Invoices', 1, N'Mở Bàn 01 tính giờ cho khách Đào Ngọc Giang', N'192.168.1.15', CAST(N'2026-11-11T22:52:45.6917728' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (3, 1, N'IMPORT_STOCK', N'GoodsReceipts', 1, N'Nhập kho phiếu PN-2611-005 từ Tổng Kho F&B Miền Nam', N'192.168.1.28', CAST(N'2026-11-18T02:05:46.3754341' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (4, 3, N'UPDATE_MENU', N'ServiceItems', 1, N'Cập nhật giá bán & đồng bộ tồn kho 23 món Thực đơn F&B', N'192.168.1.22', CAST(N'2026-11-18T08:05:46.3876720' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (5, 2, N'PAY_INVOICE', N'Invoices', 1, N'Thanh toán hóa đơn HD-2611-005 qua VietQR (Bàn VIP 01)', N'192.168.1.15', CAST(N'2026-11-18T15:05:46.3911168' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (6, 1, N'CREATE_STAFF', N'Users', 1, N'Phân quyền vai trò Cashier & Waiter cho đội ngũ ca chiều tối', N'192.168.1.14', CAST(N'2026-11-18T16:05:46.3932370' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (7, 3, N'AUDIT_STOCK', N'Inventories', 1, N'Kiểm kê kho phát hiện 4 mặt hàng dưới định mức an toàn', N'192.168.1.12', CAST(N'2026-11-18T18:05:46.3941207' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (8, 2, N'PAY_INVOICE', N'Invoices', 1, N'Thanh toán hóa đơn HD-2611-009 qua Quẹt thẻ POS', N'192.168.1.11', CAST(N'2026-11-18T19:05:46.3951900' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (9, 1, N'IMPORT_STOCK', N'GoodsReceipts', 6, N'Nhập kho +12 Lon ''RedBull Thái Ướp Lạnh'' (Phiếu PN-2611-220136 - 150,000đ)', N'::1', CAST(N'2026-11-18T22:01:37.0817966' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (10, 1, N'IMPORT_STOCK', N'GoodsReceipts', 7, N'Nhập kho +24 Cây ''Cơ Bida Fury Carbon Pro'' (Phiếu PN-2611-220203 - 46,800,000đ)', N'::1', CAST(N'2026-11-18T22:02:03.2948118' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (18, 1, N'PAY_INVOICE', N'Invoices', 21, N'POS thanh toán HD-2611-021 (Bàn 03 (Lỗ Pool)) tổng 180,000đ', N'::1', CAST(N'2026-11-26T18:00:14.9028022' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (40, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Đào Ngọc Giang (200,000đ - VietQR) -> HĐ LG01-001-0900', NULL, CAST(N'2026-11-26T09:00:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (41, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Trần Quốc Bảo (200,000đ - Tiền mặt) -> HĐ LG01-003-0907', NULL, CAST(N'2026-11-26T09:07:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (42, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Phạm Trần Bạch Long (200,000đ - VietQR) -> HĐ LG01-004-0914', NULL, CAST(N'2026-11-26T09:14:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (43, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Nguyễn Hoàng Nam (200,000đ - Tiền mặt) -> HĐ LG01-002-0921', NULL, CAST(N'2026-11-26T09:21:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (44, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Hoàng Minh Tuấn (200,000đ - VietQR) -> HĐ LG01-005-0928', NULL, CAST(N'2026-11-26T09:28:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (45, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Nguyễn Đình Trọng (200,000đ - Tiền mặt) -> HĐ LG01-006-0935', NULL, CAST(N'2026-11-26T09:35:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (46, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Nguyễn Văn Năm (Chú Năm) (200,000đ - VietQR) -> HĐ LG01-007-0942', NULL, CAST(N'2026-11-26T09:42:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (47, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Trương Đăng Khoa (200,000đ - Tiền mặt) -> HĐ LG01-008-0949', NULL, CAST(N'2026-11-26T09:49:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (48, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Bùi Đức Thắng (200,000đ - VietQR) -> HĐ LG01-009-0956', NULL, CAST(N'2026-11-26T09:56:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (49, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Đỗ Hải Đăng (200,000đ - Tiền mặt) -> HĐ LG01-010-1003', NULL, CAST(N'2026-11-26T10:03:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (50, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Vũ Đình Khang (200,000đ - VietQR) -> HĐ LG01-011-1010', NULL, CAST(N'2026-11-26T10:10:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (51, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Trần Quang Huy (200,000đ - Tiền mặt) -> HĐ LG01-012-1017', NULL, CAST(N'2026-11-26T10:17:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (52, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Lê Thanh Sơn (200,000đ - VietQR) -> HĐ LG01-013-1024', NULL, CAST(N'2026-11-26T10:24:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (53, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Ngô Trí Dũng (200,000đ - Tiền mặt) -> HĐ LG01-014-1031', NULL, CAST(N'2026-11-26T10:31:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (54, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Hoàng Văn Cường (200,000đ - VietQR) -> HĐ LG01-015-1038', NULL, CAST(N'2026-11-26T10:38:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (55, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Huỳnh Đình Toàn (200,000đ - Tiền mặt) -> HĐ LG01-016-1045', NULL, CAST(N'2026-11-26T10:45:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (56, 2, N'CREATE_TOURNAMENT', NULL, NULL, N'Tạo mùa giải sadsadaddasd (Tối đa 40 cơ thủ, lệ phí 200,000đ)', NULL, CAST(N'2026-11-26T19:29:24.0411513' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (57, 1, N'CHECKIN_BOOKING', N'Reservations', 2, N'Check-in đơn đặt #2 -> Mở Bàn 20 (VIP 3 Băng) (Bill HD-2611-048, Cọc 100,000đ)', N'::1', CAST(N'2026-11-26T19:39:14.5944246' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (58, 1, N'OPEN_TABLE', N'Invoices', 67, N'POS Mở Bàn 06 (Lỗ Pool) (HĐ HD-2611-049)', N'::1', CAST(N'2026-11-26T19:39:49.1793047' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (59, 1, N'POS_ORDER', N'Invoices', 20, N'Gọi +1 Lon ''RedBull Thái Ướp Lạnh'' cho Bàn 02 (Lỗ Pool) (HD-2611-020)', N'::1', CAST(N'2026-11-26T19:42:28.9591588' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (60, 1, N'PAY_INVOICE', N'Invoices', 67, N'POS thanh toán HD-2611-049 (Bàn 06 (Lỗ Pool)) tổng 2,700đ', N'::1', CAST(N'2026-11-26T19:42:57.7354675' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (61, 1, N'PAY_INVOICE', N'Invoices', 19, N'POS thanh toán HD-2611-019 (Bàn 01 (Lỗ Pool)) tổng 263,700đ', N'::1', CAST(N'2026-11-26T19:43:00.1980194' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (62, 1, N'PAY_INVOICE', N'Invoices', 20, N'POS thanh toán HD-2611-020 (Bàn 02 (Lỗ Pool)) tổng 306,700đ', N'::1', CAST(N'2026-11-26T19:43:01.6469985' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (63, 1, N'PAY_INVOICE', N'Invoices', 22, N'POS thanh toán HD-2611-022 (Bàn 05 (Lỗ Pool)) tổng 269,050đ', N'::1', CAST(N'2026-11-26T19:43:03.8088228' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (64, 1, N'PAY_INVOICE', N'Invoices', 23, N'POS thanh toán HD-2611-023 (Bàn 07 (Lỗ Pool)) tổng 348,000đ', N'::1', CAST(N'2026-11-26T19:43:05.8600174' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (65, 1, N'PAY_INVOICE', N'Invoices', 24, N'POS thanh toán HD-2611-024 (Bàn 08 (Lỗ Pool)) tổng 286,450đ', N'::1', CAST(N'2026-11-26T19:43:07.8509968' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (66, 1, N'TRANSFER_TABLE', N'TableTransfers', 31, N'Chuyển HD-2611-031: Bàn 19 (VIP 3 Băng) -> Bàn 01 (Lỗ Pool)', N'::1', CAST(N'2026-11-26T19:43:19.5879027' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (67, 1, N'CANCEL_INVOICE', N'Invoices', 31, N'Hủy hóa đơn HD-2611-031 và hoàn trả tồn kho (1 dòng hàng)', N'::1', CAST(N'2026-11-26T19:43:55.0578179' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (68, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Đào Ngọc Giang (100,000đ - VietQR) -> HĐ LG02-001-1000', NULL, CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (69, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Nguyễn Hoàng Nam (100,000đ - Tiền mặt) -> HĐ LG02-002-1011', NULL, CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (70, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Trần Quốc Bảo (100,000đ - VietQR) -> HĐ LG02-003-1022', NULL, CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (78, 1, N'PAY_INVOICE', N'Invoices', 72, N'POS thanh toán HD-2611-054 (Bàn 01 (Lỗ Pool)) tổng 100,000đ', N'::1', CAST(N'2026-11-26T20:09:40.8044190' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (79, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Đào Ngọc Giang (100,000đ - VietQR) -> HĐ LG02-001-999C', NULL, CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (80, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Nguyễn Hoàng Nam (100,000đ - Tiền mặt) -> HĐ LG02-002-EE9E', NULL, CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (81, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Trần Quốc Bảo (100,000đ - VietQR) -> HĐ LG02-003-0DE2', NULL, CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (82, 1, N'DELETE_TOURNAMENT', NULL, NULL, N'Xóa giải đấu sadsadaddasd (#4)', NULL, CAST(N'2026-11-26T20:18:18.5589750' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (86, 1, N'WEB_TOURNAMENT', N'TournamentParticipants', 1, N'Cơ thủ dasdadsa (0984322332) đăng ký giải ''Giải Bida Lỗ Open CLB Mùa Đông 2026'' (Seed #18, Hạng E (Chạm 6), )', N'::1', CAST(N'2026-11-26T20:21:10.8689203' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (87, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: dasdadsa (200,000đ - VietQR) -> HĐ LG01-168-2021', NULL, CAST(N'2026-11-26T20:21:10.8744949' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (92, 1, N'OPEN_TABLE', N'Invoices', 79, N'POS Mở Bàn 02 (Lỗ Pool) - Khách: Khách vãng lai (HĐ HD-2611-058)', N'::1', CAST(N'2026-11-26T20:59:12.4532820' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (93, 1, N'PAY_INVOICE', N'Invoices', 79, N'POS thanh toán HD-2611-058 (Bàn 02 (Lỗ Pool)) tổng 1,000đ', N'::1', CAST(N'2026-11-26T20:59:25.4292719' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (94, 1, N'PAY_INVOICE', N'Invoices', 25, N'POS thanh toán HD-2611-025 (Bàn 09 (Lỗ Pool)) tổng 434,400đ', N'::1', CAST(N'2026-11-26T21:07:32.8557769' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (95, 1, N'WEB_BOOKING', N'Reservations', 0, N'Khách vua trò chơi (0942333233) đặt Bàn 02 (Lỗ Pool) lúc 22:15 26/11 (4 người)', N'::1', CAST(N'2026-11-26T21:16:02.6025603' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (96, 1, N'CHECKIN_BOOKING', N'Reservations', 4, N'Check-in đơn đặt #4 -> Mở Bàn 02 (Lỗ Pool) (Bill HD-2611-059, Cọc 0đ)', N'::1', CAST(N'2026-11-26T21:17:16.1393491' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (97, 1, N'WEB_BOOKING', N'Reservations', 0, N'Khách vua trò chơi (0942333233) đặt Bàn 03 (Lỗ Pool) lúc 22:22 26/11 (2 người)', N'::1', CAST(N'2026-11-26T21:22:42.8771854' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (102, 1, N'CANCEL_BOOKING', N'Reservations', 5, N'Hủy lịch đặt bàn #5', N'::1', CAST(N'2026-11-26T21:45:08.2491604' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (103, 1, N'MANUAL_BOOKING', N'Reservations', 8, N'Đặt bàn thủ công (Hotline): Bàn 03 (Lỗ Pool) cho dasddas (HL214815) lúc 22:17 26/11', N'::1', CAST(N'2026-11-26T21:48:15.5775470' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (104, 1, N'CANCEL_BOOKING', N'Reservations', 8, N'Hủy lịch đặt bàn #8', N'::1', CAST(N'2026-11-26T21:48:53.5116991' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (105, 1, N'MANUAL_BOOKING', N'Reservations', 9, N'Đặt bàn thủ công (Hotline): Bàn 03 (Lỗ Pool) cho dasdad (HL214908) lúc 22:19 26/11', N'::1', CAST(N'2026-11-26T21:49:08.2536476' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (106, 1, N'HANDOVER_SHIFT', N'Shifts', 2, N'Bàn giao Ca Chiều Tối cho Lê Nhật Đăng (Quản lý Cơ sở) (Tiền két khai báo: 3,892,000đ)', N'::1', CAST(N'2026-11-26T21:54:47.1553223' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (108, 1, N'CANCEL_BOOKING', N'Reservations', 10, N'Hủy lịch đặt bàn #10', N'::1', CAST(N'2026-11-26T22:09:46.0291400' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (109, 1, N'CANCEL_BOOKING', N'Reservations', 9, N'Hủy lịch đặt bàn #9', N'::1', CAST(N'2026-11-26T22:12:53.4830878' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (110, 1, N'MANUAL_BOOKING', N'Reservations', 11, N'Đặt bàn thủ công (Hotline): Bàn 03 (Lỗ Pool) cho fdsf (HL221319) lúc 22:43 26/11', N'::1', CAST(N'2026-11-26T22:13:19.3684262' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (111, 1, N'CANCEL_BOOKING', N'Reservations', 11, N'Hủy lịch đặt bàn #11', N'::1', CAST(N'2026-11-26T22:13:27.2798132' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (112, 1, N'MANUAL_BOOKING', N'Reservations', 12, N'Đặt bàn thủ công (Hotline): Bàn 03 (Lỗ Pool) cho dasdad (HL221335) lúc 22:43 26/11', N'::1', CAST(N'2026-11-26T22:13:35.3788901' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (113, 1, N'CANCEL_BOOKING', N'Reservations', 12, N'Hủy lịch đặt bàn #12', N'::1', CAST(N'2026-11-26T22:13:48.0771198' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (114, 1, N'WEB_BOOKING', N'Reservations', 0, N'Khách dasdasddad (0565434533) đặt Bàn 01 (Lỗ Pool) lúc 23:13 26/11 (2 người)', N'::1', CAST(N'2026-11-26T22:14:05.9286080' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (115, 1, N'CANCEL_BOOKING', N'Reservations', 13, N'Hủy lịch đặt bàn #13', N'::1', CAST(N'2026-11-26T22:14:20.2258063' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (116, 1, N'OPEN_TABLE', N'Invoices', 81, N'POS Mở Bàn 03 (Lỗ Pool) - Khách: Khách vãng lai (HĐ HD-2611-060)', N'::1', CAST(N'2026-11-26T22:15:22.8076301' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (117, 1, N'PAY_INVOICE', N'Invoices', 81, N'POS thanh toán HD-2611-060 (Bàn 03 (Lỗ Pool)) tổng 1,000đ', N'::1', CAST(N'2026-11-26T22:15:30.3258373' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (141, 2, N'HANDOVER_SHIFT', N'Shifts', 3, N'Bàn giao Ca Đêm: Lê Nhật Đăng -> Đào Ngọc Pro (Két thực đếm: 3,893,000đ / HT: 3,893,000đ)', N'::1', CAST(N'2026-11-26T23:43:35.5204179' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (162, 1, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T01:06:45.2074669' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (163, 1, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang chốt Ca Sáng: Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T01:17:59.2939762' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (164, 3, N'OPEN_POS_SHIFT', N'Shifts', 2, N'Trần Thị Mai mở Ca Tối với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T01:20:07.9004987' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (165, 3, N'PAY_INVOICE', N'Invoices', 80, N'POS thanh toán HD-2611-059 (Bàn 02 (Lỗ Pool)) tổng 279,000đ', N'::1', CAST(N'2026-11-27T01:20:27.3564671' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (166, 3, N'PAY_INVOICE', N'Invoices', 27, N'POS thanh toán HD-2611-027 (Bàn 11 (Carom Phăng)) tổng 837,200đ', N'::1', CAST(N'2026-11-27T01:20:29.9610997' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (167, 3, N'PAY_INVOICE', N'Invoices', 28, N'POS thanh toán HD-2611-028 (Bàn 12 (Carom Phăng)) tổng 725,800đ', N'::1', CAST(N'2026-11-27T01:20:31.2997976' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (168, 3, N'PAY_INVOICE', N'Invoices', 29, N'POS thanh toán HD-2611-029 (Bàn 14 (Carom Phăng)) tổng 732,800đ', N'::1', CAST(N'2026-11-27T01:20:33.2327871' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (169, 3, N'PAY_INVOICE', N'Invoices', 30, N'POS thanh toán HD-2611-030 (Bàn 16 (Carom Phăng)) tổng 780,900đ', N'::1', CAST(N'2026-11-27T01:20:34.6408366' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (170, 3, N'PAY_INVOICE', N'Invoices', 26, N'POS thanh toán HD-2611-026 (Bàn 18 (VIP 3 Băng)) tổng 1,100,500đ', N'::1', CAST(N'2026-11-27T01:20:36.5294376' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (171, 3, N'PAY_INVOICE', N'Invoices', 2, N'POS thanh toán HD-2611-002 (Bàn 17 (VIP 3 Băng)) tổng 40,096,250đ', N'::1', CAST(N'2026-11-27T01:20:37.8284055' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (172, 3, N'PAY_INVOICE', N'Invoices', 66, N'POS thanh toán HD-2611-048 (Bàn 20 (VIP 3 Băng)) tổng 508,400đ', N'::1', CAST(N'2026-11-27T01:20:39.4877747' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (175, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang kết hộ Trần Thị Mai chốt Ca Tối: Thực đếm 46,060,850đ / Lý thuyết 46,060,850đ (Khớp két)', N'::1', CAST(N'2026-11-27T02:35:46.9923277' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (176, 1, N'OPEN_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang mở Ca Tối với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T02:36:00.6549921' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (177, 1, N'OPEN_TABLE', N'Invoices', 95, N'POS Mở Bàn 02 (Lỗ Pool) - Khách: Vua (HĐ HD-2611-061)', N'::1', CAST(N'2026-11-27T02:36:10.1697081' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (178, 1, N'POS_ORDER', N'Invoices', 95, N'Gọi +11 Ly ''Cà Phê Muối Đặc Sản'' cho Bàn 02 (Lỗ Pool) (HD-2611-061)', N'::1', CAST(N'2026-11-27T02:36:14.9844754' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (179, 1, N'PAY_INVOICE', N'Invoices', 95, N'POS thanh toán HD-2611-061 (Bàn 02 (Lỗ Pool)) tổng 309,000đ', N'::1', CAST(N'2026-11-27T02:36:17.8649339' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (180, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang chốt Ca Tối: Thực đếm 1,309,000đ / Lý thuyết 1,309,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T02:46:01.4964656' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (245, 1, N'WEB_BOOKING', N'Reservations', 40, N'Web Khách tạo đơn #40 (vua trò chơi - 0942333233) Bàn 01 (Lỗ Pool) lúc 05:15 27/11 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-11-27T04:16:07.5066622' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (246, 1, N'VERIFY_DEPOSIT', N'Reservations', 40, N'Xác nhận cọc thật 50,000đ (VietQR Online • QR-BIDA40-041653) cho đơn #40 - vua trò chơi tại Bàn 01 (Lỗ Pool)', N'127.0.0.1', CAST(N'2026-11-27T04:16:53.2181287' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (247, 1, N'OPEN_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang mở Ca Tối với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T04:17:03.4692669' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (248, 1, N'NO_SHOW_AUTO_CANCEL', N'Reservations', 40, N'Quá giờ giữ bàn #40 (Bàn 01 (Lỗ Pool) - vua trò chơi): Tịch thu cọc 50,000đ -> Doanh thu phí hủy cọc (COC-2711-0040). Lý do: Demo giả lập quá giờ 20 phút', N'127.0.0.1', CAST(N'2026-11-27T04:17:18.2413645' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (262, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang chốt Ca Tối: Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T12:37:13.3721899' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (263, 1, N'IMPORT_STOCK', N'GoodsReceipts', 8, N'Nhập kho +24 Lon ''RedBull Thái Ướp Lạnh'' (Phiếu PN-2611-125749 - 300,000đ)', N'::1', CAST(N'2026-11-27T12:57:49.8628528' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (264, 3, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Trần Thị Mai mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T13:13:46.1786287' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (265, 3, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Trần Thị Mai chốt Ca Sáng: Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T13:13:50.2875881' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (287, 3, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Trần Thị Mai mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T13:50:49.5143510' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (288, 1, N'OPEN_TABLE', N'Invoices', 117, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: adads (HĐ HD-2611-063)', N'::1', CAST(N'2026-11-27T13:54:51.3718365' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (289, 1, N'POS_ORDER', N'Invoices', 117, N'Gọi +1 Lon ''Bia Tiger Bạc 330ml'' cho Bàn 01 (Lỗ Pool) (HD-2611-063)', N'::1', CAST(N'2026-11-27T13:54:58.3898584' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (290, 3, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Trần Thị Mai chốt Ca Sáng: Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T13:55:10.7572008' AS DateTime2))
+GO
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (291, 2, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Lê Nhật Đăng mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T13:55:15.6417118' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (292, 2, N'PAY_INVOICE', N'Invoices', 117, N'POS thanh toán HD-2611-063 (Bàn 01 (Lỗ Pool)): Tổng bill 26,000đ', N'::1', CAST(N'2026-11-27T13:55:24.5009829' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (293, 2, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Lê Nhật Đăng chốt Ca Sáng: Thực đếm 46,086,850đ / Lý thuyết 46,086,850đ (Khớp két)', N'::1', CAST(N'2026-11-27T13:55:42.8770433' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (294, 3, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Trần Thị Mai mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T13:56:38.6746210' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (295, 3, N'OPEN_TABLE', N'Invoices', 118, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: drfasdff (HĐ HD-2611-064)', N'::1', CAST(N'2026-11-27T13:56:42.2418885' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (296, 3, N'POS_ORDER', N'Invoices', 118, N'Gọi +1 Chai ''Bia Corona Extra Chai'' cho Bàn 01 (Lỗ Pool) (HD-2611-064)', N'::1', CAST(N'2026-11-27T13:56:48.3013504' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (297, 2, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Lê Nhật Đăng kết hộ Trần Thị Mai chốt Ca Sáng: Thực đếm 1,309,000đ / Lý thuyết 1,309,000đ (Khớp két)', N'::1', CAST(N'2026-11-27T13:56:56.2767925' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (298, 2, N'OPEN_POS_SHIFT', N'Shifts', 1, N'Lê Nhật Đăng mở Ca Sáng với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-27T13:56:58.0764829' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (299, 2, N'PAY_INVOICE', N'Invoices', 118, N'POS thanh toán HD-2611-064 (Bàn 01 (Lỗ Pool)): Tổng bill 39,000đ', N'::1', CAST(N'2026-11-27T13:57:01.2741962' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (300, 1, N'PAY_INVOICE', N'Invoices', 118, N'Thanh toán hóa đơn HD-2611-064 số tiền 38,900 đ', N'::1', CAST(N'2026-11-27T13:57:39.7871059' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (301, 1, N'PAY_INVOICE', N'Invoices', 117, N'Thanh toán hóa đơn HD-2611-063 số tiền 25,800 đ', N'::1', CAST(N'2026-11-27T15:23:27.1556795' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (302, 1, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang kết hộ Lê Nhật Đăng chốt Ca Sáng: Thực đếm 1,064,700đ / Lý thuyết 1,064,700đ (Khớp két)', N'::1', CAST(N'2026-11-27T15:25:03.6478458' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (363, 1, N'UPDATE_SETTINGS', N'AiStates', 1, N'Cập nhật cấu hình hệ thống: BOLT BILLIARDS CLUB • VietQR MB 0347987360', N'::1', CAST(N'2026-11-27T17:41:42.9188015' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (477, 1, N'UPDATE_SETTINGS', N'AiStates', 1, N'Cập nhật cấu hình hệ thống: BOLT BILLIARDS CLUB • VietQR MB 0347987360', N'::1', CAST(N'2026-11-27T22:45:52.6215518' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (478, 1, N'UPDATE_SETTINGS', N'AiStates', 1, N'Cập nhật cấu hình hệ thống: BOLT BILLIARDS CLUB • VietQR MB 0347987360', N'::1', CAST(N'2026-11-27T22:55:14.3865545' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (506, 1, N'WEB_TOURNAMENT', N'TournamentParticipants', 1, N'Cơ thủ Đào Ngọc Pro (0942333233) đăng ký giải ''Giải Bida Lỗ Open CLB Mùa Đông 2026'' (Seed #19, Hạng E (Chạm 6), )', N'::1', CAST(N'2026-11-27T23:55:51.2568932' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (543, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Đào Ngọc Pro (200,000đ - Tiền mặt) -> HĐ LG01-299-0040', NULL, CAST(N'2026-11-28T00:40:06.2261480' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (544, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Lê Thanh Sơn (200,000đ - Tiền mặt) -> HĐ LG01-013-0040', NULL, CAST(N'2026-11-28T00:40:15.9953050' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (545, 1, N'EDIT_TOURNAMENT_PLAYER', N'Customers', 13, N'Sửa cơ thủ giải #1: [VIPBRZ_01] Lê Thanh Sơn (0907888999)', NULL, CAST(N'2026-11-28T00:40:52.2952465' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (546, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Solo Cùng Kiện Tướng Làng Cơ: Nguyễn Văn An (100,000đ - Tiền mặt) -> HĐ LG02-167-0042', NULL, CAST(N'2026-11-28T00:42:26.4520600' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (580, 1, N'WEB_TOURNAMENT', N'TournamentParticipants', 1, N'Cơ thủ vua trò chơi (0942333233) đăng ký giải ''Giải Bida Lỗ Open CLB Mùa Đông 2026'' (Seed #20, Hạng E (Chạm 6), )', N'::1', CAST(N'2026-11-28T01:07:05.0290630' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (581, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: vua trò chơi (200,000đ - VietQR) -> HĐ LG01-331-0107', NULL, CAST(N'2026-11-28T01:07:05.0375799' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (582, 1, N'WEB_TOURNAMENT', N'TournamentParticipants', 1, N'Cơ thủ Hoàng Văn Cơ (0853431323) đăng ký giải ''Giải Bida Lỗ Open CLB Mùa Đông 2026'' (Seed #21, Hạng E (Chạm 6), )', N'::1', CAST(N'2026-11-28T01:09:35.7804430' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (583, 1, N'WEB_BOOKING', N'Reservations', 85, N'Web Khách tạo đơn #85 (Nguyễn Văn Ba - 0994442222) Bàn 19 (VIP 3 Băng) lúc 02:12 28/11 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-11-28T01:13:09.8367033' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (584, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Hoàng Văn Cơ (200,000đ - Tiền mặt) -> HĐ LG01-332-0151', NULL, CAST(N'2026-11-28T01:51:22.1248259' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (585, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Đông 2026: Phan Thanh Huy (200,000đ - Tiền mặt) -> HĐ LG01-017-0151', NULL, CAST(N'2026-11-28T01:51:33.8708015' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (659, 1, N'WEB_TOURNAMENT', N'TournamentParticipants', 1, N'Cơ thủ Test (KHL_2803380029 • 0942333645) đăng ký giải ''Giải Bida Lỗ Open CLB Mùa Đông 2026'' (Seed #23, Tiền mặt tại quầy)', N'::1', CAST(N'2026-11-28T03:38:00.0597920' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (706, 1, N'EDIT_TOURNAMENT_RULES', NULL, NULL, N'Cập nhật bộ luật riêng cho giải Giải Bida Lỗ Open CLB Mùa Đông 2026', NULL, CAST(N'2026-11-28T03:57:54.2652837' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (707, 1, N'EDIT_TOURNAMENT_RULES', NULL, NULL, N'Cập nhật bộ luật riêng cho giải Giải Solo Cùng Kiện Tướng Làng Cơ', NULL, CAST(N'2026-11-28T03:58:45.6302881' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (708, 1, N'REMOVE_PENDING_PARTICIPANT', N'TournamentParticipants', 1, N'Xóa cơ thủ chờ thanh toán [KHL_2803380029] Test khỏi giải Giải Bida Lỗ Open CLB Mùa Đông 2026', NULL, CAST(N'2026-11-28T03:59:37.6923841' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (732, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] [Bolt AI Tournament Engine] Đã đồng bộ 11 cặp đấu tại Vòng Loại (BO1) kèm phân tích Win Rate %!', NULL, CAST(N'2026-11-28T04:12:58.4207386' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (733, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] [Bolt AI Tournament Engine] Đã đồng bộ 11 cặp đấu tại Vòng Loại (BO1) kèm phân tích Win Rate %!', NULL, CAST(N'2026-11-28T04:13:40.1522275' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (734, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] [Bolt AI Tournament Engine] Đã đồng bộ 11 cặp đấu tại Vòng Loại (BO1) kèm phân tích Win Rate %!', NULL, CAST(N'2026-11-28T04:13:53.7969557' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (735, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 11 trận tại Vòng Loại (BO1).', NULL, CAST(N'2026-11-28T04:15:34.2820158' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (792, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 6 trận tại Vòng 1/8 (BO3).', NULL, CAST(N'2026-11-28T04:31:57.3221937' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (793, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Bida Lỗ Open CLB Mùa Đông 2026] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 3 trận tại Tứ Kết (BO3).', NULL, CAST(N'2026-11-28T04:33:11.4293173' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (794, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Solo Cùng Kiện Tướng Làng Cơ] [Bolt AI Tournament Engine] Đã đồng bộ 4 cặp đấu tại Solo Kiện Tướng (BO3) kèm phân tích Win Rate %!', NULL, CAST(N'2026-11-28T04:36:37.3829585' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (795, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Solo Cùng Kiện Tướng Làng Cơ] [Bolt AI Tournament Engine] Đã đồng bộ 8 cặp đấu tại Solo Kiện Tướng (BO3) kèm phân tích Win Rate %!', NULL, CAST(N'2026-11-28T04:37:40.4160394' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (833, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Solo Cùng Kiện Tướng Làng Cơ] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 4 trận tại Solo Kiện Tướng (BO3).', NULL, CAST(N'2026-11-28T04:47:04.0403815' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (834, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Solo Cùng Kiện Tướng Làng Cơ] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 4 trận tại Solo Kiện Tướng (BO3).', NULL, CAST(N'2026-11-28T04:47:17.3090891' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (865, 1, N'AI_TOURNAMENT_DRAW', NULL, NULL, N'[Giải Solo Cùng Kiện Tướng Làng Cơ] Đã cập nhật dự báo tỷ lệ thắng AI (Bolt AI Tournament Engine) cho 4 trận tại Solo Kiện Tướng (BO3).', NULL, CAST(N'2026-11-28T04:57:20.2132501' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (866, 1, N'EXTEND_LOCKER', N'Invoices', 275, N'Gia hạn tủ TU-001 +1 tháng (Đào Ngọc Giang) (TU-26112814570117 - Chuyển khoản VietQR: 150,000đ)', NULL, CAST(N'2026-11-28T14:57:01.1503531' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (867, 1, N'EXTEND_LOCKER', N'Invoices', 276, N'Gia hạn tủ TU-002 +1 tháng (Phạm Trần Bạch Long) (TU-26112815045359 - Chuyển khoản VietQR: 150,000đ)', NULL, CAST(N'2026-11-28T15:04:53.3522437' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (948, 1, N'CREATE_TOURNAMENT', NULL, NULL, N'Tạo giải GIẢI BIDA LỖ OPEN CLB MÙA XUÂN 2027 (40 suất, phí 200,000đ)', NULL, CAST(N'2026-11-28T16:37:36.4228950' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (949, 1, N'EDIT_TOURNAMENT', NULL, NULL, N'Sửa giải Giải Bida Lỗ Open CLB Mùa Xuân 2027 -> Đang mở đăng ký (Tối đa 40 suất)', NULL, CAST(N'2026-11-28T16:38:21.8903167' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (950, 1, N'EDIT_TOURNAMENT', NULL, NULL, N'Sửa giải Giải Bida Lỗ Open CLB Mùa Xuân 2027 -> Đang mở đăng ký (Tối đa 40 suất)', NULL, CAST(N'2026-11-28T16:39:03.3706925' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1170, 3, N'OPEN_POS_SHIFT', N'Shifts', 2, N'Trần Thị Mai mở Ca Tối với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-28T20:01:41.6958554' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1226, 3, N'OPEN_POS_SHIFT', N'Shifts', 2, N'Trần Thị Mai mở Ca Tối với quỹ đầu ca 1,000,000đ', N'::1', CAST(N'2026-11-28T20:10:55.6022172' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1350, 1, N'UPDATE_SETTINGS', N'AiStates', 1, N'Cập nhật cấu hình hệ thống: BOLT BILLIARDS CLUB • VietQR MB 0347987360', N'::1', CAST(N'2026-11-29T00:56:54.5637745' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1351, 1, N'UPDATE_SETTINGS', N'AiStates', 1, N'Cập nhật cấu hình hệ thống: BOLT BILLIARDS CLUB • VietQR MB 0347987360', N'::1', CAST(N'2026-11-29T01:13:03.4404558' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1618, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 2, N'⚠️ [Cảnh báo ngoài lịch] Quản trị viên Đào Ngọc Giang vừa mở Ca đột xuất lúc 02:44 (29/11/2026) với quỹ đầu ca 1,000,000 đ.', N'::1', CAST(N'2026-11-29T02:44:54.8892942' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1619, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang chốt Ca Tối (Đột xuất 02:44): Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-11-29T02:45:47.2726274' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1816, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 2, N'⚠️ [Cảnh báo ngoài lịch] Quản trị viên Đào Ngọc Giang vừa mở Ca đột xuất lúc 17:45 (02/12/2026) với quỹ đầu ca 1,000,000 đ.', N'::1', CAST(N'2026-12-02T17:45:03.3024004' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1817, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang chốt Ca Tối (Đột xuất 17:45): Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-12-02T17:45:56.3427785' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1818, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 2, N'🚨 [Cảnh báo bất thường] Quản trị viên Đào Ngọc Giang vừa mở thêm Ca ngoài lịch lúc 01:33 (03/12/2026) sau khi đã kết thúc Ca Tối (Đột xuất 17:45) (quỹ đầu ca 1,000,000đ).', N'::1', CAST(N'2026-12-03T01:33:08.4966442' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1819, 1, N'OPEN_TABLE', N'Invoices', 515, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Lê Văn Tuần (HĐ HD-2612-072)', N'::1', CAST(N'2026-12-03T01:33:33.1142547' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1820, 1, N'PAY_INVOICE', N'Invoices', 515, N'POS thanh toán HD-2612-072 (Bàn 01 (Lỗ Pool)): Tổng bill 900đ', N'::1', CAST(N'2026-12-03T01:34:55.1139242' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1821, 1, N'OPEN_TABLE', N'Invoices', 516, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Trần Quốc Bảo (HĐ HD-2612-073)', N'::1', CAST(N'2026-12-03T01:35:01.6333409' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1835, 1, N'PAY_INVOICE', N'Invoices', 516, N'POS thanh toán HD-2612-073 (Bàn 01 (Lỗ Pool)): Tổng bill 532,250đ • Đã trừ Ví HV 532,250đ (còn 1,167,750đ)', N'::1', CAST(N'2026-12-03T13:12:13.3241587' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1836, 1, N'CLOSE_POS_SHIFT', N'Shifts', 2, N'Đào Ngọc Giang chốt Ca Tối (Đột xuất 01:33): Thực đếm 1,000,900đ / Lý thuyết 1,000,900đ (Khớp két)', N'::1', CAST(N'2026-12-03T13:12:17.6888446' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1837, 1, N'WEB_BOOKING', N'Reservations', 163, N'Web Khách tạo đơn #163 (Đào Ngọc Đẳng Cấp - 0999888777) Bàn 01 (Lỗ Pool) lúc 20:55 05/12 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-12-04T04:57:31.4703728' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1838, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 1, N'⚠️ [Cảnh báo ngoài lịch] Quản trị viên Đào Ngọc Giang vừa mở Ca đột xuất lúc 12:34 (04/12/2026) với quỹ đầu ca 1,000,000 đ.', N'::1', CAST(N'2026-12-04T12:34:09.6482408' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1839, 1, N'WEB_BOOKING', N'Reservations', 164, N'Web Khách tạo đơn #164 (Đào Ngọc Đẳng Cấp Qúa - 099887766552) Bàn 01 (Lỗ Pool) lúc 13:34 04/12 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-12-04T12:35:52.6041928' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1840, 1, N'VERIFY_DEPOSIT', N'Reservations', 164, N'Xác nhận cọc thật 50,000đ (VietQR Online • QR-BIDA164-123606) cho đơn #164 - Đào Ngọc Đẳng Cấp Qúa tại Bàn 01 (Lỗ Pool)', N'127.0.0.1', CAST(N'2026-12-04T12:36:06.4104586' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1841, 1, N'CHECKIN_BOOKING', N'Reservations', 164, N'Check-in đơn đặt #164 -> Mở Bàn 01 (Lỗ Pool) (Bill HD-2612-074, Cọc xác thực 50,000đ)', N'::1', CAST(N'2026-12-04T12:36:42.6449255' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1842, 1, N'PAY_INVOICE', N'Invoices', 522, N'POS thanh toán HD-2612-074 (Bàn 01 (Lỗ Pool)): Tổng bill 1,000đ (Cọc trước 1,000đ + Thu thêm 0đ)', N'::1', CAST(N'2026-12-04T12:36:51.9707843' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1843, 1, N'WEB_BOOKING', N'Reservations', 165, N'Web Khách tạo đơn #165 (Đào Ngọc Đẳng Cấp Qúa ta - 0983332221) Bàn 02 (Lỗ Pool) lúc 18:36 05/12 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-12-04T12:37:32.5547591' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1844, 1, N'VERIFY_DEPOSIT', N'Reservations', 165, N'Xác nhận cọc thật 50,000đ (VietQR Online • QR-BIDA165-123734) cho đơn #165 - Đào Ngọc Đẳng Cấp Qúa ta tại Bàn 02 (Lỗ Pool)', N'127.0.0.1', CAST(N'2026-12-04T12:37:34.6668135' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1845, 1, N'NO_SHOW_AUTO_CANCEL', N'Reservations', 165, N'Quá giờ giữ bàn #165 (Bàn 02 (Lỗ Pool) - Đào Ngọc Đẳng Cấp Qúa ta): Tịch thu cọc 50,000đ -> Doanh thu phí hủy cọc (COC-0412-0165). Lý do: Demo mô phỏng khách quá giờ giữ bàn (20 phút)', N'127.0.0.1', CAST(N'2026-12-04T12:37:42.2278039' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1846, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Xuân 2027: Đào Ngọc Đẳng Cấp quá ta vậy (200,000đ - VietQR) -> HĐ LG50-678-1238', NULL, CAST(N'2026-12-04T12:38:52.8536011' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1847, 1, N'TOURNAMENT_FEE', NULL, NULL, N'Thu lệ phí Giải Bida Lỗ Open CLB Mùa Xuân 2027: Đào Ngọc Đẳng Cấp Như Pháo (200,000đ - VietQR) -> HĐ LG50-679-1239', NULL, CAST(N'2026-12-04T12:39:38.9315892' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1848, 1, N'UPGRADE_MEMBER', N'Customers', 672, N'Lên Hội viên KHL_0301333394 -> VIPBRZ_74 (Lê Văn Tuần • 0237585637 • Hội viên Đồng • +20đ). Đồng bộ 1 HĐ, 0 lịch đặt, 0 cơ, 0 tủ.', N'::1', CAST(N'2026-12-04T12:41:36.8113420' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1849, 1, N'RENT_LOCKER', N'Invoices', 526, N'Thuê tủ TU-003 1 tháng (Trần Quốc Bảo) (TU-041226124243 - Tiền mặt (Cash): 150,000đ)', NULL, CAST(N'2026-12-04T12:42:43.0660521' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1850, 1, N'TERMINATE_LOCKER_REFUND', N'LockerRentals', 61, N'Đào Ngọc Giang thanh lý hợp đồng tủ TU-003 của Trần Quốc Bảo - Hoàn trả cọc 100,000đ (Tiền mặt).', N'127.0.0.1', CAST(N'2026-12-04T12:43:50.7801217' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1851, 1, N'TOPUP_BALANCE', N'Invoices', 527, N'Nạp ví hội viên [VIPDIAMOND_01] Trần Quốc Bảo (NAPVI-041226124459 - Tiền mặt (Cash): 20,000đ)', NULL, CAST(N'2026-12-04T12:44:59.4282449' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1852, 1, N'TOPUP_BALANCE', N'Invoices', 528, N'Nạp ví hội viên [VIPDIAMOND_01] Trần Quốc Bảo (NAPVI-041226124502 - Tiền mặt (Cash): 200,000đ)', NULL, CAST(N'2026-12-04T12:45:02.2545133' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1853, 1, N'REDEEM_POINTS_TO_WALLET', N'Customers', 3, N'Đổi 1,000 điểm (+500,000đ vào Ví HV) cho [VIPDIAMOND_01] Trần Quốc Bảo. Ví mới: 1,887,750đ', N'::1', CAST(N'2026-12-04T12:45:26.0535107' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1854, 1, N'EXTEND_LOCKER', N'Invoices', 529, N'Gia hạn tủ TU-001 +1 tháng (Đào Ngọc Giang) (TU-041226124558 - Tiền mặt (Cash): 150,000đ)', NULL, CAST(N'2026-12-04T12:45:58.8111309' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1855, 1, N'FORFEIT_LOCKER_DEPOSIT', N'Invoices', 530, N'Đào Ngọc Giang tịch thu cọc tủ TU-014 của Lê Thanh Sơn (100,000đ) (COC-TU-0412261246 - Tiền mặt (Cash): 100,000đ)', NULL, CAST(N'2026-12-04T12:46:21.1657029' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1856, 1, N'TERMINATE_LOCKER_FORFEIT', N'LockerRentals', 14, N'Đào Ngọc Giang thanh lý hợp đồng tủ TU-014 của Lê Thanh Sơn - Tịch thu cọc 100,000đ do vi phạm/mất chìa khóa (Ghi nhận doanh thu).', N'127.0.0.1', CAST(N'2026-12-04T12:46:21.1270547' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1858, 1, N'OPEN_TABLE', N'Invoices', 531, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Hoàng Văn Cường (HĐ HD-2612-083)', N'::1', CAST(N'2026-12-04T12:50:19.9317504' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1859, 1, N'POS_ORDER', N'Invoices', 531, N'Gọi +2 Ly ''Cà Phê Muối Đặc Sản'' cho Bàn 01 (Lỗ Pool) (HD-2612-083)', N'::1', CAST(N'2026-12-04T12:50:46.8174497' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1860, 1, N'TRANSFER_TABLE', N'TableTransfers', 531, N'Chuyển HD-2612-083: Bàn 01 (Lỗ Pool) -> Bàn 02 (Lỗ Pool)', N'::1', CAST(N'2026-12-04T12:51:17.1912940' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1861, 1, N'PAY_INVOICE', N'Invoices', 531, N'POS thanh toán HD-2612-083 (Bàn 02 (Lỗ Pool)): Tổng bill 57,500đ • Đã trừ Ví HV 57,500đ (còn 2,792,500đ)', N'::1', CAST(N'2026-12-04T12:51:41.4847015' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1862, 1, N'OPEN_TABLE', N'Invoices', 532, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Đỗ Hoàng Khang (HĐ HD-2612-084)', N'::1', CAST(N'2026-12-04T12:53:10.2206883' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1863, 1, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang chốt Ca Sáng (Đột xuất 12:34): Thực đếm 1,520,000đ / Lý thuyết 1,520,000đ (Khớp két)', N'::1', CAST(N'2026-12-04T13:01:44.8946290' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1864, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 1, N'🚨 [Cảnh báo bất thường] Quản trị viên Đào Ngọc Giang vừa mở thêm Ca ngoài lịch lúc 13:03 (04/12/2026) sau khi đã kết thúc Ca Sáng (Đột xuất 12:34) (quỹ đầu ca 1,000,000đ).', N'::1', CAST(N'2026-12-04T13:03:35.3871384' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1865, 1, N'MANUAL_BOOKING', N'Reservations', 166, N'Đặt bàn thủ công (Hotline): Bàn 02 (Lỗ Pool) cho Nguyễn Hoàng Nam (0912345678) lúc 13:56 04/12 • Chưa cọc', N'::1', CAST(N'2026-12-04T13:26:34.2032636' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1866, 1, N'RESCHEDULE_BOOKING', N'Reservations', 166, N'Dời lịch đặt #166 (Bàn 02 (Lỗ Pool)): 13:56 04/12 -> 13:56 04/12. Lý do: Test huy dat ban', N'127.0.0.1', CAST(N'2026-12-04T13:27:19.6595491' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1867, 1, N'CANCEL_BOOKING_FORFEIT', N'Reservations', 166, N'Hủy đặt bàn #166 (Bàn 02 (Lỗ Pool) - Nguyễn Hoàng Nam): Không có cọc bị tịch thu. Lý do: Test huy dat ban', N'127.0.0.1', CAST(N'2026-12-04T13:27:45.4249428' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1868, 1, N'MANUAL_BOOKING', N'Reservations', 167, N'Đặt bàn thủ công (Hotline): Bàn 02 (Lỗ Pool) cho Nguyễn Hoàng Nam (0912345678) lúc 13:57 04/12 • Chưa cọc', N'::1', CAST(N'2026-12-04T13:28:40.8811764' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1870, 1, N'CANCEL_BOOKING_FORFEIT', N'Reservations', 167, N'Hủy đặt bàn #167 (Bàn 02 (Lỗ Pool) - Nguyễn Hoàng Nam): Không có cọc bị tịch thu. Lý do: Cleanup temp test #167', N'127.0.0.1', CAST(N'2026-12-04T13:29:14.4514223' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1871, 1, N'PAY_INVOICE', N'Invoices', 532, N'POS thanh toán HD-2612-084 (Bàn 01 (Lỗ Pool)): Tổng bill 29,750đ', N'::1', CAST(N'2026-12-04T13:29:55.9676914' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1872, 1, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang chốt Ca Sáng (Đột xuất 13:03): Thực đếm 1,029,750đ / Lý thuyết 1,029,750đ (Khớp két)', N'::1', CAST(N'2026-12-04T13:30:05.8342256' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1873, 2, N'OPEN_SHIFT_ALERT', N'Shifts', 1, N'⚠️ [Cảnh báo ngoài lịch] Quản lý Lê Nhật Đăng vừa mở Ca đột xuất lúc 13:30 (04/12/2026) với quỹ đầu ca 1,000,000 đ.', N'::1', CAST(N'2026-12-04T13:30:48.6206505' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1874, 2, N'OPEN_TABLE', N'Invoices', 533, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Trần Quốc Bảo (HĐ HD-2612-085)', N'::1', CAST(N'2026-12-04T13:31:35.3668793' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1875, 1, N'WEB_BOOKING', N'Reservations', 168, N'Web Khách tạo đơn #168 (Đào Ngọc Đẳng Cấp Như Pháo Nỗ - 0872346273) Bàn 02 (Lỗ Pool) lúc 19:08 04/12 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-12-04T13:32:32.0097030' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1876, 1, N'VERIFY_DEPOSIT', N'Reservations', 168, N'Xác nhận cọc thật 50,000đ (VietQR Online • QR-BIDA168-133232) cho đơn #168 - Đào Ngọc Đẳng Cấp Như Pháo Nỗ tại Bàn 02 (Lỗ Pool)', N'127.0.0.1', CAST(N'2026-12-04T13:32:32.7479445' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1877, 2, N'POS_ORDER', N'Invoices', 533, N'Gọi +1 Chai ''Nước Khoáng Aquafina 500ml'' cho Bàn 01 (Lỗ Pool) (HD-2612-085)', N'::1', CAST(N'2026-12-04T13:33:48.9161695' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1878, 2, N'CHECKIN_BOOKING', N'Reservations', 168, N'Check-in đơn đặt #168 -> Mở Bàn 02 (Lỗ Pool) (Bill HD-2612-086, Cọc xác thực 50,000đ)', N'::1', CAST(N'2026-12-04T13:34:15.7730940' AS DateTime2))
+GO
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1879, 2, N'PAY_INVOICE', N'Invoices', 533, N'POS thanh toán HD-2612-085 (Bàn 01 (Lỗ Pool)): Tổng bill 12,550đ', N'::1', CAST(N'2026-12-04T13:34:45.0652455' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1880, 2, N'PAY_INVOICE', N'Invoices', 534, N'POS thanh toán HD-2612-086 (Bàn 02 (Lỗ Pool)): Tổng bill 1,000đ (Cọc trước 1,000đ + Thu thêm 0đ)', N'::1', CAST(N'2026-12-04T13:34:47.3248281' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1881, 2, N'OPEN_TABLE', N'Invoices', 535, N'POS Mở Bàn 01 (Lỗ Pool) - Khách: Ngô Đình Nam (HĐ HD-2612-087)', N'::1', CAST(N'2026-12-04T13:35:41.9661466' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1882, 2, N'PAY_INVOICE', N'Invoices', 535, N'POS thanh toán HD-2612-087 (Bàn 01 (Lỗ Pool)): Tổng bill 850đ', N'::1', CAST(N'2026-12-04T13:36:11.3875662' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1883, 2, N'VERIFY_DEPOSIT', N'Reservations', 163, N'Xác nhận cọc thật 50,000đ (VietQR quầy • QR-BIDA163-133629) cho đơn #163 - Đào Ngọc Đẳng Cấp tại Bàn 01 (Lỗ Pool)', N'127.0.0.1', CAST(N'2026-12-04T13:36:29.1642780' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1884, 2, N'CHECKIN_BOOKING', N'Reservations', 163, N'Check-in đơn đặt #163 -> Mở Bàn 01 (Lỗ Pool) (Bill HD-2612-088, Cọc xác thực 50,000đ)', N'::1', CAST(N'2026-12-04T13:36:34.2470047' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1885, 2, N'PAY_INVOICE', N'Invoices', 536, N'POS thanh toán HD-2612-088 (Bàn 01 (Lỗ Pool)): Tổng bill 1,000đ (Cọc trước 1,000đ + Thu thêm 0đ)', N'::1', CAST(N'2026-12-04T13:36:36.6645751' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1886, 2, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Lê Nhật Đăng chốt Ca Sáng (Đột xuất 13:30): Thực đếm 1,013,400đ / Lý thuyết 1,013,400đ (Khớp két)', N'::1', CAST(N'2026-12-04T13:36:56.8016661' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1887, 1, N'WEB_BOOKING', N'Reservations', 169, N'Web Khách tạo đơn #169 (Verify Waiter Row - 0900000999) Bàn 03 (Lỗ Pool) lúc 17:00 04/12 | Chưa có tiền cọc vào', N'::1', CAST(N'2026-12-04T13:52:34.3935015' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1888, 1, N'OPEN_SHIFT_ALERT', N'Shifts', 1, N'🚨 [Cảnh báo bất thường] Quản trị viên Đào Ngọc Giang vừa mở thêm Ca ngoài lịch lúc 13:54 (04/12/2026) sau khi đã kết thúc Ca Sáng (Đột xuất 13:03) (quỹ đầu ca 1,000,000đ).', N'::1', CAST(N'2026-12-04T13:54:20.5220282' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1889, 1, N'CANCEL_BOOKING_FORFEIT', N'Reservations', 169, N'Hủy đặt bàn #169 (Bàn 03 (Lỗ Pool) - Verify Waiter Row): Không có cọc bị tịch thu. Lý do: Cleanup temporary Waiter verification booking', N'127.0.0.1', CAST(N'2026-12-04T13:54:40.2789636' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1890, 1, N'MANUAL_BOOKING', N'Reservations', 170, N'Đặt bàn thủ công (Hotline): Bàn 02 (Lỗ Pool) cho Verify Temp 1 (0900000111) lúc 14:24 04/12 • Chưa cọc', N'::1', CAST(N'2026-12-04T13:55:06.3683881' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1891, 1, N'NO_SHOW_AUTO_CANCEL', N'Reservations', 170, N'Quá giờ giữ bàn #170 (Bàn 02 (Lỗ Pool) - Verify Temp 1): Không có cọc bị tịch thu. Lý do: Demo mô phỏng khách quá giờ giữ bàn (15 phút)', N'127.0.0.1', CAST(N'2026-12-04T13:55:17.3583014' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1892, 1, N'MANUAL_BOOKING', N'Reservations', 171, N'Đặt bàn thủ công (Hotline): Bàn 02 (Lỗ Pool) cho Verify Temp 2 (0900000222) lúc 14:25 04/12 • Chưa cọc', N'::1', CAST(N'2026-12-04T13:55:38.4100011' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1893, 1, N'RESCHEDULE_BOOKING', N'Reservations', 171, N'Dời lịch đặt #171 (Bàn 02 (Lỗ Pool)): 14:25 04/12 -> 15:30 04/12. Lý do: Verify reschedule ok', N'127.0.0.1', CAST(N'2026-12-04T13:56:02.4715313' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1894, 1, N'CANCEL_BOOKING_FORFEIT', N'Reservations', 171, N'Hủy đặt bàn #171 (Bàn 02 (Lỗ Pool) - Verify Temp 2): Không có cọc bị tịch thu. Lý do: Verify forfeit cleanup', N'127.0.0.1', CAST(N'2026-12-04T13:56:19.3184092' AS DateTime2))
+INSERT [dbo].[ActivityLogs] ([Id], [UserId], [Action], [TableName], [RecordId], [Description], [IpAddress], [CreatedAt]) VALUES (1895, 1, N'CLOSE_POS_SHIFT', N'Shifts', 1, N'Đào Ngọc Giang chốt Ca Sáng (Đột xuất 13:54): Thực đếm 1,000,000đ / Lý thuyết 1,000,000đ (Khớp két)', N'::1', CAST(N'2026-12-04T15:49:43.9274506' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[ActivityLogs] OFF
+GO
+SET IDENTITY_INSERT [dbo].[AiMessages] ON
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1, 1, N'user', N'Tối nay CLB còn bàn lỗ nào trống lúc 19h30 không bot?', CAST(N'2026-11-11T20:52:46.1276579' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (2, 1, N'assistant', N'Dạ chào anh Giang! Tối nay lúc 19h30 CLB còn trống Bàn 02 (Lỗ). Em đã gợi ý giữ bàn trước giúp anh trên hệ thống rồi ạ!', CAST(N'2026-11-11T20:52:51.1276756' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (3, 2, N'user', N'Doanh thu ca sáng hôm nay đạt bao nhiêu?', CAST(N'2026-11-11T18:52:46.1276779' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (5, 3, N'user', N'Còn bao nhiêu bàn trống?', CAST(N'2026-11-26T16:51:38.0318423' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (6, 3, N'assistant', N'🎱 <strong>Bảng giá hiện hành tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — 69,000đ/h (tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — 75,000đ/h (tối)<br/>• <strong>Phòng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — 119,000đ/h (tối)', CAST(N'2026-11-26T16:51:38.0379305' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (7, 1, N'user', N'Phân tích doanh thu hôm nay', CAST(N'2026-11-26T16:52:06.5599773' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (8, 1, N'assistant', N'<strong>Phân tích Tài chính trực tiếp từ SQL Server:</strong><br/>• Hôm nay: <strong>0 đ</strong> (0 hóa đơn) — Tiền bàn: 0đ, F&amp;B: 0đ.<br/>• Hôm qua: <strong>0 đ</strong> (0 hóa đơn).<br/>• Lũy kế toàn thời gian: Doanh thu <strong>4,877,000 đ</strong> − Phiếu chi <strong>6,850,000 đ</strong> = Lợi nhuận gộp <strong>-1,973,000 đ</strong>.', CAST(N'2026-11-26T16:52:06.5601655' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (9, 3, N'user', N'Còn bao nhiêu bàn trống?', CAST(N'2026-11-26T17:58:01.7989703' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (10, 3, N'assistant', N'🎱 <strong>Bảng giá hiện hành tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — 69,000đ/h (tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — 75,000đ/h (tối)<br/>• <strong>Phòng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — 119,000đ/h (tối)', CAST(N'2026-11-26T17:58:01.8345212' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (11, 3, N'user', N'alo', CAST(N'2026-11-26T17:58:06.2190583' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (12, 3, N'assistant', N'Dạ BOLT BILLIARDS CLUB đã ghi nhận thông tin! Hiện quán còn <strong>5 bàn trống</strong> sẵn sàng phục vụ. Bạn có thể hỏi về <em>bảng giá</em>, <em>bàn trống</em>, <em>khuyến mãi</em>, <em>giải đấu</em> hoặc gọi Hotline <strong>0362870986</strong> nhé!', CAST(N'2026-11-26T17:58:06.2192817' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (13, 1, N'user', N'alo', CAST(N'2026-11-26T17:58:36.3461337' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (14, 1, N'assistant', N'AI đã phân tích toàn bộ CSDL cho truy vấn "<em>alo</em>": bạn có thể hỏi cụ thể hơn về <strong>doanh thu hôm nay</strong>, <strong>cảnh báo tồn kho</strong>, <strong>bảo trì bàn</strong>, <strong>top hội viên VIP</strong> hoặc <strong>tình hình giải đấu</strong> để nhận báo cáo chi tiết ngay.', CAST(N'2026-11-26T17:58:36.3462972' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (15, 3, N'user', N'Có khuyến mãi gì hôm nay?', CAST(N'2026-11-26T20:40:45.5445314' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (16, 3, N'assistant', N'🎁 <strong>Ưu đãi đang áp dụng:</strong><br/>• <code>OPENING_20</code>: Khuyến mãi Khai trương Giảm 20% Giờ chơi (đến 30/11)<br/>• <code>HAPPY_HOUR</code>: Giờ Vàng Giảm Giá Buổi Sáng (đến 31/12)<br/>• <code>VOUCHER_50K</code>: Giảm 50K cho hóa đơn trên 300K (đến 31/12)', CAST(N'2026-11-26T20:40:45.5532641' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (182, 4, N'user', N'Phân tích doanh thu hôm nay, tháng này và lợi nhuận gộp?', CAST(N'2026-11-26T22:50:26.3329347' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (183, 4, N'assistant', N'<strong>Phân tích Doanh thu &amp; Lợi nhuận (SQL Live):</strong><br/>• Hôm nay: <strong>6,293,000 đ</strong> (34 bill — Tiền bàn: 1,660,000đ, F&amp;B/Phí: 4,821,000đ | Chi trong ngày: 1,500,000đ).<br/>• Hôm qua: <strong>0 đ</strong> (0 bill) | Tháng 11/2026: <strong>11,170,000 đ</strong> (51 bill).<br/>• Lũy kế toàn hệ thống: Thu <strong>11,170,000 đ</strong> − Phiếu chi <strong>8,350,000 đ</strong> = Lợi nhuận gộp <strong>2,820,000 đ</strong>.', CAST(N'2026-11-26T22:50:26.3329347' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (184, 5, N'assistant', N'Xin chào <strong>Đào Ngọc Giang</strong>! Hệ thống AI đang đồng bộ dữ liệu thực tế: <strong>8/20 bàn đang chơi</strong>, doanh thu hôm nay <strong>6,293,000 đ</strong> từ <strong>34 hóa đơn</strong>. Bạn muốn phân tích chỉ số nào?', CAST(N'2026-11-26T23:22:37.7649514' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (185, 5, N'user', N'Hiện còn bao nhiêu bàn trống và đang chơi?', CAST(N'2026-11-27T02:22:12.8675437' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (186, 5, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T02:22:12.8675437' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (187, 5, N'user', N'Phân tích doanh thu hôm nay, tháng này và lợi nhuận gộp?', CAST(N'2026-11-27T02:22:17.6393055' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (188, 5, N'assistant', N'<strong>Phân tích Doanh thu &amp; Lợi nhuận (SQL Live):</strong><br/>• Hôm nay: <strong>0 đ</strong> (0 bill — Tiền bàn: 0đ, F&amp;B/Phí: 0đ | Chi trong ngày: 0đ).<br/>• Hôm qua: <strong>11,257,600 đ</strong> (41 bill) | Tháng 11/2026: <strong>56,230,850 đ</strong> (59 bill).<br/>• Lũy kế toàn hệ thống: Thu <strong>56,230,850 đ</strong> − Phiếu chi <strong>8,350,000 đ</strong> = Lợi nhuận gộp <strong>47,880,850 đ</strong>.', CAST(N'2026-11-27T02:22:17.6393055' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (189, 5, N'user', N'Kiểm tra bàn đang bảo trì và lịch sử bảo trì gần nhất?', CAST(N'2026-11-27T04:17:47.3896129' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (190, 5, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T04:17:47.3978758' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (191, 5, N'user', N'Danh sách lịch đặt bàn trước chờ Check-in hôm nay?', CAST(N'2026-11-27T04:17:47.8421456' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (192, 5, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T04:17:47.8422492' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (193, 5, N'user', N'Hiện còn bao nhiêu bàn trống và công suất các khu vực?', CAST(N'2026-11-27T04:17:48.3112275' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (194, 5, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T04:17:48.3112815' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (195, 5, N'user', N'Hiện tại đang ở ca trực nào?', CAST(N'2026-11-27T12:29:39.2068902' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (196, 5, N'assistant', N'<strong>Nhân sự, Ca trực (Sáng/Tối) &amp; Bảng lương (Ca Sáng (08:00–15:59)):</strong><br/>• Tổng tài khoản CLB: <strong>11</strong> (9 hoạt động, 2 khóa).<br/>• Trạng thái Ca POS: Đang mở bởi <strong>Đào Ngọc Giang</strong> (Ca Tối từ 04:17).<br/>• Lịch phân ca hôm nay (9): Lê Nhật Đăng, Nguyễn Quốc Hùng, Trần Thị Mai, Phạm Thùy Linh, Đào Ngọc Pro.<br/>• Đang Check-in chấm công (0): <strong>Chưa có ai Check-in đang trực</strong>.<br/>• Bảng lương T11/2026: <strong>0 nhân viên</strong> đã chốt (Tổng quỹ: 0đ).', CAST(N'2026-11-27T12:29:39.2068902' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (197, 4, N'user', N'Hiện còn bao nhiêu bàn trống và công suất các khu vực?', CAST(N'2026-11-27T20:20:40.8765673' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (198, 4, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T20:20:40.9224386' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (199, 4, N'user', N'Hiện còn bao nhiêu bàn trống và công suất các khu vực?', CAST(N'2026-11-27T20:20:41.1054409' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (200, 4, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T20:20:41.1055301' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (201, 4, N'user', N'Danh sách lịch đặt bàn trước chờ Check-in hôm nay?', CAST(N'2026-11-27T20:20:41.5257839' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (202, 4, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T20:20:41.5258559' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (203, 4, N'user', N'Kiểm tra bàn đang bảo trì và lịch sử bảo trì gần nhất?', CAST(N'2026-11-27T20:20:41.8321281' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (204, 4, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T20:20:41.8321667' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (205, 4, N'user', N'Phân tích doanh thu hôm nay, hôm qua, tháng này và lợi nhuận gộp?', CAST(N'2026-11-27T20:20:43.9426201' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (206, 4, N'assistant', N'<strong>Phân tích Doanh thu &amp; Lợi nhuận (SQL Live):</strong><br/>• Hôm nay: <strong>423,700 đ</strong> (4 bill — Tiền bàn: 3,000đ, F&amp;B/Phí: 371,000đ | Chi trong ngày: 3,776,500đ).<br/>• Hôm qua: <strong>11,257,600 đ</strong> (41 bill) | Tháng 11/2026: <strong>56,654,550 đ</strong> (63 bill).<br/>• Lũy kế toàn hệ thống: Thu <strong>56,654,550 đ</strong> − Phiếu chi <strong>12,126,500 đ</strong> = Lợi nhuận gộp <strong>44,528,050 đ</strong>.', CAST(N'2026-11-27T20:20:43.9426788' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (207, 4, N'user', N'Thống kê hóa đơn đang mở bàn và tiền mặt / VietQR hôm nay?', CAST(N'2026-11-27T20:20:47.3312571' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (208, 4, N'assistant', N'<strong>Thống kê Hóa đơn &amp; Thanh toán (SQL Live):</strong><br/>• Bill đang mở (0 bàn):<br/>• Hiện không có hóa đơn nào đang mở trên bàn.<br/>• Đã thu hôm nay (4 bill): Tiền mặt <strong>373,700đ</strong> | VietQR <strong>50,000đ</strong> | Thẻ <strong>0đ</strong>.<br/>• Tổng hóa đơn đã hủy trong hệ thống: <strong>1 bill</strong>.', CAST(N'2026-11-27T20:20:47.3313202' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (209, 4, N'user', N'Báo cáo nhanh tình hình tổng quan toàn CLB?', CAST(N'2026-11-27T20:20:49.0962612' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (210, 4, N'assistant', N'<strong>Phân tích Doanh thu &amp; Lợi nhuận (SQL Live):</strong><br/>• Hôm nay: <strong>423,700 đ</strong> (4 bill — Tiền bàn: 3,000đ, F&amp;B/Phí: 371,000đ | Chi trong ngày: 3,776,500đ).<br/>• Hôm qua: <strong>11,257,600 đ</strong> (41 bill) | Tháng 11/2026: <strong>56,654,550 đ</strong> (63 bill).<br/>• Lũy kế toàn hệ thống: Thu <strong>56,654,550 đ</strong> − Phiếu chi <strong>12,126,500 đ</strong> = Lợi nhuận gộp <strong>44,528,050 đ</strong>.', CAST(N'2026-11-27T20:20:49.0963054' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (211, 3, N'user', N'Còn bao nhiêu bàn trống?', CAST(N'2026-11-27T20:24:20.1257439' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (212, 3, N'assistant', N'🎱 <strong>Bảng giá hiện hành tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — 69,000đ/h (tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — 75,000đ/h (tối)<br/>• <strong>Phòng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — 119,000đ/h (tối)', CAST(N'2026-11-27T20:24:20.1257896' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (213, 3, N'user', N'Bảng giá giờ chơi bao nhiêu?', CAST(N'2026-11-27T20:24:25.7129962' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (214, 3, N'assistant', N'🎱 <strong>Bảng giá hiện hành tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — 69,000đ/h (tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — 75,000đ/h (tối)<br/>• <strong>Phòng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — 119,000đ/h (tối)', CAST(N'2026-11-27T20:24:25.7130462' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (215, 3, N'user', N'Có khuyến mãi gì hôm nay?', CAST(N'2026-11-27T20:24:27.7184927' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (216, 3, N'assistant', N'🎁 <strong>Ưu đãi đang áp dụng:</strong><br/>• <code>OPENING_20</code>: Khuyến mãi Khai trương Giảm 20% Giờ chơi (đến 30/11)<br/>• <code>HAPPY_HOUR</code>: Giờ Vàng Giảm Giá Buổi Sáng (đến 31/12)<br/>• <code>VOUCHER_50K</code>: Giảm 50K cho hóa đơn trên 300K (đến 31/12)', CAST(N'2026-11-27T20:24:27.7185275' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (217, 3, N'user', N'Còn bao nhiêu bàn trống?', CAST(N'2026-11-27T20:24:36.8170628' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (218, 3, N'assistant', N'🎱 <strong>Bảng giá hiện hành tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — 69,000đ/h (tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — 75,000đ/h (tối)<br/>• <strong>Phòng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — 119,000đ/h (tối)', CAST(N'2026-11-27T20:24:36.8170985' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (219, 3, N'user', N'con cặc', CAST(N'2026-11-27T20:24:46.8325632' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (220, 3, N'assistant', N'Dạ BOLT BILLIARDS CLUB đã ghi nhận thông tin! Hiện quán còn <strong>20 bàn trống</strong> sẵn sàng phục vụ. Bạn có thể hỏi về <em>bảng giá</em>, <em>bàn trống</em>, <em>khuyến mãi</em>, <em>giải đấu</em> hoặc gọi Hotline <strong>0362870986</strong> nhé!', CAST(N'2026-11-27T20:24:46.8325883' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (353, 3, N'user', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-11-27T21:26:28.1233812' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (354, 3, N'assistant', N'🎱 <strong>Tình trạng bàn ngay lúc này (20/20 bàn trống):</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> <strong style="color:#a6ff00;">10/10</strong> bàn trống<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> <strong style="color:#a6ff00;">4/4</strong> bàn trống<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> <strong style="color:#a6ff00;">6/6</strong> bàn trống<br/>Bàn trống sẵn sàng: <code>BAN_01</code>, <code>BAN_02</code>, <code>BAN_03</code>, <code>BAN_04</code>, <code>BAN_05</code>, <code>BAN_06</code>...<br/><a href="#booking" class="chat-cta-link">Đặt giữ bàn ngay &rarr;</a>', CAST(N'2026-11-27T21:26:28.1234189' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (355, 3, N'user', N'CLB có những dịch vụ, đồ ăn nước uống và thuê phụ kiện gì?', CAST(N'2026-11-27T21:26:46.3894540' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (356, 3, N'assistant', N'🍹 <strong>Dịch vụ &amp; Thực đơn 23 món đang phục vụ:</strong><br/>• <strong>Thức uống với c&#224; ph&#234;</strong> (6 món): C&#224; Ph&#234; Muối Đặc Sản (28,000đ), Nước Kho&#225;ng Aquafina 500ml (10,000đ), RedBull Th&#225;i Ướp Lạnh (22,000đ)...<br/>• <strong>Ẩm Thực F&amp;B &amp; Đồ Ăn Nhanh</strong> (5 món): B&#225;nh M&#236; Chảo Đặc Biệt (38,000đ), Cơm Chi&#234;n B&#242; Dưa Chua (45,000đ), Kh&#244; B&#242; Vắt Chanh Ớt (40,000đ)...<br/>• <strong>Bia C&#225;c Loại Ướp Lạnh</strong> (3 món): Bia Corona Extra Chai (38,000đ), Bia Tiger Bạc 330ml (25,000đ), Heineken Silver Ướp Lạnh (28,000đ)...<br/>• <strong>Dụng Cụ, Cơ Bida &amp; Phụ Kiện Cơ Thủ</strong> (9 món): Bao Da Đựng Cơ 1 Gốc 2 Ngọn (350,000đ), Cơ Bida Fury Carbon Pro (2,850,000đ), Cơ Bida Lỗ Aileex Carbon (1,650,000đ)...<br/>• <strong>Tiện ích khác:</strong> Gửi cơ bảo quản, thuê tủ đồ cá nhân, Wi-Fi tốc độ cao &amp; điều hòa 22°C.<br/><a href="#services" class="chat-cta-link">Mở thực đơn &amp; phụ kiện đầy đủ &rarr;</a>', CAST(N'2026-11-27T21:26:46.3894908' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (357, 3, N'user', N'bia heineken gia bao nhieu', CAST(N'2026-11-27T21:26:48.4026660' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (358, 3, N'assistant', N'🔎 <strong>Món/dịch vụ khớp với yêu cầu của bạn:</strong><br/>• <strong>Bia Corona Extra Chai</strong>: <strong style="color:#a6ff00;">38,000đ</strong>/Chai (<span class="text-success">Sẵn 35 Chai</span>)<br/>• <strong>Bia Tiger Bạc 330ml</strong>: <strong style="color:#a6ff00;">25,000đ</strong>/Lon (<span class="text-success">Sẵn 77 Lon</span>)<br/>• <strong>Heineken Silver Ướp Lạnh</strong>: <strong style="color:#a6ff00;">28,000đ</strong>/Lon (<span class="text-success">Sẵn 10 Lon</span>)<br/><a href="#services" class="chat-cta-link">Mở thực đơn &amp; phụ kiện đầy đủ &rarr;</a>', CAST(N'2026-11-27T21:26:48.4026986' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (359, 3, N'user', N'hôm nay trời mưa hay nắng bạn ơi?', CAST(N'2026-11-27T21:26:50.3971104' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (360, 3, N'assistant', N'🤔 <strong>LÊ NHẬT ĐĂNG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T21:26:50.3971348' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (361, 3, N'user', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-11-27T22:11:25.5898661' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (362, 3, N'assistant', N'🎱 <strong>Tình trạng bàn ngay lúc này (20/20 bàn trống):</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> <strong style="color:#a6ff00;">10/10</strong> bàn trống<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> <strong style="color:#a6ff00;">4/4</strong> bàn trống<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> <strong style="color:#a6ff00;">6/6</strong> bàn trống<br/>Bàn trống sẵn sàng: <code>BAN_01</code>, <code>BAN_02</code>, <code>BAN_03</code>, <code>BAN_04</code>, <code>BAN_05</code>, <code>BAN_06</code>...<br/><a href="#booking" class="chat-cta-link">Đặt giữ bàn ngay &rarr;</a>', CAST(N'2026-11-27T22:11:25.5899079' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (363, 3, N'user', N'Xem bảng giá giờ chơi các loại bàn', CAST(N'2026-11-27T22:11:30.4639775' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (364, 3, N'assistant', N'💰 <strong>Bảng giá giờ chơi tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — <strong style="color:#a6ff00;">69,000đ/h</strong> (tối)<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — <strong style="color:#a6ff00;">75,000đ/h</strong> (tối)<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — <strong style="color:#a6ff00;">119,000đ/h</strong> (tối)<br/><small class="text-muted">* Hội viên Bạc/Vàng/Kim Cương được giảm thêm 5%–15% tự động.</small><br/><a href="#pricing" class="chat-cta-link">Xem chi tiết bảng giá &rarr;</a>', CAST(N'2026-11-27T22:11:30.4640259' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (365, 3, N'user', N'Có khuyến mãi và ưu đãi hội viên gì hôm nay?', CAST(N'2026-11-27T22:11:35.7920991' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (366, 3, N'assistant', N'🎁 <strong>Mã ưu đãi đang hiệu lực:</strong><br/>• <code>OPENING_20</code>: Khuyến m&#227;i Khai trương Giảm 20% Giờ chơi (HSD: 30/11)<br/>• <code>HAPPY_HOUR</code>: Giờ V&#224;ng Giảm Gi&#225; Buổi S&#225;ng (HSD: 31/12)<br/>• <code>VOUCHER_50K</code>: Giảm 50K cho h&#243;a đơn tr&#234;n 300K (HSD: 31/12)<br/>🏅 <strong>Hạng thẻ hội viên (10,000đ = +1 điểm):</strong> Hội viên Đồng (-0%) • Hội viên Bạc (-5%) • Hội viên Vàng (-10%) • Hội viên Kim Cương (-15%)<br/><a href="#member-lookup" class="chat-cta-link">Tra cứu điểm &amp; hạng thẻ VIP &rarr;</a>', CAST(N'2026-11-27T22:11:35.7921341' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (367, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:41.8478365' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (368, 3, N'assistant', N'🤔 <strong>TRƯƠNG ĐĂNG KHOA</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:41.8478683' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (369, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:47.0986906' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (370, 3, N'assistant', N'🤔 <strong>TRƯƠNG ĐĂNG KHOA</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:47.0987222' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (371, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:48.9140673' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (372, 3, N'assistant', N'🤔 <strong>TRƯƠNG ĐĂNG KHOA</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:48.9140942' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (373, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:50.1132003' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (374, 3, N'assistant', N'🤔 <strong>PHẠM TRẦN BẠCH LONG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:50.1132252' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (375, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:52.0436386' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (376, 3, N'assistant', N'🤔 <strong>PHẠM TRẦN BẠCH LONG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:52.0436679' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (377, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:53.4346275' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (378, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:53.4346563' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (379, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:54.7013554' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (380, 3, N'assistant', N'🤔 <strong>ĐÀO NGỌC GIANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:54.7013883' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (381, 3, N'user', N'bàn', CAST(N'2026-11-27T22:11:55.7041596' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (382, 3, N'assistant', N'🤔 <strong>PHẠM TRẦN BẠCH LONG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:11:55.7041887' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (383, 3, N'user', N'giá', CAST(N'2026-11-27T22:12:19.5488357' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (384, 3, N'assistant', N'🤔 <strong>TRƯƠNG ĐĂNG KHOA</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:12:19.5488735' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (385, 3, N'user', N'giá bàn', CAST(N'2026-11-27T22:12:22.1023147' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (386, 3, N'assistant', N'💰 <strong>Bảng giá giờ chơi tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — <strong style="color:#a6ff00;">69,000đ/h</strong> (tối)<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — <strong style="color:#a6ff00;">75,000đ/h</strong> (tối)<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — <strong style="color:#a6ff00;">119,000đ/h</strong> (tối)<br/><small class="text-muted">* Hội viên Bạc/Vàng/Kim Cương được giảm thêm 5%–15% tự động.</small><br/><a href="#pricing" class="chat-cta-link">Xem chi tiết bảng giá &rarr;</a>', CAST(N'2026-11-27T22:12:22.1023572' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (453, 4, N'user', N'viết code C giải phương trình delta', CAST(N'2026-11-27T22:31:36.4697271' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (454, 4, N'assistant', N'⚠️ <strong>Phạm vi Trợ lý Điều hành BOLT:</strong> Tôi chỉ hỗ trợ phân tích dữ liệu vận hành CLB Bida (doanh thu, bàn chơi, tồn kho, ca POS, nhân sự, giải đấu), không giải toán/viết code hoặc xử lý nội dung ngoài nghiệp vụ quán.', CAST(N'2026-11-27T22:31:36.4698117' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (455, 3, N'user', N'viết code C giải Delta', CAST(N'2026-11-27T22:32:00.8882951' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (456, 3, N'assistant', N'🤔 <strong>LÊ NHẬT ĐĂNG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:32:00.8884368' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (457, 3, N'user', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-11-27T22:32:11.1919497' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (458, 3, N'assistant', N'🎱 <strong>Tình trạng bàn ngay lúc này (20/20 bàn trống):</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> <strong style="color:#a6ff00;">10/10</strong> bàn trống<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> <strong style="color:#a6ff00;">4/4</strong> bàn trống<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> <strong style="color:#a6ff00;">6/6</strong> bàn trống<br/>Bàn trống sẵn sàng: <code>BAN_01</code>, <code>BAN_02</code>, <code>BAN_03</code>, <code>BAN_04</code>, <code>BAN_05</code>, <code>BAN_06</code>...<br/><a href="#booking" class="chat-cta-link">Đặt giữ bàn ngay &rarr;</a>', CAST(N'2026-11-27T22:32:11.1919993' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (459, 3, N'user', N'fbgb', CAST(N'2026-11-27T22:40:11.5687539' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (460, 3, N'assistant', N'🤔 <strong>ĐÀO NGỌC GIANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:40:11.5688018' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (461, 3, N'user', N'alo', CAST(N'2026-11-27T22:40:13.4236970' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (462, 3, N'assistant', N'👋 Xin chào bạn! Tôi là <strong>Trợ Lý BOLT AI</strong>. Hãy chọn nhanh hoặc gõ câu hỏi về: <em>bàn trống</em>, <em>bảng giá</em>, <em>dịch vụ / menu F&amp;B</em>, <em>gửi cơ / tủ đồ</em>, <em>khuyến mãi</em> hoặc <em>đặt bàn</em> nhé!', CAST(N'2026-11-27T22:40:13.4237495' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (463, 3, N'user', N'CLB có những dịch vụ, đồ ăn nước uống và thuê phụ kiện gì?', CAST(N'2026-11-27T22:40:16.8643922' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (464, 3, N'assistant', N'🍹 <strong>Dịch vụ &amp; Thực đơn 23 món đang phục vụ:</strong><br/>• <strong>Thức uống với c&#224; ph&#234;</strong> (6 món): C&#224; Ph&#234; Muối Đặc Sản (28,000đ), Nước Kho&#225;ng Aquafina 500ml (10,000đ), RedBull Th&#225;i Ướp Lạnh (22,000đ)...<br/>• <strong>Ẩm Thực F&amp;B &amp; Đồ Ăn Nhanh</strong> (5 món): B&#225;nh M&#236; Chảo Đặc Biệt (38,000đ), Cơm Chi&#234;n B&#242; Dưa Chua (45,000đ), Kh&#244; B&#242; Vắt Chanh Ớt (40,000đ)...<br/>• <strong>Bia C&#225;c Loại Ướp Lạnh</strong> (3 món): Bia Corona Extra Chai (38,000đ), Bia Tiger Bạc 330ml (25,000đ), Heineken Silver Ướp Lạnh (28,000đ)...<br/>• <strong>Dụng Cụ, Cơ Bida &amp; Phụ Kiện Cơ Thủ</strong> (9 món): Bao Da Đựng Cơ 1 Gốc 2 Ngọn (350,000đ), Cơ Bida Fury Carbon Pro (2,850,000đ), Cơ Bida Lỗ Aileex Carbon (1,650,000đ)...<br/>• <strong>Tiện ích khác:</strong> Gửi cơ bảo quản, thuê tủ đồ cá nhân, Wi-Fi tốc độ cao &amp; điều hòa 22°C.<br/><a href="#services" class="chat-cta-link">Mở thực đơn &amp; phụ kiện đầy đủ &rarr;</a>', CAST(N'2026-11-27T22:40:16.8644637' AS DateTime2))
+GO
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (465, 3, N'user', N'CLB có những dịch vụ, đồ ăn nước uống và thuê phụ kiện gì?', CAST(N'2026-11-27T22:40:20.2618879' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (466, 3, N'assistant', N'🍹 <strong>Dịch vụ &amp; Thực đơn 23 món đang phục vụ:</strong><br/>• <strong>Thức uống với c&#224; ph&#234;</strong> (6 món): C&#224; Ph&#234; Muối Đặc Sản (28,000đ), Nước Kho&#225;ng Aquafina 500ml (10,000đ), RedBull Th&#225;i Ướp Lạnh (22,000đ)...<br/>• <strong>Ẩm Thực F&amp;B &amp; Đồ Ăn Nhanh</strong> (5 món): B&#225;nh M&#236; Chảo Đặc Biệt (38,000đ), Cơm Chi&#234;n B&#242; Dưa Chua (45,000đ), Kh&#244; B&#242; Vắt Chanh Ớt (40,000đ)...<br/>• <strong>Bia C&#225;c Loại Ướp Lạnh</strong> (3 món): Bia Corona Extra Chai (38,000đ), Bia Tiger Bạc 330ml (25,000đ), Heineken Silver Ướp Lạnh (28,000đ)...<br/>• <strong>Dụng Cụ, Cơ Bida &amp; Phụ Kiện Cơ Thủ</strong> (9 món): Bao Da Đựng Cơ 1 Gốc 2 Ngọn (350,000đ), Cơ Bida Fury Carbon Pro (2,850,000đ), Cơ Bida Lỗ Aileex Carbon (1,650,000đ)...<br/>• <strong>Tiện ích khác:</strong> Gửi cơ bảo quản, thuê tủ đồ cá nhân, Wi-Fi tốc độ cao &amp; điều hòa 22°C.<br/><a href="#services" class="chat-cta-link">Mở thực đơn &amp; phụ kiện đầy đủ &rarr;</a>', CAST(N'2026-11-27T22:40:20.2619507' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (467, 3, N'user', N'bạn khoẻ không', CAST(N'2026-11-27T22:40:27.9558717' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (468, 3, N'assistant', N'🤔 <strong>LÊ NHẬT ĐĂNG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:40:27.9559123' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (469, 3, N'user', N'giá', CAST(N'2026-11-27T22:41:00.4566104' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (470, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:41:00.4566474' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (471, 3, N'user', N'nàm', CAST(N'2026-11-27T22:41:01.9906557' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (472, 3, N'assistant', N'🤔 <strong>ĐÀO NGỌC GIANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:41:01.9906998' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (473, 3, N'user', N'bàn', CAST(N'2026-11-27T22:41:04.7384490' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (474, 3, N'assistant', N'🤔 <strong>LÊ NHẬT ĐĂNG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T22:41:04.7384817' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (475, 3, N'user', N'giá bàn', CAST(N'2026-11-27T22:41:06.6780619' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (476, 3, N'assistant', N'💰 <strong>Bảng giá giờ chơi tại BOLT BILLIARDS CLUB:</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> 59,000đ/h (ngày) — <strong style="color:#a6ff00;">69,000đ/h</strong> (tối)<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> 65,000đ/h (ngày) — <strong style="color:#a6ff00;">75,000đ/h</strong> (tối)<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> 119,000đ/h (ngày) — <strong style="color:#a6ff00;">119,000đ/h</strong> (tối)<br/><small class="text-muted">* Hội viên Bạc/Vàng/Kim Cương được giảm thêm 5%–15% tự động.</small><br/><a href="#pricing" class="chat-cta-link">Xem chi tiết bảng giá &rarr;</a>', CAST(N'2026-11-27T22:41:06.6781071' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (477, 4, N'user', N'Hiện còn bao nhiêu bàn trống và đang chơi?', CAST(N'2026-11-27T22:41:20.7611920' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (478, 4, N'assistant', N'<strong>Tình trạng Bàn, Đặt chỗ &amp; Bảo trì (Đồng bộ POS):</strong><br/>• Đang chơi: <strong>0/20 bàn</strong> | Bàn trống: <strong>20</strong> (BAN_01, BAN_02, BAN_03, BAN_04, BAN_05, BAN_06).<br/>• Theo khu vực: Tầng 1: 10/10 trống | Tầng 2: 6/6 trống | Phòng VIP 3 Băng Máy Lạnh Cao Cấp: 4/4 trống.<br/>• Đặt bàn trước (0): Chưa có lịch hẹn chờ Check-in.<br/>• Bàn bảo trì hiện tại: <strong>Không có (0)</strong> | Gần nhất: Bàn 01 (Lỗ Pool): fdhgh (500,000đ); Bàn 01 (Lỗ Pool): fgdgg (500,000đ); Bàn 01 (Lỗ Pool): Test (500,000đ).', CAST(N'2026-11-27T22:41:20.7611920' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (507, 3, N'user', N'GIÁ', CAST(N'2026-11-27T23:04:24.8982481' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (508, 3, N'assistant', N'Chào bạn, đây là bảng giá giờ chơi tại <strong>BOLT BILLIARDS CLUB</strong>:<br/><br/>• <strong>Bàn Pool 9-Ball (Bida Lỗ):</strong> <code>59,000đ/h</code> (Sáng) | <code>69,000đ/h</code> (Tối)<br/>• <strong>Bàn Carom (Bida Phăng):</strong> <code>65,000đ/h</code> (Sáng) | <code>75,000đ/h</code> (Tối)<br/>• <strong>Phòng VIP 3 Băng:</strong> <code>119,000đ/h</code> (Cả ngày & tối)<br/><br/>Ngoài ra, CLB đang có mã <code>OPENING_20</code> giảm <strong>20%</strong> tiền bàn cho khách mới.<br/><br/><a href="#pricing" class="chat-cta-link">Xem menu đồ ăn & phụ kiện</a>', CAST(N'2026-11-27T23:04:24.8983078' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (509, 3, N'user', N'con cặc', CAST(N'2026-11-27T23:04:41.1458913' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (510, 3, N'assistant', N'🤔 <strong>TRƯƠNG ĐĂNG KHOA</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T23:04:41.1459384' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (511, 3, N'user', N'doanh thu', CAST(N'2026-11-27T23:05:42.5991415' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (512, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-27T23:05:42.5992217' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (513, 4, N'user', N'cc', CAST(N'2026-11-27T23:08:49.3702533' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (514, 4, N'assistant', N'⚠️ Câu hỏi ngoài phạm vi điều hành <strong>BOLT BILLIARDS POS</strong>. Vui lòng hỏi về <em>bàn &amp; đặt chỗ</em>, <em>doanh thu &amp; hóa đơn</em>, <em>tồn kho &amp; giá vốn MAC</em>, <em>ca trực POS</em> hoặc <em>giải đấu &amp; hội viên</em>.', CAST(N'2026-11-27T23:08:49.3931445' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (515, 4, N'user', N'v', CAST(N'2026-11-27T23:23:06.5115727' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (516, 4, N'assistant', N'⚠️ Câu hỏi ngoài phạm vi điều hành <strong>BOLT BILLIARDS POS</strong>. Vui lòng hỏi về <em>bàn &amp; đặt chỗ</em>, <em>doanh thu &amp; hóa đơn</em>, <em>tồn kho &amp; giá vốn MAC</em>, <em>ca trực POS</em> hoặc <em>giải đấu &amp; hội viên</em>.', CAST(N'2026-11-27T23:23:06.5117119' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (517, 1, N'user', N'doanh thu', CAST(N'2026-11-28T02:36:55.2427698' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (518, 1, N'assistant', N'Xin lỗi chị <strong>Trần Thị Mai</strong>, em không thể cung cấp thông tin về doanh thu do tài khoản của chị hiện đang thiếu quyền <code>VIEW_REPORTS</code>. Chị vui lòng liên hệ quản trị viên để được cấp quyền truy cập mục này.', CAST(N'2026-11-28T02:36:55.2427698' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (545, 8, N'assistant', N'Xin chào <strong>Đào Ngọc Giang</strong>! Hệ thống AI đang đồng bộ dữ liệu thực tế: <strong>0/20 bàn đang chơi</strong>, doanh thu hôm nay <strong>1,200,000 đ</strong> từ <strong>7 hóa đơn</strong>. Bạn muốn phân tích chỉ số nào?', CAST(N'2026-11-28T15:34:30.8916643' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (546, 9, N'assistant', N'Xin chào <strong>Lê Nhật Đăng</strong>! Hệ thống AI đang đồng bộ dữ liệu thực tế: <strong>0/20 bàn đang chơi</strong>, doanh thu hôm nay <strong>1,200,000 đ</strong> từ <strong>7 hóa đơn</strong>. Bạn muốn phân tích chỉ số nào?', CAST(N'2026-11-28T15:37:38.0922260' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (647, 14, N'assistant', N'Xin chào! Hệ thống AI đã sẵn sàng hỗ trợ tra cứu bàn trống, đặt bàn, tồn kho, ca trực, giải đấu và doanh thu CLB.', CAST(N'2026-11-28T19:40:12.5353774' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (648, 14, N'user', N'Tình hình tất cả giải đấu và tỷ số hiện tại?', CAST(N'2026-11-28T19:40:18.2184598' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (649, 14, N'assistant', N'<strong>Tình hình tất cả Giải Đấu CLB (BO1 / BO3 / BO5 &amp; Solo Kiện Tướng):</strong><br/>• <strong>Giải Bida Lỗ Open CLB Mùa Xuân 2027</strong> [Đang mở đăng ký]: <strong>0/40</strong> cơ thủ | Quỹ thưởng 15,000,000đ | Lệ phí 200,000đ (Đã thu 0đ) | Trận: 0/0 xong.<br/>• <strong>Giải Bida Lỗ Open CLB Mùa Đông 2026</strong> [Đã kết thúc]: <strong>22/40</strong> cơ thủ | Quỹ thưởng 10,000,000đ | Lệ phí 200,000đ (Đã thu 4,400,000đ) | Trận: 23/23 xong.<br/>• <strong>Giải Solo Cùng Kiện Tướng Làng Cơ</strong> [Đã kết thúc]: <strong>4/40</strong> cơ thủ | Quỹ thưởng 5,000,000đ | Lệ phí 100,000đ (Đã thu 400,000đ) | Trận: 4/4 xong.', CAST(N'2026-11-28T19:40:18.2184598' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (650, 14, N'user', N'Cảnh báo tồn kho sắp hết và món F&B bán chạy?', CAST(N'2026-11-28T19:40:32.1489738' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (651, 14, N'assistant', N'<strong>Phân tích Kho, Nhà cung cấp &amp; Thực đơn F&amp;B:</strong><br/>• Tổng <strong>23/23 món</strong> đang kinh doanh từ <strong>6 Nhà cung cấp</strong>.<br/>• Top 5 món bán chạy: <strong>Cà Phê Muối Đặc Sản (x23), RedBull Thái Ướp Lạnh (x18), Heineken Silver Ướp Lạnh (x16), Bia Tiger Bạc 330ml (x12), Trà Đào Cam Sả (x12)</strong>.<br/>• Cảnh báo sắp hết (2 món): <span class=''text-warning''>Khô Bò Vắt Chanh Ớt: còn 6, Heineken Silver Ướp Lạnh: còn 10</span>.<br/>• Phiếu nhập kho gần nhất: PN-2611-125749 (27/11: 300,000đ); PN-2611-220203 (18/11: 46,800,000đ); PN-2611-220136 (18/11: 150,000đ).', CAST(N'2026-11-28T19:40:32.1489738' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (832, 3, N'user', N'con cặc', CAST(N'2026-11-29T00:54:12.2028931' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (833, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-11-29T00:54:12.2029666' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1410, 3, N'user', N'bảng giá giờ chơi', CAST(N'2026-12-02T17:28:06.2573296' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1418, 37, N'assistant', N'Xin chào! Trợ lý AI chế độ <strong>Phục vụ (Waiter)</strong> sẵn sàng hỗ trợ tra cứu <strong>bàn trống theo khu vực</strong>, <strong>menu đồ ăn/uống &amp; giá bán</strong>, <strong>bảng giá giờ bàn</strong>, <strong>lịch trực cá nhân</strong> và <strong>quy trình mở bàn POS</strong> (dữ liệu tài chính, kho MAC &amp; khách VIP được khóa an toàn).', CAST(N'2026-12-02T21:19:00.0332787' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1419, 3, N'user', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-12-04T05:01:02.4537942' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1420, 3, N'assistant', N'🎱 <strong>Tình trạng bàn ngay lúc này (20/20 bàn trống):</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> <strong style="color:#a6ff00;">10/10</strong> bàn trống<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> <strong style="color:#a6ff00;">4/4</strong> bàn trống<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> <strong style="color:#a6ff00;">6/6</strong> bàn trống<br/>Bàn trống sẵn sàng: <code>BAN_01</code>, <code>BAN_02</code>, <code>BAN_03</code>, <code>BAN_04</code>, <code>BAN_05</code>, <code>BAN_06</code>...<br/><a href="#booking" class="chat-cta-link">Đặt giữ bàn ngay &rarr;</a>', CAST(N'2026-12-04T05:01:02.4601107' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1421, 3, N'user', N'Em yêu anh nhé', CAST(N'2026-12-04T05:02:00.3633469' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1422, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-12-04T05:02:00.3634674' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1423, 3, N'user', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-12-04T12:33:57.9457904' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1424, 3, N'assistant', N'🎱 <strong>Tình trạng bàn ngay lúc này (20/20 bàn trống):</strong><br/>• <strong>B&#224;n Pool 9-Ball (Bida Lỗ):</strong> <strong style="color:#a6ff00;">10/10</strong> bàn trống<br/>• <strong>Ph&#242;ng VIP 3 Băng Đẳng Cấp:</strong> <strong style="color:#a6ff00;">4/4</strong> bàn trống<br/>• <strong>B&#224;n Carom (Bida Phăng):</strong> <strong style="color:#a6ff00;">6/6</strong> bàn trống<br/>Bàn trống sẵn sàng: <code>BAN_01</code>, <code>BAN_02</code>, <code>BAN_03</code>, <code>BAN_04</code>, <code>BAN_05</code>, <code>BAN_06</code>...<br/><a href="#booking" class="chat-cta-link">Đặt giữ bàn ngay &rarr;</a>', CAST(N'2026-12-04T12:33:57.9654398' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1425, 3, N'user', N'em yêu anh', CAST(N'2026-12-04T12:34:46.6064909' AS DateTime2))
+INSERT [dbo].[AiMessages] ([Id], [AiSessionId], [Role], [Content], [CreatedAt]) VALUES (1426, 3, N'assistant', N'🤔 <strong>THÂN NGUYỄN TẤN SANG</strong> đang cân nhắc câu hỏi và sẽ trả lời vào lúc nào đó!', CAST(N'2026-12-04T12:34:46.6068654' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[AiMessages] OFF
+GO
+SET IDENTITY_INSERT [dbo].[AiSessions] ON
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (1, 3, 1, N'SESS_20261110_01', N'Tư vấn bàn & đặt chỗ VIP theo khung giờ', CAST(N'2026-11-11T20:52:46.0293391' AS DateTime2), CAST(N'2026-11-29T02:59:17.3045802' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (2, 1, NULL, N'SESS_20261110_02', N'Tra cứu doanh thu ca sáng & công suất bàn', CAST(N'2026-11-11T18:52:46.0293889' AS DateTime2), CAST(N'2026-11-11T19:52:46.0293890' AS DateTime2), 0)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (3, NULL, NULL, N'WEB_GUEST_CHAT', N'Tư vấn khách vãng lai 24/7', CAST(N'2026-11-26T16:51:37.9932092' AS DateTime2), CAST(N'2026-12-04T12:34:46.6064763' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (4, 1, NULL, N'QUICK_1_20261126213815', N'Hỗ trợ vận hành nhanh', CAST(N'2026-11-26T21:38:15.0474490' AS DateTime2), CAST(N'2026-11-28T15:34:25.8768258' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (5, 1, NULL, N'SESS_20261126232237', N'Phiên tư vấn 23:22 26/11', CAST(N'2026-11-26T23:22:37.7373027' AS DateTime2), CAST(N'2026-11-27T12:29:39.2068902' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (8, 1, NULL, N'SESS_1_20261128153430', N'Phiên phân tích vận hành 28/11', CAST(N'2026-11-28T15:34:30.8875216' AS DateTime2), CAST(N'2026-12-02T17:28:45.1181819' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (9, 2, NULL, N'SESS_2_20261128153738', N'Phiên phân tích vận hành 28/11', CAST(N'2026-11-28T15:37:38.0821729' AS DateTime2), CAST(N'2026-11-29T03:00:19.9302053' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (14, 10, NULL, N'QUICK_10_20261128194012', N'Hỗ trợ vận hành nhanh', CAST(N'2026-11-28T19:40:12.5319223' AS DateTime2), CAST(N'2026-11-28T19:40:32.1489738' AS DateTime2), 1)
+INSERT [dbo].[AiSessions] ([Id], [UserId], [CustomerId], [SessionKey], [Title], [StartedAt], [LastActiveAt], [IsActive]) VALUES (37, 7, NULL, N'QUICK_7_20261202211900', N'Hỗ trợ vận hành nhanh', CAST(N'2026-12-02T21:19:00.0088391' AS DateTime2), CAST(N'2026-12-02T21:19:00.0088571' AS DateTime2), 1)
+SET IDENTITY_INSERT [dbo].[AiSessions] OFF
+GO
+SET IDENTITY_INSERT [dbo].[AiStates] ON
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1, 1, N'RECOMMENDED_COMBO', N'{"PreferredTable": "BAN_VIP_01", "SuggestedDrink": "SP_REDBULL", "DiscountApplied": "OPENING_20"}', CAST(N'2026-11-11T22:52:46.1335506' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (2, 1, N'PEAK_HOUR_WARNING', N'{"ForecastFull": true, "PeakStart": "19:00", "PeakEnd": "22:30", "RecommendExtraStaff": 2}', CAST(N'2026-11-11T22:52:46.1335674' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (3, NULL, N'SYSTEM_SETTINGS_CONFIG', N'{"ClubName":"BOLT BILLIARDS CLUB","Hotline":"0362870986","Address":"S\u1ED1 168 \u0110\u01B0\u1EDDng \u0110\u1ED3ng Kh\u1EDFi, Ph\u01B0\u1EDDng T\u00E2n Hi\u1EC7p, TP. Bi\u00EAn H\u00F2a, \u0110\u1ED3ng Nai","Email":"contact@boltbilliards.vn","Slogan":"\u0110\u1EB3ng c\u1EA5p c\u01A1 th\u1EE7 - N\u01A1i h\u1ED9i t\u1EE5 \u0111am m\u00EA Bida chuy\u00EAn nghi\u1EC7p","OpenTime":"08:00 S\u00E1ng","CloseTime":"12:00 \u0110\u00EAm (B\u00E0n ch\u01B0a h\u1EBFt gi\u1EDD v\u1EABn ti\u1EBFp t\u1EE5c)","LogoPath":"images/bolt-billiards-logo.png","PrinterName":"Xprinter XP-Q800 (80mm - LAN/USB)","PaperSize":"80","ConnectionPort":"LAN IP: 192.168.1.200","PrinterFooter":"C\u1EA2M \u01A0N QU\u00DD KH\u00C1CH \u0110\u00C3 \u0110\u1EBEN V\u1EDAI BOLT BILLIARDS!\r\nH\u1EB8N G\u1EB6P L\u1EA0I C\u01A0 TH\u1EE6 TRONG NH\u1EEENG TR\u1EACN C\u1EA6U \u0110\u1EC8NH CAO!","AutoCut":true,"PrintQR":true,"CashDrawer":true,"PrintLogo":true,"BankCode":"MB","BankName":"MBBank - Ng\u00E2n H\u00E0ng Qu\u00E2n \u0110\u1ED9i","AccountNumber":"0347987360","AccountName":"DAO NGOC GIANG","TransferSyntax":"BIDA [MA_HD] BAN [SO_BAN]","CustomQrPath":"","RoundingMinutes":1,"WeekendSurchargePercent":0}', CAST(N'2026-11-29T03:00:19.3234456' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (4, 1, N'LAST_INTENT', N'alo', CAST(N'2026-11-26T17:58:36.3575697' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (9, NULL, N'TOURNAMENT_META_1', N'{"MaxParticipants":40,"FormatNote":"Vòng loại BO1 (1 ván) • Tứ kết & Bán kết BO3 (chạm 2) • Chung kết BO5 (chạm 3)","TournamentKind":"StandardBracket"}', CAST(N'2026-11-28T04:13:50.8265795' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (10, NULL, N'TOURNAMENT_CLEAN_V2', N'2026-11-26T18:36:03.2958563+07:00', CAST(N'2026-11-26T18:36:03.2958599' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (14, NULL, N'TOURNAMENT_META_2', N'{"MaxParticipants":40,"FormatNote":"Solo BO3 (Chạm 2) với 1 trong 3 Kiện Tướng Làng Cơ • Thắng ăn giải ngay, thua dừng!","TournamentKind":"MasterSoloChallenge"}', CAST(N'2026-11-28T16:40:11.9764169' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (15, NULL, N'TOURNAMENT_SOLO_V3', N'2026-11-26T20:10:13.1956533+07:00', CAST(N'2026-11-26T20:10:13.1956570' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (16, NULL, N'TOURNAMENT_FEE_1_1', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T09:00:00+07:00","InvoiceId":50,"InvoiceCode":"LG01-001-0900","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:58.8958566' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (17, NULL, N'TOURNAMENT_FEE_1_3', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T09:07:00+07:00","InvoiceId":51,"InvoiceCode":"LG01-003-0907","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:58.9874481' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (18, NULL, N'TOURNAMENT_FEE_1_4', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T09:14:00+07:00","InvoiceId":52,"InvoiceCode":"LG01-004-0914","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:58.9920227' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (19, NULL, N'TOURNAMENT_FEE_1_2', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T09:21:00+07:00","InvoiceId":53,"InvoiceCode":"LG01-002-0921","RankNote":"Hạng F (Chạm 5)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:58.9953231' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (20, NULL, N'TOURNAMENT_FEE_1_5', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T09:28:00+07:00","InvoiceId":54,"InvoiceCode":"LG01-005-0928","RankNote":"Hạng E (Chạm 6)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0113068' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (21, NULL, N'TOURNAMENT_FEE_1_6', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T09:35:00+07:00","InvoiceId":55,"InvoiceCode":"LG01-006-0935","RankNote":"Hạng E (Chạm 6)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0156781' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (22, NULL, N'TOURNAMENT_FEE_1_7', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T09:42:00+07:00","InvoiceId":56,"InvoiceCode":"LG01-007-0942","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0188483' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (23, NULL, N'TOURNAMENT_FEE_1_8', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T09:49:00+07:00","InvoiceId":57,"InvoiceCode":"LG01-008-0949","RankNote":"Hạng E (Chạm 6)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0223404' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (24, NULL, N'TOURNAMENT_FEE_1_9', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T09:56:00+07:00","InvoiceId":58,"InvoiceCode":"LG01-009-0956","RankNote":"Hạng F (Chạm 5)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0255597' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (25, NULL, N'TOURNAMENT_FEE_1_10', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T10:03:00+07:00","InvoiceId":59,"InvoiceCode":"LG01-010-1003","RankNote":"Hạng F (Chạm 5)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0295912' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (26, NULL, N'TOURNAMENT_FEE_1_11', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T10:10:00+07:00","InvoiceId":60,"InvoiceCode":"LG01-011-1010","RankNote":"Hạng F (Chạm 5)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0331159' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (27, NULL, N'TOURNAMENT_FEE_1_12', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T10:17:00+07:00","InvoiceId":61,"InvoiceCode":"LG01-012-1017","RankNote":"Hạng G (Chạm 4)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0369593' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (29, NULL, N'TOURNAMENT_FEE_1_14', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T10:31:00+07:00","InvoiceId":63,"InvoiceCode":"LG01-014-1031","RankNote":"Hạng E (Chạm 6)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0477361' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (30, NULL, N'TOURNAMENT_FEE_1_15', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000,"PaidAt":"2026-11-26T10:38:00+07:00","InvoiceId":64,"InvoiceCode":"LG01-015-1038","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0515718' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (31, NULL, N'TOURNAMENT_FEE_1_16', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000,"PaidAt":"2026-11-26T10:45:00+07:00","InvoiceId":65,"InvoiceCode":"LG01-016-1045","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.0548091' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (32, NULL, N'TOURNAMENT_FEE_1_167', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-11-26T20:18:50.5297338","InvoiceId":76,"InvoiceCode":"LG01-167-2018","RankNote":"Hạng G (Chạm 4)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.1155756' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (33, NULL, N'TOURNAMENT_FEE_1_168', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-11-26T20:21:10.8744949","InvoiceId":77,"InvoiceCode":"LG01-168-2021","RankNote":"Hạng F (Chạm 5)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-26T20:48:59.1792310' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (34, NULL, N'TOURNAMENT_FEE_2_1', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":100000,"PaidAt":"2026-11-26T10:00:00+07:00","InvoiceId":73,"InvoiceCode":"LG02-001-999C","RankNote":"Hạng E (Chạm 6)","ClubName":"CLB BOLT","ChallengeResult":"Thua Kiện tướng Master Lê Nhật Đăng (1-2)","PreferredPaymentMethod":""}', CAST(N'2026-11-28T16:39:45.5560097' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (35, NULL, N'TOURNAMENT_FEE_2_2', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":100000,"PaidAt":"2026-11-26T10:11:00+07:00","InvoiceId":74,"InvoiceCode":"LG02-002-EE9E","RankNote":"Hạng F (Chạm 5)","ClubName":"CLB BOLT","ChallengeResult":"Thua Kiện tướng HLV Đào Ngọc Giang (0-2)","PreferredPaymentMethod":""}', CAST(N'2026-11-28T16:39:44.9639442' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (36, NULL, N'TOURNAMENT_FEE_2_3', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":100000,"PaidAt":"2026-11-26T10:22:00+07:00","InvoiceId":75,"InvoiceCode":"LG02-003-0DE2","RankNote":"Hạng Open (Chạm 7)","ClubName":"CLB BOLT","ChallengeResult":"Thua Kiện tướng Cơ Thủ T.N.T Sang (0-2)","PreferredPaymentMethod":""}', CAST(N'2026-11-28T16:39:43.4217067' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (37, NULL, N'TOURNAMENT_FEE_2_167', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":100000.00,"PaidAt":"2026-11-28T00:42:26.45206+07:00","InvoiceId":174,"InvoiceCode":"LG02-167-0042","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":"Thua Kiện tướng Master Lê Nhật Đăng (0-2)","PreferredPaymentMethod":""}', CAST(N'2026-11-28T16:39:44.4887707' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (38, NULL, N'TOURNAMENT_SPLIT_STORAGE_V4', N'2026-11-26T20:48:59.2085681+07:00', CAST(N'2026-11-26T20:48:59.2086839' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (42, NULL, N'WAITER_POS_PERM_INIT_V1', N'1', CAST(N'2026-11-26T22:05:38.3064133' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (43, 4, N'LAST_INTENT', N'Hiện còn bao nhiêu bàn trống?', CAST(N'2026-11-28T15:34:25.8776758' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (44, NULL, N'STAFF_HOURLY_RATES_V1', N'{"1":0,"2":35000,"3":26000,"4":35000,"5":23000,"6":23000,"7":22000,"8":22000,"9":22000,"10":22000,"11":23000,"13":22000,"15":22000,"16":35000}', CAST(N'2026-11-28T23:41:49.1497399' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (46, NULL, N'SHIFT_HANDOVER_LOGS_V1', N'[{"id":1,"handoverTime":"2026-11-26T23:45:00","shiftId":2,"shiftName":"Ca Chi\u1EC1u T\u1ED1i","outgoingUserId":2,"outgoingStaffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","incomingUserId":2,"incomingStaffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","systemCashRevenue":3892000,"cashDeclared":3892000,"variance":0,"notes":"\u0110\u00E3 t\u00E1ch t\u1EEB ghi ch\u00FA giao ca c\u0169 sang nh\u1EADt k\u00FD b\u00E0n giao ca \u0111\u1ED9c l\u1EADp"},{"id":2,"handoverTime":"2026-11-26T23:43:35.5001517+07:00","shiftId":3,"shiftName":"Ca \u0110\u00EAm","outgoingUserId":2,"outgoingStaffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","incomingUserId":11,"incomingStaffName":"\u0110\u00E0o Ng\u1ECDc Pro","systemCashRevenue":3893000.00,"cashDeclared":3893000,"variance":0.00,"notes":"b\u1EA1n n\u00E0y hay l\u1EAFm"}]', CAST(N'2026-11-26T23:43:35.5016253' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (47, NULL, N'STAFF_SHIFT_CLEANUP_V1', N'2026-11-26T23:16:28.5073180+07:00', CAST(N'2026-11-26T23:16:28.5081801' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (49, NULL, N'TWO_SHIFTS_ONLY_V1', N'2026-11-27T00:21:33.4102304+07:00', CAST(N'2026-11-27T00:21:33.4102944' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (53, NULL, N'POS_PAYMENT_SHIFT_MAP_V1', N'{"76":4,"77":4,"78":4,"79":4,"80":4,"81":4,"82":4,"83":4,"84":5,"99":0,"109":6,"110":6,"275":0,"276":0,"277":0,"278":0,"289":0,"312":0,"329":0,"346":0,"363":0,"380":0,"398":0,"415":0,"424":0,"443":0,"462":0,"480":0,"498":0,"516":0,"526":9,"528":9,"531":9,"532":0,"533":0,"534":0,"535":0,"536":10,"537":10,"538":10,"539":10,"540":0,"541":10,"542":11,"543":12,"544":0,"545":12,"546":0}', CAST(N'2026-12-04T13:36:36.6752541' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (54, NULL, N'ROLE_MATRIX_REFINE_V2', N'1', CAST(N'2026-11-27T02:47:36.1514483' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (73, NULL, N'RESERVATION_META_V1', N'{"40":{"ReservationId":40,"CreatedAt":"2026-11-27T04:16:07.5010699+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":true,"VerifiedDepositAmount":50000,"DepositMethod":"VietQR Online","DepositTxnCode":"QR-BIDA40-041653","DepositVerifiedAt":"2026-11-27T04:16:53.2181287+07:00","VerifiedByStaff":"Webhook VietQR","DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":108,"RefundVoucherId":null},"85":{"ReservationId":85,"CreatedAt":"2026-11-28T01:13:09.8234632+07:00","DepositRequired":true,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null},"163":{"ReservationId":163,"CreatedAt":"2026-12-04T04:57:31.424415+07:00","DepositRequired":true,"RequiredDepositAmount":50000,"DepositVerified":true,"VerifiedDepositAmount":50000,"DepositMethod":"VietQR qu\u1EA7y","DepositTxnCode":"QR-BIDA163-133629","DepositVerifiedAt":"2026-12-04T13:36:29.164278+07:00","VerifiedByStaff":"L\u00EA Nh\u1EADt \u0110\u0103ng","DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":536,"ForfeitInvoiceId":null,"RefundVoucherId":null},"164":{"ReservationId":164,"CreatedAt":"2026-12-04T12:35:52.5885234+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":true,"VerifiedDepositAmount":50000,"DepositMethod":"VietQR Online","DepositTxnCode":"QR-BIDA164-123606","DepositVerifiedAt":"2026-12-04T12:36:06.4104586+07:00","VerifiedByStaff":"Webhook VietQR","DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":522,"ForfeitInvoiceId":null,"RefundVoucherId":null},"165":{"ReservationId":165,"CreatedAt":"2026-12-04T12:37:32.5482281+07:00","DepositRequired":true,"RequiredDepositAmount":50000,"DepositVerified":true,"VerifiedDepositAmount":50000,"DepositMethod":"VietQR Online","DepositTxnCode":"QR-BIDA165-123734","DepositVerifiedAt":"2026-12-04T12:37:34.6668135+07:00","VerifiedByStaff":"Webhook VietQR","DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":523,"RefundVoucherId":null},"166":{"ReservationId":166,"CreatedAt":"2026-12-04T13:26:34.1965283+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Hotline","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null},"167":{"ReservationId":167,"CreatedAt":"2026-12-04T13:28:40.8732391+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Hotline","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null},"168":{"ReservationId":168,"CreatedAt":"2026-12-04T13:32:32.0003074+07:00","DepositRequired":true,"RequiredDepositAmount":50000,"DepositVerified":true,"VerifiedDepositAmount":50000,"DepositMethod":"VietQR Online","DepositTxnCode":"QR-BIDA168-133232","DepositVerifiedAt":"2026-12-04T13:32:32.7479445+07:00","VerifiedByStaff":"Webhook VietQR","DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":534,"ForfeitInvoiceId":null,"RefundVoucherId":null},"169":{"ReservationId":169,"CreatedAt":"2026-12-04T13:52:34.3118093+07:00","DepositRequired":true,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Web Kh\u00E1ch","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null},"170":{"ReservationId":170,"CreatedAt":"2026-12-04T13:55:06.361851+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Hotline","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null},"171":{"ReservationId":171,"CreatedAt":"2026-12-04T13:55:38.4067478+07:00","DepositRequired":false,"RequiredDepositAmount":50000,"DepositVerified":false,"VerifiedDepositAmount":0,"DepositMethod":"","DepositTxnCode":"","DepositVerifiedAt":null,"VerifiedByStaff":null,"DepositShiftId":0,"BookingSource":"Hotline","Notes":"","LinkedInvoiceId":null,"ForfeitInvoiceId":null,"RefundVoucherId":null}}', CAST(N'2026-12-04T13:56:19.3366329' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (74, NULL, N'RESERVATION_AUDIT_V1', N'[{"ReservationId":171,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Verify Temp 2","Action":"CANCEL_FORFEIT","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:56:19.3184092+07:00","Reason":"Verify forfeit cleanup","DepositHandling":"Kh\u00F4ng c\u00F3 c\u1ECDc b\u1ECB t\u1ECBch thu"},{"ReservationId":171,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Verify Temp 2","Action":"RESCHEDULE","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:56:02.4715313+07:00","Reason":"Verify reschedule ok","DepositHandling":"D\u1EDDi gi\u1EDD h\u1EB9n sang 15:30 (Ch\u01B0a c\u1ECDc)"},{"ReservationId":170,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Verify Temp 1","Action":"DEMO_EXPIRE","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:55:17.3583014+07:00","Reason":"Demo m\u00F4 ph\u1ECFng kh\u00E1ch qu\u00E1 gi\u1EDD gi\u1EEF b\u00E0n (15 ph\u00FAt)","DepositHandling":"Kh\u00F4ng c\u00F3 c\u1ECDc b\u1ECB t\u1ECBch thu"},{"ReservationId":169,"TableName":"B\u00E0n 03 (L\u1ED7 Pool)","CustomerName":"Verify Waiter Row","Action":"CANCEL_FORFEIT","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:54:40.2789636+07:00","Reason":"Cleanup temporary Waiter verification booking","DepositHandling":"Kh\u00F4ng c\u00F3 c\u1ECDc b\u1ECB t\u1ECBch thu"},{"ReservationId":163,"TableName":"B\u00E0n 01 (L\u1ED7 Pool)","CustomerName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p","Action":"DEPOSIT_VERIFIED","StaffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","Timestamp":"2026-12-04T13:36:29.164278+07:00","Reason":"\u0110\u00E3 ki\u1EC3m tra giao d\u1ECBch QR-BIDA163-133629","DepositHandling":"\u0110\u00E3 nh\u1EADn c\u1ECDc 50,000\u0111 (VietQR qu\u1EA7y)"},{"ReservationId":168,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Nh\u01B0 Ph\u00E1o N\u1ED7","Action":"DEPOSIT_VERIFIED","StaffName":"Webhook VietQR","Timestamp":"2026-12-04T13:32:32.7479445+07:00","Reason":"\u0110\u00E3 ki\u1EC3m tra giao d\u1ECBch QR-BIDA168-133232","DepositHandling":"\u0110\u00E3 nh\u1EADn c\u1ECDc 50,000\u0111 (VietQR Online)"},{"ReservationId":167,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Nguy\u1EC5n Ho\u00E0ng Nam","Action":"CANCEL_FORFEIT","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:29:14.4514223+07:00","Reason":"Cleanup temp test #167","DepositHandling":"Kh\u00F4ng c\u00F3 c\u1ECDc b\u1ECB t\u1ECBch thu"},{"ReservationId":166,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Nguy\u1EC5n Ho\u00E0ng Nam","Action":"CANCEL_FORFEIT","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:27:45.4249428+07:00","Reason":"Test huy dat ban","DepositHandling":"Kh\u00F4ng c\u00F3 c\u1ECDc b\u1ECB t\u1ECBch thu"},{"ReservationId":166,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"Nguy\u1EC5n Ho\u00E0ng Nam","Action":"RESCHEDULE","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T13:27:19.6595491+07:00","Reason":"Test huy dat ban","DepositHandling":"D\u1EDDi gi\u1EDD h\u1EB9n sang 13:56 (Ch\u01B0a c\u1ECDc)"},{"ReservationId":165,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Q\u00FAa ta","Action":"DEMO_EXPIRE","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-12-04T12:37:42.2278039+07:00","Reason":"Demo m\u00F4 ph\u1ECFng kh\u00E1ch qu\u00E1 gi\u1EDD gi\u1EEF b\u00E0n (20 ph\u00FAt)","DepositHandling":"T\u1ECBch thu c\u1ECDc 50,000\u0111 -\u003E Doanh thu ph\u00ED h\u1EE7y c\u1ECDc (COC-0412-0165)"},{"ReservationId":165,"TableName":"B\u00E0n 02 (L\u1ED7 Pool)","CustomerName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Q\u00FAa ta","Action":"DEPOSIT_VERIFIED","StaffName":"Webhook VietQR","Timestamp":"2026-12-04T12:37:34.6668135+07:00","Reason":"\u0110\u00E3 ki\u1EC3m tra giao d\u1ECBch QR-BIDA165-123734","DepositHandling":"\u0110\u00E3 nh\u1EADn c\u1ECDc 50,000\u0111 (VietQR Online)"},{"ReservationId":164,"TableName":"B\u00E0n 01 (L\u1ED7 Pool)","CustomerName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Q\u00FAa","Action":"DEPOSIT_VERIFIED","StaffName":"Webhook VietQR","Timestamp":"2026-12-04T12:36:06.4104586+07:00","Reason":"\u0110\u00E3 ki\u1EC3m tra giao d\u1ECBch QR-BIDA164-123606","DepositHandling":"\u0110\u00E3 nh\u1EADn c\u1ECDc 50,000\u0111 (VietQR Online)"},{"ReservationId":85,"TableName":"B\u00E0n 19 (VIP 3 B\u0103ng)","CustomerName":"Nguy\u1EC5n V\u0103n Ba","Action":"AUTO_EXPIRE_UNPAID","StaffName":"H\u1EC7 th\u1ED1ng t\u1EF1 \u0111\u1ED9ng","Timestamp":"2026-11-28T02:37:04.5254662+07:00","Reason":"\u0110\u01A1n Ch\u1EDD c\u1ECDc qu\u00E1 15p ch\u01B0a ph\u00E1t sinh giao d\u1ECBch chuy\u1EC3n kho\u1EA3n th\u1EADt","DepositHandling":"Kh\u00F4ng ghi nh\u1EADn doanh thu (Ch\u01B0a c\u00F3 ti\u1EC1n v\u00E0o)"},{"ReservationId":40,"TableName":"B\u00E0n 01 (L\u1ED7 Pool)","CustomerName":"vua tr\u00F2 ch\u01A1i","Action":"DEMO_EXPIRE","StaffName":"\u0110\u00E0o Ng\u1ECDc Giang","Timestamp":"2026-11-27T04:17:18.2413645+07:00","Reason":"Demo gi\u1EA3 l\u1EADp qu\u00E1 gi\u1EDD 20 ph\u00FAt","DepositHandling":"T\u1ECBch thu c\u1ECDc 50,000\u0111 -\u003E Doanh thu ph\u00ED h\u1EE7y c\u1ECDc (COC-2711-0040)"},{"ReservationId":40,"TableName":"B\u00E0n 01 (L\u1ED7 Pool)","CustomerName":"vua tr\u00F2 ch\u01A1i","Action":"DEPOSIT_VERIFIED","StaffName":"Webhook VietQR","Timestamp":"2026-11-27T04:16:53.2181287+07:00","Reason":"\u0110\u00E3 ki\u1EC3m tra giao d\u1ECBch QR-BIDA40-041653","DepositHandling":"\u0110\u00E3 nh\u1EADn c\u1ECDc 50,000\u0111 (VietQR Online)"}]', CAST(N'2026-12-04T13:56:19.3541906' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (75, NULL, N'POS_SHIFT_SESSIONS_V1', N'[{"id":13,"shiftId":1,"shiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:54)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 13:54","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-12-04T13:54:20.3922813+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":253,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (13:54)","cashTransactions":[],"closedAt":"2026-12-04T15:49:43.7595493+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":12,"shiftId":1,"shiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:30)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 13:30","userId":2,"staffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","roleName":"Manager","openedAt":"2026-12-04T13:30:48.584889+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":252,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (13:30)","cashTransactions":[],"closedAt":"2026-12-04T13:36:56.7778931+07:00","closedByUserId":2,"closedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","isForceClosed":false,"cashSales":13400.00,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1013400.00,"actualCash":1013400,"variance":0.00,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":11,"shiftId":1,"shiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:03)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 13:03","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-12-04T13:03:35.2900488+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":251,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (13:03)","cashTransactions":[],"closedAt":"2026-12-04T13:30:05.8100601+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":29750.00,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1029750.00,"actualCash":1029750,"variance":0.00,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":10,"shiftId":1,"shiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 12:34","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-12-04T12:34:09.482116+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":250,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (12:34)","cashTransactions":[{"id":1,"createdAt":"2026-12-04T12:42:43.1248865+07:00","type":"IN","amount":100000,"reason":"Thu gi\u1EEF h\u1ED9 c\u1ECDc t\u1EE7 TU-003 (Tr\u1EA7n Qu\u1ED1c B\u1EA3o)","createdByUserId":1,"createdByName":"\u0110\u00E0o Ng\u1ECDc Giang","voucherCode":null},{"id":2,"createdAt":"2026-12-04T12:43:50.8000738+07:00","type":"OUT","amount":100000.00,"reason":"Ho\u00E0n tr\u1EA3 c\u1ECDc t\u1EE7 TU-003 c\u1EE7a Tr\u1EA7n Qu\u1ED1c B\u1EA3o","createdByUserId":1,"createdByName":"\u0110\u00E0o Ng\u1ECDc Giang","voucherCode":null}],"closedAt":"2026-12-04T13:01:44.7755928+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":520000.00,"vietQrSales":0,"cardSales":0,"walletSales":57500.00,"otherCashIn":100000,"otherCashOut":100000.00,"expectedCash":1520000.00,"actualCash":1520000,"variance":0.00,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[{"tableCode":"BAN_01","tableName":"B\u00E0n 01 (L\u1ED7 Pool)","invoiceCode":"HD-2612-084","customerName":"\u0110\u1ED7 Ho\u00E0ng Khang","openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:53:10.2001099","estimatedAmountAtClose":8000.00}]},{"id":9,"shiftId":2,"shiftName":"Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 01:33)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 01:33","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-12-03T01:33:08.4348337+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":249,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (01:33)","cashTransactions":[],"closedAt":"2026-12-03T13:12:17.6075773+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":900.00,"vietQrSales":0,"cardSales":0,"walletSales":532250.00,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000900.00,"actualCash":1000900,"variance":0.00,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":8,"shiftId":2,"shiftName":"Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 17:45)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 17:45","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-12-02T17:45:03.1842659+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":248,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (17:45)","cashTransactions":[],"closedAt":"2026-12-02T17:45:56.2883506+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":7,"shiftId":2,"shiftName":"Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 02:44)","shiftWindow":"M\u1EDF 24/7 l\u00FAc 02:44","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-11-29T02:44:54.8542307+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":214,"isOutOfSchedule":true,"outOfScheduleBadge":"Ngo\u00E0i l\u1ECBch ph\u00E2n ca (02:44)","cashTransactions":[],"closedAt":"2026-11-29T02:45:47.2492778+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":6,"shiftId":1,"shiftName":"Ca S\u00E1ng","shiftWindow":"08:00 - 15:59","userId":2,"staffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","roleName":"Manager","openedAt":"2026-11-27T13:56:58.069286+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T15:25:03.610171+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":true,"cashSales":64700.0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1064700.0,"actualCash":1064700,"variance":0.0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":5,"shiftId":1,"shiftName":"Ca S\u00E1ng","shiftWindow":"08:00 - 15:59","userId":3,"staffName":"Tr\u1EA7n Th\u1ECB Mai","roleName":"Cashier","openedAt":"2026-11-27T13:56:38.6678897+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T13:56:56.2575181+07:00","closedByUserId":2,"closedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","isForceClosed":true,"cashSales":309000.0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1309000.0,"actualCash":1309000,"variance":0.0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":4,"shiftId":1,"shiftName":"Ca S\u00E1ng","shiftWindow":"08:00 - 15:59","userId":2,"staffName":"L\u00EA Nh\u1EADt \u0110\u0103ng","roleName":"Manager","openedAt":"2026-11-27T13:55:15.637441+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T13:55:42.8632519+07:00","closedByUserId":2,"closedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","isForceClosed":false,"cashSales":45086850.0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":46086850.0,"actualCash":46086850,"variance":0.0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":3,"shiftId":1,"shiftName":"Ca S\u00E1ng","shiftWindow":"08:00 - 15:59","userId":3,"staffName":"Tr\u1EA7n Th\u1ECB Mai","roleName":"Cashier","openedAt":"2026-11-27T13:50:49.5077904+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T13:55:10.74072+07:00","closedByUserId":3,"closedByName":"Tr\u1EA7n Th\u1ECB Mai","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":2,"shiftId":1,"shiftName":"Ca S\u00E1ng","shiftWindow":"08:00 - 15:59","userId":3,"staffName":"Tr\u1EA7n Th\u1ECB Mai","roleName":"Cashier","openedAt":"2026-11-27T13:13:46.1537133+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T13:13:50.2760317+07:00","closedByUserId":3,"closedByName":"Tr\u1EA7n Th\u1ECB Mai","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]},{"id":1,"shiftId":2,"shiftName":"Ca T\u1ED1i","shiftWindow":"16:00 - 23:59","userId":1,"staffName":"\u0110\u00E0o Ng\u1ECDc Giang","roleName":"Admin","openedAt":"2026-11-27T04:17:03.4647796+07:00","openingCash":1000000,"openNotes":"","status":"CLOSED","workScheduleId":null,"isOutOfSchedule":false,"outOfScheduleBadge":null,"cashTransactions":[],"closedAt":"2026-11-27T12:37:13.3562673+07:00","closedByUserId":1,"closedByName":"\u0110\u00E0o Ng\u1ECDc Giang","isForceClosed":false,"cashSales":0,"vietQrSales":0,"cardSales":0,"walletSales":0,"otherCashIn":0,"otherCashOut":0,"expectedCash":1000000,"actualCash":1000000,"variance":0,"leaveForNextShift":1000000,"closeNotes":"K\u1EBFt ca chu\u1EA9n kh\u1EDBp k\u00E9t","reconciliationStatus":"Kh\u1EDBp k\u00E9t","resolvedByName":null,"resolvedAt":null,"handoverPlayingTables":[]}]', CAST(N'2026-12-04T15:49:43.7899940' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (76, 5, N'LAST_INTENT', N'Hiện còn bao nhiêu bàn trống và công suất các khu vực?', CAST(N'2026-11-27T04:17:48.3145276' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (77, NULL, N'SHIFT_WINDOW_1559_SYNC_V1', N'2026-11-27T12:29:20.3553549+07:00', CAST(N'2026-11-27T12:29:20.3554798' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (78, NULL, N'PRODUCT_REAL_IMAGES_V1', N'2026-11-27T13:08:44.8573598+07:00', CAST(N'2026-11-27T13:08:44.8589513' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (79, NULL, N'INVOICE_STAFF_TRACE_V1', N'{"112":{"invoiceId":112,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T13:42:28.9032909+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T13:42:29.4076748+07:00","collectedShiftName":"Ca S\u00E1ng"},"113":{"invoiceId":113,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T13:42:29.6659953+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T13:42:29.8870335+07:00","collectedShiftName":"Ca S\u00E1ng"},"117":{"invoiceId":117,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T13:54:51.3526188+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T15:23:27.0986152+07:00","collectedShiftName":"Ca S\u00E1ng"},"118":{"invoiceId":118,"openedByUserId":3,"openedByName":"Tr\u1EA7n Th\u1ECB Mai","openedAt":"2026-11-27T13:56:42.2329251+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T13:57:39.7586589+07:00","collectedShiftName":"Ca S\u00E1ng"},"119":{"invoiceId":119,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T15:28:35.2954074+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T15:28:36.3258354+07:00","collectedShiftName":"Ca S\u00E1ng"},"120":{"invoiceId":120,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T15:28:36.9605869+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T15:28:37.4175151+07:00","collectedShiftName":"Ca S\u00E1ng"},"123":{"invoiceId":123,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T15:33:12.6547304+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T15:33:13.6630792+07:00","collectedShiftName":"Ca S\u00E1ng"},"124":{"invoiceId":124,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T15:33:14.2606949+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T15:33:14.7713816+07:00","collectedShiftName":"Ca S\u00E1ng"},"128":{"invoiceId":128,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T16:26:29.5381915+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T16:26:30.2377721+07:00","collectedShiftName":"Ca S\u00E1ng"},"129":{"invoiceId":129,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T16:26:30.6442618+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T16:26:30.9788182+07:00","collectedShiftName":"Ca S\u00E1ng"},"133":{"invoiceId":133,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T17:46:03.3900708+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T17:46:04.1039031+07:00","collectedShiftName":"Ca S\u00E1ng"},"134":{"invoiceId":134,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T17:46:04.4500958+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T17:46:04.7017412+07:00","collectedShiftName":"Ca S\u00E1ng"},"138":{"invoiceId":138,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T20:19:57.9759494+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T20:19:58.5294512+07:00","collectedShiftName":"Ca S\u00E1ng"},"139":{"invoiceId":139,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T20:19:58.8236026+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T20:19:59.1358801+07:00","collectedShiftName":"Ca S\u00E1ng"},"142":{"invoiceId":142,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T21:22:06.2864244+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T21:22:06.8561678+07:00","collectedShiftName":"Ca S\u00E1ng"},"143":{"invoiceId":143,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T21:23:50.2860011+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T21:23:50.8018298+07:00","collectedShiftName":"Ca S\u00E1ng"},"144":{"invoiceId":144,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T21:24:35.4099215+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T21:24:35.7535756+07:00","collectedShiftName":"Ca S\u00E1ng"},"146":{"invoiceId":146,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T21:24:55.5918662+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T21:24:56.1951117+07:00","collectedShiftName":"Ca S\u00E1ng"},"147":{"invoiceId":147,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T21:24:56.5452264+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T21:24:56.9040923+07:00","collectedShiftName":"Ca S\u00E1ng"},"150":{"invoiceId":150,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T22:30:15.4232492+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T22:30:15.7541574+07:00","collectedShiftName":"Ca S\u00E1ng"},"152":{"invoiceId":152,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T22:30:33.2029013+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T22:30:33.7673822+07:00","collectedShiftName":"Ca S\u00E1ng"},"153":{"invoiceId":153,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T22:30:34.0952627+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T22:30:34.3611869+07:00","collectedShiftName":"Ca S\u00E1ng"},"157":{"invoiceId":157,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T22:56:40.6569394+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T22:56:41.3822791+07:00","collectedShiftName":"Ca S\u00E1ng"},"158":{"invoiceId":158,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-27T22:56:41.8536807+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-27T22:56:42.2809076+07:00","collectedShiftName":"Ca S\u00E1ng"},"275":{"invoiceId":275,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T14:57:01.1503531+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T14:57:01.1503531+07:00","collectedShiftName":"Ca S\u00E1ng"},"276":{"invoiceId":276,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T15:04:53.3522437+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T15:04:53.3522437+07:00","collectedShiftName":"Ca S\u00E1ng"},"277":{"invoiceId":277,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online","openedAt":"2026-11-28T15:32:02.7499691+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online","collectedAt":"2026-11-28T15:32:02.7499691+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"278":{"invoiceId":278,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T15:34:08.7646821+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T15:34:08.7646821+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"279":{"invoiceId":279,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T15:34:09.6352351+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T15:34:09.6352351+07:00","collectedShiftName":"Ca S\u00E1ng"},"289":{"invoiceId":289,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T16:10:24.2972628+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T16:10:24.2972628+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"290":{"invoiceId":290,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T16:10:25.5913802+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T16:10:25.5913802+07:00","collectedShiftName":"Ca T\u1ED1i"},"308":{"invoiceId":308,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T17:11:33.4658542+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T17:11:34.1210698+07:00","collectedShiftName":"Ca S\u00E1ng"},"309":{"invoiceId":309,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T17:11:34.3751271+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T17:11:34.6634336+07:00","collectedShiftName":"Ca S\u00E1ng"},"310":{"invoiceId":310,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T17:11:35.4214269+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T17:11:35.4214269+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"311":{"invoiceId":311,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T17:12:29.5449055+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T17:12:29.5449055+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"312":{"invoiceId":312,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T17:12:30.5043924+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T17:12:30.5043924+07:00","collectedShiftName":"Ca T\u1ED1i"},"324":{"invoiceId":324,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:12:31.6343423+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:12:32.2424865+07:00","collectedShiftName":"Ca S\u00E1ng"},"325":{"invoiceId":325,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:12:32.5076038+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:12:32.8239896+07:00","collectedShiftName":"Ca S\u00E1ng"},"326":{"invoiceId":326,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:12:33.5026966+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:12:33.5026966+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"327":{"invoiceId":327,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:13:16.7398326+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:13:16.7398326+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"328":{"invoiceId":328,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:13:17.5248863+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:13:17.5248863+07:00","collectedShiftName":"Ca T\u1ED1i"},"340":{"invoiceId":340,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:19:18.0156368+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:19:18.8094594+07:00","collectedShiftName":"Ca S\u00E1ng"},"341":{"invoiceId":341,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:19:19.2851704+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:19:19.774368+07:00","collectedShiftName":"Ca S\u00E1ng"},"342":{"invoiceId":342,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:19:20.6895035+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:19:20.6895035+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"343":{"invoiceId":343,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:19:51.9101585+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:19:51.9101585+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"344":{"invoiceId":344,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:19:52.8798583+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:19:52.8798583+07:00","collectedShiftName":"Ca T\u1ED1i"},"356":{"invoiceId":356,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:54:33.4698079+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:54:34.1665552+07:00","collectedShiftName":"Ca S\u00E1ng"},"357":{"invoiceId":357,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:54:34.481687+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:54:34.8371557+07:00","collectedShiftName":"Ca S\u00E1ng"},"358":{"invoiceId":358,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:54:35.5184869+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:54:35.5184869+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"359":{"invoiceId":359,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T19:54:58.5169167+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T19:54:58.5169167+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"360":{"invoiceId":360,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T19:54:59.2772479+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T19:54:59.2772479+07:00","collectedShiftName":"Ca T\u1ED1i"},"372":{"invoiceId":372,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T20:07:31.4305845+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T20:07:32.4523063+07:00","collectedShiftName":"Ca S\u00E1ng"},"373":{"invoiceId":373,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T20:07:33.4129439+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T20:07:33.8642223+07:00","collectedShiftName":"Ca S\u00E1ng"},"374":{"invoiceId":374,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T20:07:34.5699438+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T20:07:34.5699438+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"375":{"invoiceId":375,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T20:08:01.9240165+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T20:08:01.9240165+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"376":{"invoiceId":376,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T20:08:02.8178585+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T20:08:02.8178585+07:00","collectedShiftName":"Ca T\u1ED1i"},"389":{"invoiceId":389,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T23:50:36.709251+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T23:50:37.9600474+07:00","collectedShiftName":"Ca S\u00E1ng"},"390":{"invoiceId":390,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T23:50:38.2720782+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T23:50:38.7266631+07:00","collectedShiftName":"Ca S\u00E1ng"},"391":{"invoiceId":391,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T23:50:39.3770928+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T23:50:39.3770928+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"392":{"invoiceId":392,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-28T23:51:07.2573734+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-28T23:51:07.2573734+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"393":{"invoiceId":393,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-28T23:51:08.2664737+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-28T23:51:08.2664737+07:00","collectedShiftName":"Ca T\u1ED1i"},"405":{"invoiceId":405,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T00:01:59.8264559+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T00:02:00.3514096+07:00","collectedShiftName":"Ca S\u00E1ng"},"406":{"invoiceId":406,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T00:02:00.6054377+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T00:02:00.8449144+07:00","collectedShiftName":"Ca S\u00E1ng"},"407":{"invoiceId":407,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T00:02:01.3617518+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T00:02:01.3617518+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"408":{"invoiceId":408,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T00:02:20.0720269+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T00:02:20.0720269+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"409":{"invoiceId":409,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T00:02:20.7493368+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T00:02:20.7493368+07:00","collectedShiftName":"Ca T\u1ED1i"},"413":{"invoiceId":413,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:34:21.9050989+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:34:22.3834854+07:00","collectedShiftName":"Ca S\u00E1ng"},"414":{"invoiceId":414,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:34:22.6890706+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:34:22.9389695+07:00","collectedShiftName":"Ca S\u00E1ng"},"415":{"invoiceId":415,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T01:34:23.4926741+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T01:34:23.4926741+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"416":{"invoiceId":416,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T01:34:25.3840733+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T01:34:25.3840733+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"417":{"invoiceId":417,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:34:26.4240299+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:34:26.4240299+07:00","collectedShiftName":"Ca T\u1ED1i"},"428":{"invoiceId":428,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:35:18.5944866+07:00","collectedByUserId":null,"collectedByName":null,"collectedAt":null,"collectedShiftName":null},"429":{"invoiceId":429,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:36:38.7768148+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:36:38.9887759+07:00","collectedShiftName":"Ca S\u00E1ng"},"430":{"invoiceId":430,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:41:37.5213274+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:41:37.7867839+07:00","collectedShiftName":"Ca S\u00E1ng"},"432":{"invoiceId":432,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:41:54.2854863+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:41:54.7590102+07:00","collectedShiftName":"Ca S\u00E1ng"},"433":{"invoiceId":433,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:41:55.0078065+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:41:55.25875+07:00","collectedShiftName":"Ca S\u00E1ng"},"434":{"invoiceId":434,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T01:41:55.8308964+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T01:41:55.8308964+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"435":{"invoiceId":435,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T01:41:57.5346622+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T01:41:57.5346622+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"436":{"invoiceId":436,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T01:41:58.3520862+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T01:41:58.3520862+07:00","collectedShiftName":"Ca T\u1ED1i"},"449":{"invoiceId":449,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:14:24.2802023+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:14:24.7869449+07:00","collectedShiftName":"Ca S\u00E1ng"},"450":{"invoiceId":450,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:14:25.1126528+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:14:25.398517+07:00","collectedShiftName":"Ca S\u00E1ng"},"451":{"invoiceId":451,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:14:26.2308033+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:14:26.2308033+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"452":{"invoiceId":452,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:14:40.9841151+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:14:41.2759788+07:00","collectedShiftName":"Ca S\u00E1ng"},"454":{"invoiceId":454,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:15:02.5735567+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:15:02.5735567+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"455":{"invoiceId":455,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:15:03.7722817+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:15:03.7722817+07:00","collectedShiftName":"Ca T\u1ED1i"},"466":{"invoiceId":466,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:18:45.7564465+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:18:46.3203423+07:00","collectedShiftName":"Ca S\u00E1ng"},"467":{"invoiceId":467,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:18:46.5861742+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:18:46.8182508+07:00","collectedShiftName":"Ca S\u00E1ng"},"468":{"invoiceId":468,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:18:47.3284561+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:18:47.3284561+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"469":{"invoiceId":469,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:18:58.1312954+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:18:58.3909155+07:00","collectedShiftName":"Ca S\u00E1ng"},"471":{"invoiceId":471,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:19:14.1609779+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:19:14.1609779+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"472":{"invoiceId":472,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:19:15.7050159+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:19:15.7050159+07:00","collectedShiftName":"Ca T\u1ED1i"},"483":{"invoiceId":483,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:55:13.8058054+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:55:14.4195625+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 02:55)"},"484":{"invoiceId":484,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:55:14.7004807+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:55:15.0922076+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 02:55)"},"485":{"invoiceId":485,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:55:15.9658109+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:55:15.9658109+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"486":{"invoiceId":486,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:55:28.1071768+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:55:28.41174+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 02:55)"},"488":{"invoiceId":488,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:55:45.2591823+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:55:45.2591823+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"489":{"invoiceId":489,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:55:46.2033769+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:55:46.2033769+07:00","collectedShiftName":"Ca T\u1ED1i"},"500":{"invoiceId":500,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:59:20.5646665+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:59:21.0567385+07:00","collectedShiftName":"Ca S\u00E1ng"},"501":{"invoiceId":501,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:59:21.3250289+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:59:21.6043241+07:00","collectedShiftName":"Ca S\u00E1ng"},"502":{"invoiceId":502,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:59:22.162735+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:59:22.162735+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"503":{"invoiceId":503,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:59:31.6897148+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:59:32.0259236+07:00","collectedShiftName":"Ca S\u00E1ng"},"505":{"invoiceId":505,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-11-29T02:59:46.3038332+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-11-29T02:59:46.3038332+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"506":{"invoiceId":506,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-11-29T02:59:47.1472856+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-11-29T02:59:47.1472856+07:00","collectedShiftName":"Ca T\u1ED1i"},"515":{"invoiceId":515,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-03T01:33:33.0857538+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-03T01:34:55.0288217+07:00","collectedShiftName":"Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 01:33)"},"516":{"invoiceId":516,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-03T01:35:01.6218125+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-03T13:12:13.2110597+07:00","collectedShiftName":"Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 01:33)"},"522":{"invoiceId":522,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:36:42.6114905+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:36:51.9029481+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"523":{"invoiceId":523,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-12-04T12:37:42.2278039+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-12-04T12:37:42.2278039+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"524":{"invoiceId":524,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-12-04T12:38:52.8536011+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-12-04T12:38:52.8536011+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"525":{"invoiceId":525,"openedByUserId":1,"openedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","openedAt":"2026-12-04T12:39:38.9315892+07:00","collectedByUserId":1,"collectedByName":"H\u1EC7 th\u1ED1ng Online (VietQR)","collectedAt":"2026-12-04T12:39:38.9315892+07:00","collectedShiftName":"K\u00EAnh Online 24/7"},"526":{"invoiceId":526,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:42:43.0660521+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:42:43.0660521+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"527":{"invoiceId":527,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:44:59.4282449+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:44:59.4282449+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"528":{"invoiceId":528,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:45:02.2545133+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:45:02.2545133+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"529":{"invoiceId":529,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:45:58.8111309+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:45:58.8111309+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"530":{"invoiceId":530,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:46:21.1657029+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:46:21.1657029+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"531":{"invoiceId":531,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:50:19.9185249+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T12:51:41.4483022+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"532":{"invoiceId":532,"openedByUserId":1,"openedByName":"\u0110\u00E0o Ng\u1ECDc Giang","openedAt":"2026-12-04T12:53:10.2001099+07:00","collectedByUserId":1,"collectedByName":"\u0110\u00E0o Ng\u1ECDc Giang","collectedAt":"2026-12-04T13:29:55.9508602+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:03)"},"533":{"invoiceId":533,"openedByUserId":2,"openedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","openedAt":"2026-12-04T13:31:35.3530673+07:00","collectedByUserId":2,"collectedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","collectedAt":"2026-12-04T13:34:45.0450118+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:30)"},"534":{"invoiceId":534,"openedByUserId":2,"openedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","openedAt":"2026-12-04T13:34:15.7387751+07:00","collectedByUserId":2,"collectedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","collectedAt":"2026-12-04T13:34:47.3073255+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:30)"},"535":{"invoiceId":535,"openedByUserId":2,"openedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","openedAt":"2026-12-04T13:35:41.9503275+07:00","collectedByUserId":2,"collectedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","collectedAt":"2026-12-04T13:36:11.3716746+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:30)"},"536":{"invoiceId":536,"openedByUserId":2,"openedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","openedAt":"2026-12-04T13:36:34.2357239+07:00","collectedByUserId":2,"collectedByName":"L\u00EA Nh\u1EADt \u0110\u0103ng","collectedAt":"2026-12-04T13:36:36.6514755+07:00","collectedShiftName":"Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:30)"}}', CAST(N'2026-12-04T13:36:36.6781325' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (85, NULL, N'AI_PROVIDER_CONFIG_V1', N'{"enableLlm":true,"provider":"Gemini","model":"gemini-3-flash-preview","baseUrl":"https://generativelanguage.googleapis.com/v1beta","apiKey":"YOUR_GEMINI_API_KEY","temperature":0.25}', CAST(N'2026-11-29T03:00:19.3250185' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (87, NULL, N'TOURNAMENT_FEE_1_299', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000.00,"PaidAt":"2026-11-28T00:40:06.226148+07:00","InvoiceId":172,"InvoiceCode":"LG01-299-0040","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-28T00:40:06.2559682' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (88, NULL, N'CUSTOMER_LOCKER_STANDARD_V1', N'2026-11-28T00:23:11.6405194+07:00', CAST(N'2026-11-28T00:23:11.6422112' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (92, NULL, N'TOURNAMENT_FEE_1_13', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-11-26T10:24:00","InvoiceId":62,"InvoiceCode":"LG01-013-1024","RankNote":"Hạng G (Chạm 4)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-28T00:44:17.6533333' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (97, NULL, N'TOURNAMENT_FEE_1_331', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-11-28T01:07:05.0375799+07:00","InvoiceId":186,"InvoiceCode":"LG01-331-0107","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-28T01:07:05.0743312' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (98, NULL, N'TOURNAMENT_FEE_1_332', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000.00,"PaidAt":"2026-11-28T01:51:22.1248259+07:00","InvoiceId":187,"InvoiceCode":"LG01-332-0151","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-28T01:51:22.1442699' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (99, NULL, N'TOURNAMENT_FEE_1_17', N'{"IsPaid":true,"PaymentMethod":"Tiền mặt","AmountPaid":200000.00,"PaidAt":"2026-11-28T01:51:33.8708015+07:00","InvoiceId":188,"InvoiceCode":"LG01-017-0151","RankNote":"Hạng Open (Chạm 7)","ClubName":"","ChallengeResult":""}', CAST(N'2026-11-28T01:51:33.8800454' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (287, NULL, N'TOURNAMENT_RULES_1_P00', N'<div class="rule-doc">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom border-secondary border-opacity-50">
+        <h6 class="fw-bold text-white mb-0"><i class="bi bi-trophy text-warning me-2"></i>BỘ LUẬT THI ĐẤU: Giải Bida Lỗ Open CLB Mùa Đông 2026</h6>
+        <span class="badge text-dark fw-bold" style="background: #a6ff00;">40 CƠ THỦ</span>
+    </div>
+    <ul class="ps-3 mb-0" style="line-height: 1.75; color: #cbd5e1;">
+        <li class="mb-2"><strong class="text-white">Luật chung:</strong> Áp dụng luật Pool 9-Ball WPA, luân phiên đề bi. Cơ thủ có mặt trước 15 phút; trễ quá 10 phút xử thua cuộc.</li>
+        <li class="mb-2"><strong style="color:#38bdf8;">Vòng Loại (BO1):</strong>&nbsp;Chạm 1 ván quyết định (1 - 0). Ghép cặp theo danh sách hợp lệ; nếu chốt giải bị lẻ người, 1 cơ thủ ngẫu nhiên sẽ nhận suất <span class="rQesXe MPyX" data-sfc-cp="" jsaction="" jscontroller="tP2kf#s32ZS" data-sfc-root="c" jsuid="VxdHr_3q" data-complete="true" style="font-weight: 700; margin: 0px; border-bottom: 0px rgb(232, 234, 242);">Miễn đấu (BYE)<!--TgQPHd|||[]--></span> vào thẳng vòng trong.</li>
+        <li class="mb-2"><strong style="color:#38bdf8;">Phân nhánh Tứ Kết cùng tầm:</strong> Kết thúc toàn bộ Vòng Loại, các cơ thủ thắng cuộc có hiệu số &amp; điểm ấn tượng nhất được ghép gặp đối thủ <strong>ngang trình độ, nếu vẫn lẻ người, tiếp tục 1 cơ thủ ngẫu nhiên sẽ nhận suất Miễn đấu (BYE) vào thẳng vòng trong</strong>.</li>
+        <li class="mb-2"><strong style="color:#fbbf24;">Tứ Kết &amp; Bán Kết (BO3):</strong> Chạm <strong>2 ván thắng</strong> trước giành vé đi tiếp (2-0 hoặc 2-1).</li>
+        <li class="mb-0"><strong style="color:#a6ff00;">Chung Kết (BO5):</strong> Chạm <strong>3 ván thắng</strong> trước lên ngôi Vô Địch.</li>
+    </ul>
+</div>', CAST(N'2026-11-28T03:57:54.2617068' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (288, NULL, N'TOURNAMENT_RULES_2_P00', N'<div class="rule-doc">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom border-secondary border-opacity-50">
+        <h6 class="fw-bold text-white mb-0"><i class="bi bi-lightning-charge text-info me-2"></i>THỂ LỆ SOLO CÙNG KIỆN TƯỚNG LÀNG CƠ</h6>
+        <span class="badge bg-info text-dark fw-bold">SOLO BO3 • TỐI ĐA 40 SUẤT</span>
+    </div>
+    <ul class="ps-3 mb-0" style="line-height: 1.75; color: #cbd5e1;">
+        <li class="mb-2"><strong class="text-white"><span class="text-white" style="font-weight: bolder; --bs-text-opacity: 1; color: rgb(255, 255, 255) !important;">Luật chung:</span><span style="color: rgb(203, 213, 225); font-weight: 400;"> Áp dụng luật Pool 9-Ball WPA, luân phiên đề bi.</span></strong></li><li class="mb-2"><strong class="text-white">3 Kiện Tướng tiếp chiêu:</strong> <span style="color:#a6ff00;">Master Lê Nhật Đăng</span> (Kiện tướng QG), <span style="color:#38bdf8;">HLV Đào Ngọc Giang</span> (HLV Trưởng) &amp; <span style="color:#fbbf24;">Cơ Thủ T.N.T Sang</span> (Đại sứ CLB).</li>
+        <li class="mb-2"><strong class="text-info">Bốc thăm ngẫu nhiên tức thì:</strong> Ngay sau khi ghi danh, hệ thống ghép bạn ngẫu nhiên gặp <strong>1 trong 3 Kiện Tướng</strong> trên bàn VIP.</li>
+        <li class="mb-2"><strong class="text-warning">Đánh nhanh thắng gọn (BO3):</strong> Thi đấu duy nhất 1 trận chạm <strong>2 ván thắng</strong> (2-0 hoặc 2-1). Thắng Kiện Tướng lập tức <strong>ăn giải ngay</strong>; thua sẽ dừng cuộc chơi.</li>
+        <li class="mb-0"><strong class="text-white">Quy định bàn đấu:</strong> Có mặt trước giờ thi đấu 10 phút, tuân thủ điều hành của trọng tài bàn CLB.</li>
+    </ul>
+</div>', CAST(N'2026-11-28T03:58:45.6278887' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (321, NULL, N'TOURNAMENT_AI_INSIGHT_1', N'{"tournamentId":1,"stageLabel":"Chung Kết (BO5)","engineUsed":"Bolt AI Tournament Engine","overviewSummary":"CHUNG KẾT BO5: AI tổng hợp phong độ tích lũy xuyên suốt giải của Đào Ngọc Giang (53%) và Trương Đăng Khoa (47%) — sẵn sàng tranh cúp!","analyzedAt":"2026-11-28T04:33:57.5418825+07:00","matchInsights":{"322":{"matchId":322,"isByeMatch":false,"roundStage":"Vòng 1/8 (BO3)","player1Id":15,"player2Id":2,"player1WinRate":66,"player2WinRate":34,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","player2FormTag":"Áp đảo • VL 1-0 (Gây sốc) (HS +1)","aiReasoning":"Hoàng Văn Cường nhỉnh hơn (66% vs 34% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng F (Chạm 5)) & hiệu suất tích lũy: Hoàng Văn Cường [VL 1-0] vs Nguyễn Hoàng Nam [VL 1-0 (Gây sốc)].","engineUsed":"Bolt AI Tournament Engine"},"323":{"matchId":323,"isByeMatch":false,"roundStage":"Vòng 1/8 (BO3)","player1Id":16,"player2Id":331,"player1WinRate":63,"player2WinRate":37,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","player2FormTag":"Áp đảo • VL 1-0 (Gây sốc) (HS +1)","aiReasoning":"Huỳnh Đình Toàn nhỉnh hơn (63% vs 37% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Huỳnh Đình Toàn [VL 1-0] vs Vũ Hoàng Minh [VL 1-0 (Gây sốc)].","engineUsed":"Bolt AI Tournament Engine"},"324":{"matchId":324,"isByeMatch":false,"roundStage":"Vòng 1/8 (BO3)","player1Id":17,"player2Id":6,"player1WinRate":62,"player2WinRate":38,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","aiReasoning":"Phan Thanh Huy nhỉnh hơn (62% vs 38% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Phan Thanh Huy [VL 1-0] vs Nguyễn Đình Trọng [VL 1-0].","engineUsed":"Bolt AI Tournament Engine"},"325":{"matchId":325,"isByeMatch":false,"roundStage":"Vòng 1/8 (BO3)","player1Id":4,"player2Id":8,"player1WinRate":62,"player2WinRate":38,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","aiReasoning":"Phạm Trần Bạch Long nhỉnh hơn (62% vs 38% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Phạm Trần Bạch Long [VL 1-0] vs Trương Đăng Khoa [VL 1-0].","engineUsed":"Bolt AI Tournament Engine"},"326":{"matchId":326,"isByeMatch":false,"roundStage":"Vòng 1/8 (BO3)","player1Id":1,"player2Id":14,"player1WinRate":60,"player2WinRate":40,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 (HS +1)","aiReasoning":"Đào Ngọc Giang nhỉnh hơn (60% vs 40% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Đào Ngọc Giang [VL 1-0] vs Ngô Trí Dũng [VL 1-0].","engineUsed":"Bolt AI Tournament Engine"},"327":{"matchId":327,"isByeMatch":true,"roundStage":"Vòng 1/8 (BO3)","player1Id":3,"player2Id":0,"player1WinRate":100,"player2WinRate":0,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 → 1/8 BYE (HS +1)","player2FormTag":"","aiReasoning":"Suất Miễn đấu BYE (Trần Quốc Bảo đi tiếp, không chiếm bàn).","engineUsed":"Bolt AI Tournament Engine"},"471":{"matchId":471,"isByeMatch":false,"roundStage":"Tứ Kết (BO3)","player1Id":15,"player2Id":8,"player1WinRate":66,"player2WinRate":34,"player1FormTag":"Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) (HS +3)","player2FormTag":"Thắng suýt soát • VL 1-0 → 1/8 2-1 (Suýt soát) (HS +2)","aiReasoning":"Hoàng Văn Cường nhỉnh hơn (66% vs 34% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Hoàng Văn Cường [VL 1-0 → 1/8 2-0 (Áp đảo)] vs Trương Đăng Khoa [VL 1-0 → 1/8 2-1 (Suýt soát)].","engineUsed":"Bolt AI Tournament Engine"},"472":{"matchId":472,"isByeMatch":false,"roundStage":"Tứ Kết (BO3)","player1Id":17,"player2Id":331,"player1WinRate":59,"player2WinRate":41,"player1FormTag":"Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) (HS +3)","player2FormTag":"Áp đảo • VL 1-0 (Gây sốc) → 1/8 2-0 (Áp đảo) (HS +3)","aiReasoning":"Phan Thanh Huy nhỉnh hơn (59% vs 41% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Phan Thanh Huy [VL 1-0 → 1/8 2-0 (Áp đảo)] vs Vũ Hoàng Minh [VL 1-0 (Gây sốc) → 1/8 2-0 (Áp đảo)].","engineUsed":"Bolt AI Tournament Engine"},"473":{"matchId":473,"isByeMatch":false,"roundStage":"Tứ Kết (BO3)","player1Id":1,"player2Id":3,"player1WinRate":56,"player2WinRate":44,"player1FormTag":"Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) (HS +3)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 → 1/8 BYE (HS +1)","aiReasoning":"Đào Ngọc Giang nhỉnh hơn (56% vs 44% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng Open (Chạm 7)) & hiệu suất tích lũy: Đào Ngọc Giang [VL 1-0 → 1/8 2-0 (Áp đảo)] vs Trần Quốc Bảo [VL 1-0 → 1/8 BYE].","engineUsed":"Bolt AI Tournament Engine"},"474":{"matchId":474,"isByeMatch":false,"roundStage":"Bán Kết (BO3)","player1Id":17,"player2Id":8,"player1WinRate":56,"player2WinRate":44,"player1FormTag":"Bản lĩnh ổn định • VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-1 (Suýt soát) (HS +4)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 → 1/8 2-1 (Suýt soát) → TK 2-0 (Áp đảo) (HS +4)","aiReasoning":"Phan Thanh Huy nhỉnh hơn (56% vs 44% • BO3): Dựa trên trình độ chuyên môn (Hạng Open (Chạm 7) vs Hạng E (Chạm 6)) & hiệu suất tích lũy: Phan Thanh Huy [VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-1 (Suýt soát)] vs Trương Đăng Khoa [VL 1-0 → 1/8 2-1 (Suýt soát) → TK 2-0 (Áp đảo)].","engineUsed":"Bolt AI Tournament Engine"},"475":{"matchId":475,"isByeMatch":true,"roundStage":"Bán Kết (BO3)","player1Id":1,"player2Id":0,"player1WinRate":100,"player2WinRate":0,"player1FormTag":"Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-0 (Áp đảo) (HS +5)","player2FormTag":"","aiReasoning":"Danh sách Bán Kết lẻ (3 cơ thủ): Đặc cách duy nhất 1 suất BYE cho [Đào Ngọc Giang] (Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-0 (Áp đảo) (HS +5)) vào thẳng vòng kế tiếp, không chiếm bàn.","engineUsed":"Bolt AI Tournament Engine"},"476":{"matchId":476,"isByeMatch":false,"roundStage":"Chung Kết (BO5)","player1Id":1,"player2Id":8,"player1WinRate":53,"player2WinRate":47,"player1FormTag":"Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-0 (Áp đảo) → BK BYE (HS +5)","player2FormTag":"Bản lĩnh ổn định • VL 1-0 → 1/8 2-1 (Suýt soát) → TK 2-0 (Áp đảo) → BK 2-0 (Áp đảo) (HS +6)","aiReasoning":"AI phân tích tổng hiệu suất tích lũy từ Vòng Loại đến Bán Kết (BO5 chạm 3): Đào Ngọc Giang (Áp đảo • VL 1-0 → 1/8 2-0 (Áp đảo) → TK 2-0 (Áp đảo) → BK BYE (HS +5)) vs Trương Đăng Khoa (Bản lĩnh ổn định • VL 1-0 → 1/8 2-1 (Suýt soát) → TK 2-0 (Áp đảo) → BK 2-0 (Áp đảo) (HS +6)).","engineUsed":"Bolt AI Tournament Engine"}}}', CAST(N'2026-11-28T04:33:57.5423737' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (612, NULL, N'TOURNAMENT_AI_INSIGHT_2', N'{"tournamentId":2,"stageLabel":"Solo Kiện Tướng (BO3)","engineUsed":"Bolt AI Tournament Engine","overviewSummary":"Đã phân tích 4 kèo Solo BO3: Đối thủ (Master Lê Nhật Đăng, HLV Đào Ngọc Giang, Cơ Thủ T.N.T Sang) đều đạt trình độ cấp Quốc gia & kinh nghiệm dày dặn (giữ lợi thế 52%–72%), nhưng thể thức BO3 ngắn vẫn giữ cơ hội lật kèo công bằng 28%–48% cho người thách đấu.","analyzedAt":"2026-11-28T04:57:20.2107042+07:00","matchInsights":{"46":{"matchId":46,"isByeMatch":false,"roundStage":"Solo Kiện Tướng (BO3)","player1Id":1,"player2Id":161,"player1WinRate":44,"player2WinRate":56,"player1FormTag":"Hạng E (Chạm 6) • Hội viên Vàng • Lịch sử 4W/0L","player2FormTag":"Kiện tướng cấp Quốc gia • Kinh nghiệm dày dặn (điều bi chuẩn xác & kiểm soát thế trận)","aiReasoning":"Thế trận bám sát (44% vs 56% • Solo BO3): Đối thủ Master Lê Nhật Đăng ở trình độ cấp Quốc gia, kinh nghiệm điều bi chuẩn xác & kiểm soát thế trận dày dặn nên giữ ưu thế; tuy nhiên với nền tảng [Hạng E (Chạm 6)] và kinh nghiệm giải CLB (4W/0L) trong kèo BO3 chạm 2 ngắn, Đào Ngọc Giang vẫn giữ 44% cơ hội bùng nổ, không quá áp đảo.","engineUsed":"Bolt AI Tournament Engine"},"47":{"matchId":47,"isByeMatch":false,"roundStage":"Solo Kiện Tướng (BO3)","player1Id":2,"player2Id":162,"player1WinRate":33,"player2WinRate":67,"player1FormTag":"Hạng F (Chạm 5) • Hội viên Bạc • Lịch sử 1W/1L","player2FormTag":"Kiện tướng cấp Quốc gia • Kinh nghiệm dày dặn (chiến thuật an toàn & bản lĩnh trận mạc)","aiReasoning":"Thử thách bản lĩnh (33% vs 67% • Solo BO3): Đối thủ HLV Đào Ngọc Giang ở trình độ cấp Quốc gia, kinh nghiệm chiến thuật an toàn & bản lĩnh trận mạc dày dặn nên giữ ưu thế; tuy nhiên với nền tảng [Hạng F (Chạm 5)] và kinh nghiệm giải CLB (1W/1L) trong kèo BO3 chạm 2 ngắn, Nguyễn Hoàng Nam vẫn giữ 33% cơ hội bùng nổ, không quá áp đảo.","engineUsed":"Bolt AI Tournament Engine"},"48":{"matchId":48,"isByeMatch":false,"roundStage":"Solo Kiện Tướng (BO3)","player1Id":3,"player2Id":163,"player1WinRate":47,"player2WinRate":53,"player1FormTag":"Hạng Open (Chạm 7) • Hội viên Kim Cương • Lịch sử 1W/1L","player2FormTag":"Kiện tướng cấp Quốc gia • Kinh nghiệm dày dặn (khai cuộc uy lực & dứt điểm nhanh)","aiReasoning":"Thế trận bám sát (47% vs 53% • Solo BO3): Đối thủ Cơ Thủ T.N.T Sang ở trình độ cấp Quốc gia, kinh nghiệm khai cuộc uy lực & dứt điểm nhanh dày dặn nên giữ ưu thế; tuy nhiên với nền tảng [Hạng Open (Chạm 7)] và kinh nghiệm giải CLB (1W/1L) trong kèo BO3 chạm 2 ngắn, Trần Quốc Bảo vẫn giữ 47% cơ hội bùng nổ, không quá áp đảo.","engineUsed":"Bolt AI Tournament Engine"},"49":{"matchId":49,"isByeMatch":false,"roundStage":"Solo Kiện Tướng (BO3)","player1Id":167,"player2Id":161,"player1WinRate":36,"player2WinRate":64,"player1FormTag":"Hạng E (Chạm 6) • Hội viên Đồng • Lịch sử 0W/1L","player2FormTag":"Kiện tướng cấp Quốc gia • Kinh nghiệm dày dặn (điều bi chuẩn xác & kiểm soát thế trận)","aiReasoning":"Thử thách bản lĩnh (36% vs 64% • Solo BO3): Đối thủ Master Lê Nhật Đăng ở trình độ cấp Quốc gia, kinh nghiệm điều bi chuẩn xác & kiểm soát thế trận dày dặn nên giữ ưu thế; tuy nhiên với nền tảng [Hạng E (Chạm 6)] và kinh nghiệm giải CLB (0W/1L) trong kèo BO3 chạm 2 ngắn, Nguyễn Văn An vẫn giữ 36% cơ hội bùng nổ, không quá áp đảo.","engineUsed":"Bolt AI Tournament Engine"}}}', CAST(N'2026-11-28T04:57:20.2111454' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (869, NULL, N'TOURNAMENT_META_50', N'{"MaxParticipants":40,"FormatNote":"Pool 9-Ball • Vòng loại BO1 (1 ván) • Tứ kết & Bán kết BO3 (chạm 2) • Chung kết BO5 (chạm 3)","TournamentKind":"StandardBracket"}', CAST(N'2026-11-28T16:39:03.3607202' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (872, NULL, N'TOURNAMENT_RULES_50_P00', N'<div class="rule-doc">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom border-secondary border-opacity-50">
+        <h6 class="fw-bold text-white mb-0"><i class="bi bi-trophy text-warning me-2"></i>BỘ LUẬT THI ĐẤU: Giải Bida Lỗ Open CLB Mùa Xuân 2027</h6>
+        <span class="badge text-dark fw-bold" style="background: #a6ff00;">40 CƠ THỦ</span>
+    </div>
+    <ul class="ps-3 mb-0" style="line-height: 1.75; color: #cbd5e1;">
+        <li class="mb-2"><strong class="text-white">Luật chung:</strong> Áp dụng luật Pool 9-Ball WPA, luân phiên đề bi. Cơ thủ có mặt trước 15 phút; trễ quá 10 phút xử thua cuộc.</li>
+        <li class="mb-2"><strong style="color:#38bdf8;">Vòng Loại (BO1):</strong> Đấu <strong>1 ván quyết định (1 - 0)</strong>. Tự động ghép cặp khi đăng ký; nếu lẻ người sẽ tạm giữ vị trí chờ ghép ngay khi có cơ thủ kế tiếp.</li>
+        <li class="mb-2"><strong style="color:#38bdf8;">Phân nhánh Tứ Kết cùng tầm:</strong> Kết thúc toàn bộ Vòng Loại, Top 8 người thắng có hiệu số &amp; điểm ấn tượng nhất được ghép gặp đối thủ <strong>ngang trình độ</strong>.</li>
+        <li class="mb-2"><strong style="color:#fbbf24;">Tứ Kết &amp; Bán Kết (BO3):</strong> Chạm <strong>2 ván thắng</strong> trước giành vé đi tiếp (2-0 hoặc 2-1).</li>
+        <li class="mb-0"><strong style="color:#a6ff00;">Chung Kết (BO5):</strong> Chạm <strong>3 ván thắng</strong> trước lên ngôi Vô Địch.</li>
+    </ul>
+</div>', CAST(N'2026-11-28T16:39:03.3676579' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (937, NULL, N'ROLE_MATRIX_WAITER_SEPARATION_V1', N'1', CAST(N'2026-11-28T19:10:06.4410842' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1186, NULL, N'ADMIN_ZERO_RATE_AND_COMPLETED_V1', N'2026-11-28T23:41:49.3047424+07:00', CAST(N'2026-11-28T23:41:49.3048752' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1326, NULL, N'ATTENDANCE_RULES_CONFIG_V1', N'{"graceMinutes":5,"maxLateMinutes":15,"latePenaltyPerMinute":2000,"absencePenaltyAmount":100000,"demoModeBypassTimeLock":false,"lockNewTablesAfterCloseTime":false}', CAST(N'2026-11-29T02:59:04.7016578' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1656, NULL, N'WORK_SCHEDULE_META_V1', N'{"1":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"2":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"49":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"50":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"51":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"52":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"53":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"54":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"55":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"56":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"57":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"58":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"59":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"60":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"61":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"62":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":38000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"63":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"65":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"67":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"69":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"91":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"93":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"95":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"97":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"98":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":23000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"99":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":23000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"100":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":23000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"102":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"103":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"104":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":26000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"113":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"114":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"115":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"116":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"117":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"118":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"119":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"120":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"121":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"122":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"123":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"124":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"125":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"126":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"130":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"137":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"129":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"136":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"128":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"135":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"127":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"142":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"131":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"138":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"144":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"145":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"146":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"147":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"148":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"149":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"150":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":22000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"151":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"152":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"153":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"154":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"155":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"156":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"157":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":25000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"132":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":0,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"139":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":0,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"166":{"status":"\u0110ang trong ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"214":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (02:44)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"226":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (02:55)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"133":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":0,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"140":{"status":"V\u1EAFng m\u1EB7t","effectiveHourlyRate":0,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":false,"outOfScheduleTitle":null,"outOfScheduleReason":null},"246":{"status":"\u0110ang trong ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (13:59)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"247":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (17:14)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"248":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (17:45)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"249":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (01:33)","outOfScheduleReason":"Sau khi \u0111\u00E3 k\u1EBFt th\u00FAc Ca T\u1ED1i (\u0110\u1ED9t xu\u1EA5t 17:45)"},"250":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (12:34)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"251":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (13:03)","outOfScheduleReason":"Sau khi \u0111\u00E3 k\u1EBFt th\u00FAc Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 12:34)"},"252":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":35000,"isSubstitute":false,"substituteForName":null,"isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (13:30)","outOfScheduleReason":"M\u1EDF ca ngo\u00E0i l\u1ECBch ph\u00E2n ca"},"253":{"status":"\u0110\u00E3 k\u1EBFt th\u00FAc ca","effectiveHourlyRate":0,"isSubstitute":true,"substituteForName":"Ch\u1EE7 qu\u00E1n tr\u1EF1c thay","isLateUnlocked":false,"manualLateMinutes":null,"isOutOfSchedule":true,"outOfScheduleTitle":"Ca \u0110\u1ED9t Xu\u1EA5t (13:54)","outOfScheduleReason":"Sau khi \u0111\u00E3 k\u1EBFt th\u00FAc Ca S\u00E1ng (\u0110\u1ED9t xu\u1EA5t 13:03)"}}', CAST(N'2026-12-04T15:49:43.9163010' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1657, NULL, N'TIMEKEEPING_META_V1', N'{"58":{"workScheduleId":201,"isOutOfSchedule":false,"outOfScheduleLabel":null},"59":{"workScheduleId":69,"isOutOfSchedule":false,"outOfScheduleLabel":null},"60":{"workScheduleId":202,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:14)"},"40":{"workScheduleId":214,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:44)"},"68":{"workScheduleId":69,"isOutOfSchedule":false,"outOfScheduleLabel":null},"69":{"workScheduleId":211,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:18)"},"71":{"workScheduleId":212,"isOutOfSchedule":false,"outOfScheduleLabel":null},"81":{"workScheduleId":69,"isOutOfSchedule":false,"outOfScheduleLabel":null},"82":{"workScheduleId":223,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:54)"},"84":{"workScheduleId":224,"isOutOfSchedule":false,"outOfScheduleLabel":null},"85":{"workScheduleId":225,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:55)"},"86":{"workScheduleId":226,"isOutOfSchedule":false,"outOfScheduleLabel":null},"101":{"workScheduleId":69,"isOutOfSchedule":false,"outOfScheduleLabel":null},"102":{"workScheduleId":244,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (02:58)"},"104":{"workScheduleId":245,"isOutOfSchedule":false,"outOfScheduleLabel":null},"105":{"workScheduleId":246,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (13:59)"},"106":{"workScheduleId":247,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (17:14)"},"107":{"workScheduleId":248,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (17:45)"},"108":{"workScheduleId":249,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (01:33)"},"109":{"workScheduleId":250,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (12:34)"},"110":{"workScheduleId":251,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (13:03)"},"111":{"workScheduleId":252,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (13:30)"},"112":{"workScheduleId":253,"isOutOfSchedule":true,"outOfScheduleLabel":"Ca \u0110\u1ED9t Xu\u1EA5t (13:54)"}}', CAST(N'2026-12-04T13:54:20.5166333' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1722, NULL, N'STAFF_PASSWORD_FORMAT_123_V1', N'2026-11-30T15:39:39.7836121+07:00', CAST(N'2026-11-30T15:39:39.7855722' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1723, NULL, N'INVENTORY_MAC_V1', N'{"1":14000}', CAST(N'2026-12-02T17:27:26.0477173' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1724, 8, N'LAST_INTENT', N'bảng giá khung giờ các loại bàn', CAST(N'2026-12-02T17:28:45.1287576' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1725, NULL, N'TOURNAMENT_PENDING_QR_FC06500601', N'{"Token":"FC06500601","TournamentId":50,"FullName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p","PhoneNumber":"0999888777","RankNote":"H\u1EA1ng Open (Ch\u1EA1m 7)","ClubName":"","CreatedAt":"2026-12-04T05:00:17.7621628+07:00"}', CAST(N'2026-12-04T05:00:17.7640982' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1727, NULL, N'TOURNAMENT_FEE_50_678', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-12-04T12:38:52.8536011+07:00","InvoiceId":524,"InvoiceCode":"LG50-678-1238","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":"","PreferredPaymentMethod":""}', CAST(N'2026-12-04T12:38:52.8977853' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1729, NULL, N'TOURNAMENT_FEE_50_679', N'{"IsPaid":true,"PaymentMethod":"VietQR","AmountPaid":200000.00,"PaidAt":"2026-12-04T12:39:38.9315892+07:00","InvoiceId":525,"InvoiceCode":"LG50-679-1239","RankNote":"Hạng E (Chạm 6)","ClubName":"","ChallengeResult":"","PreferredPaymentMethod":""}', CAST(N'2026-12-04T12:39:38.9718890' AS DateTime2))
+INSERT [dbo].[AiStates] ([Id], [AiSessionId], [StateKey], [StateValue], [UpdatedAt]) VALUES (1730, NULL, N'TOURNAMENT_AI_DRAFT_50_f17099177e', N'{"tournamentId":50,"tournamentName":"Gi\u1EA3i Bida L\u1ED7 Open CLB M\u00F9a Xu\u00E2n 2027","scope":"qualifying","stageLabel":"V\u00F2ng Lo\u1EA1i (BO1)","engineUsed":"Bolt AI Tournament Engine","overviewSummary":"AI \u0111\u00E3 \u0111\u00E1nh gi\u00E1 2 c\u01A1 th\u1EE7 h\u1EE3p l\u1EC7 theo tr\u1ECDng s\u1ED1 chuy\u00EAn m\u00F4n (50% H\u1EA1ng Open/E/F/G \u002B 35% L\u1ECBch s\u1EED \u0026 Phong \u0111\u1ED9 \u002B 15% \u0110\u1ED9 quen m\u1EB7t b\u00E0n CLB). Top tr\u00ECnh \u0111\u1ED9: \u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p qu\u00E1 ta v\u1EADy [H\u1EA1ng E (Ch\u1EA1m 6)], \u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Nh\u01B0 Ph\u00E1o [H\u1EA1ng E (Ch\u1EA1m 6)]. \u00C1p d\u1EE5ng c\u00E2n b\u1EB1ng nh\u00E1nh \u0111\u1EA5u (Bracket Balance) t\u00E1ch h\u1EA1t gi\u1ED1ng m\u1EA1nh \u1EDF 2 nh\u00E1nh \u0111\u1EC3 tr\u00E1nh lo\u1EA1i s\u1EDBm.","replacesUnplayedQualifying":true,"isFinalOnlyWinPrediction":false,"eligiblePlayerCount":2,"skippedUnpaidCount":0,"blockingError":null,"proposedMatches":[{"tempIndex":1,"existingMatchId":null,"roundName":"V\u00F2ng Lo\u1EA1i - Tr\u1EADn 1","formatBo":"BO1","winsRequired":1,"isByeMatch":false,"player1":{"customerId":678,"customerCode":"VIPBRZ_72","fullName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p qu\u00E1 ta v\u1EADy","tierName":"H\u1ED9i vi\u00EAn \u0110\u1ED3ng","rankNote":"H\u1EA1ng E (Ch\u1EA1m 6)","seedNumber":1,"isPaid":true,"priorMatches":0,"priorWins":0,"priorLosses":0,"priorTitles":0,"priorRunnerUps":0,"baseSkillScore":61.5,"cumulativeFormBonus":0,"effectivePower":61.5,"currentTourRealWins":0,"currentTourByes":0,"currentTourRacksWon":0,"currentTourRacksLost":0,"cumulativeRackDiff":0,"decisiveWinCount":0,"tightWinCount":0,"formTag":"H\u1EA1ng E (Ch\u1EA1m 6) \u2022 H\u1ED9i vi\u00EAn \u0110\u1ED3ng","cumulativeDetail":"Ch\u01B0a ra qu\u00E2n \u1EDF gi\u1EA3i n\u00E0y","roundLogs":[]},"player2":{"customerId":679,"customerCode":"VIPBRZ_73","fullName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Nh\u01B0 Ph\u00E1o","tierName":"H\u1ED9i vi\u00EAn \u0110\u1ED3ng","rankNote":"H\u1EA1ng E (Ch\u1EA1m 6)","seedNumber":2,"isPaid":true,"priorMatches":0,"priorWins":0,"priorLosses":0,"priorTitles":0,"priorRunnerUps":0,"baseSkillScore":61.5,"cumulativeFormBonus":0,"effectivePower":61.5,"currentTourRealWins":0,"currentTourByes":0,"currentTourRacksWon":0,"currentTourRacksLost":0,"cumulativeRackDiff":0,"decisiveWinCount":0,"tightWinCount":0,"formTag":"H\u1EA1ng E (Ch\u1EA1m 6) \u2022 H\u1ED9i vi\u00EAn \u0110\u1ED3ng","cumulativeDetail":"Ch\u01B0a ra qu\u00E2n \u1EDF gi\u1EA3i n\u00E0y","roundLogs":[]},"player1WinRate":50,"player2WinRate":50,"aiReasoning":"C\u1EB7p \u0111\u1EA5u r\u1EA5t c\u00E2n t\u00E0i (50% vs 50% \u2022 BO1): C\u00F3 l\u1EE3i th\u1EBF chuy\u00EAn m\u00F4n [H\u1EA1ng E (Ch\u1EA1m 6)] khi g\u1EB7p \u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Nh\u01B0 Ph\u00E1o [H\u1EA1ng E (Ch\u1EA1m 6)] (th\u1EC3 th\u1EE9c 1 v\u00E1n n\u00EAn c\u01A1 h\u1ED9i l\u1EADt k\u00E8o v\u1EABn r\u1ED9ng m\u1EDF)."}],"rankedRoster":[{"customerId":678,"customerCode":"VIPBRZ_72","fullName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p qu\u00E1 ta v\u1EADy","tierName":"H\u1ED9i vi\u00EAn \u0110\u1ED3ng","rankNote":"H\u1EA1ng E (Ch\u1EA1m 6)","seedNumber":1,"isPaid":true,"priorMatches":0,"priorWins":0,"priorLosses":0,"priorTitles":0,"priorRunnerUps":0,"baseSkillScore":61.5,"cumulativeFormBonus":0,"effectivePower":61.5,"currentTourRealWins":0,"currentTourByes":0,"currentTourRacksWon":0,"currentTourRacksLost":0,"cumulativeRackDiff":0,"decisiveWinCount":0,"tightWinCount":0,"formTag":"H\u1EA1ng E (Ch\u1EA1m 6) \u2022 H\u1ED9i vi\u00EAn \u0110\u1ED3ng","cumulativeDetail":"Ch\u01B0a ra qu\u00E2n \u1EDF gi\u1EA3i n\u00E0y","roundLogs":[]},{"customerId":679,"customerCode":"VIPBRZ_73","fullName":"\u0110\u00E0o Ng\u1ECDc \u0110\u1EB3ng C\u1EA5p Nh\u01B0 Ph\u00E1o","tierName":"H\u1ED9i vi\u00EAn \u0110\u1ED3ng","rankNote":"H\u1EA1ng E (Ch\u1EA1m 6)","seedNumber":2,"isPaid":true,"priorMatches":0,"priorWins":0,"priorLosses":0,"priorTitles":0,"priorRunnerUps":0,"baseSkillScore":61.5,"cumulativeFormBonus":0,"effectivePower":61.5,"currentTourRealWins":0,"currentTourByes":0,"currentTourRacksWon":0,"currentTourRacksLost":0,"cumulativeRackDiff":0,"decisiveWinCount":0,"tightWinCount":0,"formTag":"H\u1EA1ng E (Ch\u1EA1m 6) \u2022 H\u1ED9i vi\u00EAn \u0110\u1ED3ng","cumulativeDetail":"Ch\u01B0a ra qu\u00E2n \u1EDF gi\u1EA3i n\u00E0y","roundLogs":[]}]}', CAST(N'2026-12-04T15:52:08.4176708' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[AiStates] OFF
+GO
+SET IDENTITY_INSERT [dbo].[BilliardTables] ON
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (1, 1, 1, N'BAN_01', N'Bàn 01 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (2, 1, 1, N'BAN_02', N'Bàn 02 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (3, 1, 1, N'BAN_03', N'Bàn 03 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (4, 1, 1, N'BAN_04', N'Bàn 04 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (5, 3, 3, N'BAN_17', N'Bàn 17 (VIP 3 Băng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (6, 1, 1, N'BAN_05', N'Bàn 05 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (7, 1, 1, N'BAN_06', N'Bàn 06 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (8, 1, 1, N'BAN_07', N'Bàn 07 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (9, 1, 1, N'BAN_08', N'Bàn 08 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (10, 1, 1, N'BAN_09', N'Bàn 09 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (11, 1, 1, N'BAN_10', N'Bàn 10 (Lỗ Pool)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (12, 3, 3, N'BAN_18', N'Bàn 18 (VIP 3 Băng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (13, 2, 2, N'BAN_11', N'Bàn 11 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (14, 2, 2, N'BAN_12', N'Bàn 12 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (15, 2, 2, N'BAN_13', N'Bàn 13 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (16, 2, 2, N'BAN_14', N'Bàn 14 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (17, 2, 2, N'BAN_15', N'Bàn 15 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (18, 2, 2, N'BAN_16', N'Bàn 16 (Carom Phăng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (19, 3, 3, N'BAN_19', N'Bàn 19 (VIP 3 Băng)', N'Trống')
+INSERT [dbo].[BilliardTables] ([Id], [TableAreaId], [TableTypeId], [Code], [Name], [Status]) VALUES (20, 3, 3, N'BAN_20', N'Bàn 20 (VIP 3 Băng)', N'Trống')
+SET IDENTITY_INSERT [dbo].[BilliardTables] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Categories] ON
+INSERT [dbo].[Categories] ([Id], [Code], [Name], [Image]) VALUES (1, N'DRINK', N'Thức uống với cà phê', N'images/fnb/fnb-1-caphe-muoi.png')
+INSERT [dbo].[Categories] ([Id], [Code], [Name], [Image]) VALUES (2, N'FOOD', N'Ẩm Thực F&B & Đồ Ăn Nhanh', N'images/fnb/fnb-4-mi-xuc-xich.jpg')
+INSERT [dbo].[Categories] ([Id], [Code], [Name], [Image]) VALUES (3, N'BEER', N'Bia Các Loại Ướp Lạnh', N'images/fnb/fnb-9-heineken.jpg')
+INSERT [dbo].[Categories] ([Id], [Code], [Name], [Image]) VALUES (4, N'ACCESSORIES', N'Dụng Cụ, Cơ Bida & Phụ Kiện Cơ Thủ', N'images/shop/shop-1-co-fury.jpg')
+SET IDENTITY_INSERT [dbo].[Categories] OFF
+GO
+SET IDENTITY_INSERT [dbo].[CustomerCues] ON
+INSERT [dbo].[CustomerCues] ([Id], [CustomerId], [Code], [CueBrand], [ShaftType], [ReceivedDate], [Status]) VALUES (1, 1, N'GAY_001', N'Predator P3 Cobalt', N'Ngọn Revo 12.4 Carbon', CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), N'Đang lưu kho')
+INSERT [dbo].[CustomerCues] ([Id], [CustomerId], [Code], [CueBrand], [ShaftType], [ReceivedDate], [Status]) VALUES (2, 3, N'GAY_002', N'Cuetec Cynergy Truewood', N'Ngọn Carbon 12.5mm', CAST(N'2026-11-08T00:00:00.0000000' AS DateTime2), N'Đang lưu kho')
+INSERT [dbo].[CustomerCues] ([Id], [CustomerId], [Code], [CueBrand], [ShaftType], [ReceivedDate], [Status]) VALUES (3, 4, N'GAY_003', N'Fury Tempest Series', N'Ngọn Maple Pro Taper', CAST(N'2026-11-08T00:00:00.0000000' AS DateTime2), N'Đang lưu kho')
+INSERT [dbo].[CustomerCues] ([Id], [CustomerId], [Code], [CueBrand], [ShaftType], [ReceivedDate], [Status]) VALUES (4, 5, N'GAY_004', N'Mezz EC9-N', N'Ngọn Ignite 12.2 Carbon', CAST(N'2026-11-08T00:00:00.0000000' AS DateTime2), N'Đang lưu kho')
+INSERT [dbo].[CustomerCues] ([Id], [CustomerId], [Code], [CueBrand], [ShaftType], [ReceivedDate], [Status]) VALUES (5, 3, N'GAY_005', N'FPT', N'Revo', CAST(N'2026-12-04T12:42:43.0010348' AS DateTime2), N'Đã trả khách')
+SET IDENTITY_INSERT [dbo].[CustomerCues] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Customers] ON
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (1, 3, N'VIPGOLD_29', N'Đào Ngọc Giang', N'0347987360', 626, 500000.00, CAST(N'2026-11-11T22:52:45.5831754' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (2, 2, N'VIPSIL_36', N'Nguyễn Hoàng Nam', N'0912345678', 180, 200000.00, CAST(N'2026-11-11T22:52:45.5831962' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (3, 4, N'VIPDIAMOND_01', N'Trần Quốc Bảo', N'0909998877', 4263, 1887750.00, CAST(N'2026-11-11T22:52:45.5831964' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (4, 4, N'VIPDIAMOND_13', N'Phạm Trần Bạch Long', N'0982870986', 1450, 2100000.00, CAST(N'2026-10-04T20:05:45.9065412' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (5, 3, N'VIPGOLD_24', N'Hoàng Minh Tuấn', N'0908776655', 680, 750000.00, CAST(N'2026-10-11T20:05:45.9219897' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (6, 3, N'VIPGOLD_33', N'Nguyễn Đình Trọng', N'0933123456', 590, 620000.00, CAST(N'2026-10-15T20:05:45.9229480' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (7, 4, N'VIPDIAMOND_10', N'Nguyễn Văn Năm (Chú Năm)', N'0903445667', 1698, 1800000.00, CAST(N'2026-09-19T20:05:45.9239043' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (8, 3, N'VIPGOLD_19', N'Trương Đăng Khoa', N'0913456780', 740, 900000.00, CAST(N'2026-10-20T20:05:45.9251116' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (9, 2, N'VIPSIL_16', N'Bùi Đức Thắng', N'0971554321', 310, 350000.00, CAST(N'2026-10-25T20:05:45.9260056' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (10, 2, N'VIPSIL_22', N'Đỗ Hải Đăng', N'0934567890', 271, 280000.00, CAST(N'2026-10-29T20:05:45.9265688' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (11, 2, N'VIPSIL_33', N'Vũ Đình Khang', N'0917890123', 195, 150000.00, CAST(N'2026-11-02T20:05:45.9274724' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (12, 1, N'VIPBRZ_02', N'Trần Quang Huy', N'0962333888', 85, 100000.00, CAST(N'2026-11-06T20:05:45.9280557' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (13, 1, N'VIPBRZ_01', N'Lê Thanh Sơn', N'0907888999', 94, 50000.00, CAST(N'2026-11-10T20:05:45.9286223' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (14, 3, N'VIPGOLD_12', N'Ngô Trí Dũng', N'0939000111', 820, 1100000.00, CAST(N'2026-10-09T20:05:45.9292331' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (15, 4, N'VIPDIAMOND_02', N'Hoàng Văn Cường', N'0901320411', 3085, 2792500.00, CAST(N'2026-09-10T21:37:16.4570303' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (16, 4, N'VIPDIAMOND_03', N'Huỳnh Đình Toàn', N'0901420548', 2928, 2700000.00, CAST(N'2026-09-07T21:37:16.4590416' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (17, 4, N'VIPDIAMOND_04', N'Phan Thanh Huy', N'0901520685', 2720, 2550000.00, CAST(N'2026-09-04T21:37:16.4591061' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (18, 4, N'VIPDIAMOND_05', N'Vũ Hoàng Sơn', N'0901620822', 2540, 2400000.00, CAST(N'2026-09-01T21:37:16.4591155' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (19, 4, N'VIPDIAMOND_06', N'Võ Văn Dũng', N'0901720959', 2403, 2250000.00, CAST(N'2026-08-29T21:37:16.4591220' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (20, 4, N'VIPDIAMOND_07', N'Đặng Đình Đạt', N'0901821096', 2180, 2100000.00, CAST(N'2026-08-26T21:37:16.4591273' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (21, 4, N'VIPDIAMOND_08', N'Bùi Thanh Thắng', N'0901921233', 2000, 1950000.00, CAST(N'2026-08-23T21:37:16.4591323' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (22, 4, N'VIPDIAMOND_09', N'Đỗ Hoàng Khang', N'0902021370', 1932, 1800000.00, CAST(N'2026-08-20T21:37:16.4591452' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (23, 4, N'VIPDIAMOND_11', N'Hồ Văn Quân', N'0902121507', 1640, 1650000.00, CAST(N'2026-08-17T21:37:16.4591506' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (24, 4, N'VIPDIAMOND_12', N'Ngô Đình Nam', N'0902221644', 1460, 1500000.00, CAST(N'2026-08-14T21:37:16.4591556' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (25, 4, N'VIPDIAMOND_14', N'Dương Thanh Trọng', N'0902321781', 1363, 1350000.00, CAST(N'2026-08-11T21:37:16.4591606' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (26, 3, N'VIPGOLD_02', N'Nguyễn Thanh Quân', N'0911530965', 982, 1440000.00, CAST(N'2026-10-04T21:37:16.4591660' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (27, 3, N'VIPGOLD_03', N'Trần Hoàng Nam', N'0911631158', 968, 1410000.00, CAST(N'2026-10-03T21:37:16.4591710' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (28, 4, N'VIPDIAMOND_15', N'Lê Văn Trọng', N'0911731351', 1026, 1380000.00, CAST(N'2026-10-02T21:37:16.4591759' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (29, 3, N'VIPGOLD_05', N'Phạm Đình Lộc', N'0911831544', 940, 1350000.00, CAST(N'2026-10-01T21:37:16.4591835' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (30, 3, N'VIPGOLD_06', N'Hoàng Thanh Tuấn', N'0911931737', 926, 1320000.00, CAST(N'2026-09-30T21:37:16.4591885' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (31, 3, N'VIPGOLD_01', N'Huỳnh Hoàng Phúc', N'0912031930', 985, 1290000.00, CAST(N'2026-09-29T21:37:16.4591934' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (32, 3, N'VIPGOLD_07', N'Phan Văn Long', N'0912132123', 898, 1260000.00, CAST(N'2026-09-28T21:37:16.4592436' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (33, 3, N'VIPGOLD_08', N'Vũ Đình Bảo', N'0912232316', 884, 1230000.00, CAST(N'2026-09-27T21:37:16.4592602' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (34, 3, N'VIPGOLD_04', N'Võ Thanh Tùng', N'0912332509', 948, 1200000.00, CAST(N'2026-09-26T21:37:16.4592654' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (35, 3, N'VIPGOLD_09', N'Đặng Hoàng Hùng', N'0912432702', 856, 1170000.00, CAST(N'2026-09-25T21:37:16.4592702' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (36, 3, N'VIPGOLD_10', N'Bùi Văn Cường', N'0912532895', 842, 1140000.00, CAST(N'2026-09-24T21:37:16.4592749' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (37, 3, N'VIPGOLD_11', N'Đỗ Đình Toàn', N'0912633088', 828, 1110000.00, CAST(N'2026-09-23T21:37:16.4592830' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (38, 3, N'VIPGOLD_13', N'Hồ Thanh Huy', N'0912733281', 814, 1080000.00, CAST(N'2026-09-22T21:37:16.4592885' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (39, 3, N'VIPGOLD_14', N'Ngô Hoàng Sơn', N'0912833474', 800, 1050000.00, CAST(N'2026-09-21T21:37:16.4592937' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (40, 3, N'VIPGOLD_15', N'Dương Văn Dũng', N'0912933667', 786, 1020000.00, CAST(N'2026-09-20T21:37:16.4592985' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (41, 3, N'VIPGOLD_16', N'Nguyễn Đình Đạt', N'0913033860', 772, 990000.00, CAST(N'2026-09-19T21:37:16.4593066' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (42, 3, N'VIPGOLD_17', N'Trần Thanh Thắng', N'0913134053', 758, 960000.00, CAST(N'2026-09-18T21:37:16.4593114' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (43, 3, N'VIPGOLD_18', N'Lê Hoàng Khang', N'0913234246', 744, 930000.00, CAST(N'2026-09-17T21:37:16.4593162' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (44, 3, N'VIPGOLD_20', N'Phạm Văn Quân', N'0913334439', 730, 900000.00, CAST(N'2026-09-16T21:37:16.4593210' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (45, 3, N'VIPGOLD_21', N'Hoàng Đình Nam', N'0913434632', 716, 870000.00, CAST(N'2026-09-15T21:37:16.4593258' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (46, 3, N'VIPGOLD_22', N'Huỳnh Thanh Trọng', N'0913534825', 702, 840000.00, CAST(N'2026-09-14T21:37:16.4593307' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (47, 3, N'VIPGOLD_23', N'Phan Hoàng Lộc', N'0913635018', 688, 810000.00, CAST(N'2026-09-13T21:37:16.4593352' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (48, 3, N'VIPGOLD_25', N'Vũ Văn Tuấn', N'0913735211', 674, 780000.00, CAST(N'2026-09-12T21:37:16.4593425' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (49, 3, N'VIPGOLD_26', N'Võ Đình Phúc', N'0913835404', 660, 750000.00, CAST(N'2026-09-11T21:37:16.4593473' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (50, 3, N'VIPGOLD_27', N'Đặng Thanh Long', N'0913935597', 646, 720000.00, CAST(N'2026-09-10T21:37:16.4593522' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (51, 3, N'VIPGOLD_28', N'Bùi Hoàng Bảo', N'0914035790', 632, 690000.00, CAST(N'2026-09-09T21:37:16.4593569' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (52, 3, N'VIPGOLD_30', N'Đỗ Văn Tùng', N'0914135983', 618, 660000.00, CAST(N'2026-09-08T21:37:16.4593616' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (53, 3, N'VIPGOLD_31', N'Hồ Đình Hùng', N'0914236176', 604, 630000.00, CAST(N'2026-09-07T21:37:16.4593671' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (54, 3, N'VIPGOLD_32', N'Ngô Thanh Cường', N'0914336369', 590, 600000.00, CAST(N'2026-09-06T21:37:16.4593744' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (55, 3, N'VIPGOLD_34', N'Dương Hoàng Toàn', N'0914436562', 576, 570000.00, CAST(N'2026-09-05T21:37:16.4593791' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (56, 3, N'VIPGOLD_35', N'Nguyễn Văn Huy', N'0914536755', 562, 540000.00, CAST(N'2026-10-09T21:37:16.4593839' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (57, 3, N'VIPGOLD_36', N'Trần Đình Sơn', N'0914636948', 548, 510000.00, CAST(N'2026-10-08T21:37:16.4593885' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (58, 3, N'VIPGOLD_37', N'Lê Thanh Dũng', N'0914737141', 534, 480000.00, CAST(N'2026-10-07T21:37:16.4593933' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (59, 2, N'VIPSIL_01', N'Hoàng Hoàng Sơn', N'0931440604', 424, 720000.00, CAST(N'2026-10-20T21:37:16.4593982' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (60, 2, N'VIPSIL_02', N'Huỳnh Văn Dũng', N'0931540755', 416, 705000.00, CAST(N'2026-10-19T21:37:16.4594029' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (61, 2, N'VIPSIL_03', N'Phan Đình Đạt', N'0931640906', 408, 690000.00, CAST(N'2026-10-18T21:37:16.4594080' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (62, 2, N'VIPSIL_04', N'Vũ Thanh Thắng', N'0931741057', 400, 675000.00, CAST(N'2026-10-17T21:37:16.4594134' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (63, 2, N'VIPSIL_05', N'Võ Hoàng Khang', N'0931841208', 392, 660000.00, CAST(N'2026-10-16T21:37:16.4594182' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (64, 2, N'VIPSIL_06', N'Đặng Văn Quân', N'0931941359', 384, 645000.00, CAST(N'2026-10-15T21:37:16.4594228' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (65, 2, N'VIPSIL_07', N'Bùi Đình Nam', N'0932041510', 376, 630000.00, CAST(N'2026-10-14T21:37:16.4594375' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (66, 2, N'VIPSIL_08', N'Đỗ Thanh Trọng', N'0932141661', 368, 615000.00, CAST(N'2026-10-13T21:37:16.4594422' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (67, 2, N'VIPSIL_09', N'Hồ Hoàng Lộc', N'0932241812', 360, 600000.00, CAST(N'2026-10-12T21:37:16.4594469' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (68, 2, N'VIPSIL_10', N'Ngô Văn Tuấn', N'0932341963', 352, 585000.00, CAST(N'2026-10-11T21:37:16.4594516' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (69, 2, N'VIPSIL_11', N'Dương Đình Phúc', N'0932442114', 344, 570000.00, CAST(N'2026-10-10T21:37:16.4594597' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (70, 2, N'VIPSIL_12', N'Nguyễn Thanh Long', N'0932542265', 336, 555000.00, CAST(N'2026-10-09T21:37:16.4594660' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (71, 2, N'VIPSIL_13', N'Trần Hoàng Bảo', N'0932642416', 328, 540000.00, CAST(N'2026-10-08T21:37:16.4594706' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (72, 2, N'VIPSIL_14', N'Lê Văn Tùng', N'0932742567', 320, 525000.00, CAST(N'2026-10-07T21:37:16.4594754' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (73, 2, N'VIPSIL_15', N'Phạm Đình Hùng', N'0932842718', 312, 510000.00, CAST(N'2026-10-06T21:37:16.4594801' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (74, 2, N'VIPSIL_17', N'Hoàng Thanh Cường', N'0932942869', 304, 495000.00, CAST(N'2026-10-05T21:37:16.4594850' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (75, 2, N'VIPSIL_18', N'Huỳnh Hoàng Toàn', N'0933043020', 296, 480000.00, CAST(N'2026-10-04T21:37:16.4594898' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (76, 2, N'VIPSIL_19', N'Phan Văn Huy', N'0933143171', 288, 465000.00, CAST(N'2026-10-03T21:37:16.4594945' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (77, 2, N'VIPSIL_20', N'Vũ Đình Sơn', N'0933243322', 280, 450000.00, CAST(N'2026-10-02T21:37:16.4595031' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (78, 2, N'VIPSIL_21', N'Võ Thanh Dũng', N'0933343473', 272, 435000.00, CAST(N'2026-10-01T21:37:16.4595101' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (79, 2, N'VIPSIL_23', N'Đặng Hoàng Đạt', N'0933443624', 264, 420000.00, CAST(N'2026-09-30T21:37:16.4595148' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (80, 2, N'VIPSIL_24', N'Bùi Văn Thắng', N'0933543775', 256, 405000.00, CAST(N'2026-09-29T21:37:16.4595196' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (81, 2, N'VIPSIL_25', N'Đỗ Đình Khang', N'0933643926', 248, 390000.00, CAST(N'2026-09-28T21:37:16.4595242' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (82, 2, N'VIPSIL_26', N'Hồ Thanh Quân', N'0933744077', 240, 375000.00, CAST(N'2026-09-27T21:37:16.4595289' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (83, 2, N'VIPSIL_27', N'Ngô Hoàng Nam', N'0933844228', 232, 360000.00, CAST(N'2026-09-26T21:37:16.4595339' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (84, 2, N'VIPSIL_28', N'Dương Văn Trọng', N'0933944379', 224, 345000.00, CAST(N'2026-09-25T21:37:16.4595413' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (85, 2, N'VIPSIL_30', N'Nguyễn Đình Lộc', N'0934044530', 216, 330000.00, CAST(N'2026-10-24T21:37:16.4595460' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (86, 2, N'VIPSIL_31', N'Trần Thanh Tuấn', N'0934144681', 208, 315000.00, CAST(N'2026-10-23T21:37:16.4595508' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (87, 2, N'VIPSIL_32', N'Lê Hoàng Phúc', N'0934244832', 200, 300000.00, CAST(N'2026-10-22T21:37:16.4595554' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (88, 2, N'VIPSIL_34', N'Phạm Văn Long', N'0934344983', 192, 285000.00, CAST(N'2026-10-21T21:37:16.4595600' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (89, 2, N'VIPSIL_35', N'Hoàng Đình Bảo', N'0934445134', 184, 270000.00, CAST(N'2026-10-20T21:37:16.4595646' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (90, 2, N'VIPSIL_38', N'Huỳnh Thanh Tùng', N'0934545285', 176, 255000.00, CAST(N'2026-10-19T21:37:16.4595724' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (91, 2, N'VIPSIL_39', N'Phan Hoàng Hùng', N'0934645436', 168, 240000.00, CAST(N'2026-10-18T21:37:16.4595804' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (92, 2, N'VIPSIL_40', N'Vũ Văn Cường', N'0934745587', 160, 225000.00, CAST(N'2026-10-17T21:37:16.4595850' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (93, 2, N'VIPSIL_41', N'Võ Đình Toàn', N'0934845738', 152, 210000.00, CAST(N'2026-10-16T21:37:16.4595897' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (94, 2, N'VIPSIL_42', N'Đặng Thanh Huy', N'0934945889', 144, 195000.00, CAST(N'2026-10-15T21:37:16.4595944' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (95, 2, N'VIPSIL_43', N'Bùi Hoàng Sơn', N'0935046040', 136, 180000.00, CAST(N'2026-10-14T21:37:16.4595989' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (96, 2, N'VIPSIL_44', N'Đỗ Văn Dũng', N'0935146191', 128, 165000.00, CAST(N'2026-10-13T21:37:16.4596036' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (97, 1, N'VIPBRZ_03', N'Hồ Văn Huy', N'0971250226', 75, 90000.00, CAST(N'2026-11-11T21:37:16.4596272' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (98, 1, N'VIPBRZ_04', N'Ngô Đình Sơn', N'0971350339', 74, 110000.00, CAST(N'2026-11-10T21:37:16.4596321' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (99, 1, N'VIPBRZ_05', N'Dương Thanh Dũng', N'0971450452', 73, 130000.00, CAST(N'2026-11-09T21:37:16.4596400' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (100, 1, N'VIPBRZ_06', N'Nguyễn Hoàng Đạt', N'0971550565', 72, 50000.00, CAST(N'2026-11-08T21:37:16.4596449' AS DateTime2))
+GO
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (101, 1, N'VIPBRZ_07', N'Trần Văn Thắng', N'0971650678', 71, 70000.00, CAST(N'2026-11-07T21:37:16.4596496' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (102, 1, N'VIPBRZ_08', N'Lê Đình Khang', N'0971750791', 70, 90000.00, CAST(N'2026-11-06T21:37:16.4596544' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (103, 1, N'VIPBRZ_09', N'Phạm Thanh Quân', N'0971850904', 69, 110000.00, CAST(N'2026-11-05T21:37:16.4596591' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (104, 1, N'VIPBRZ_10', N'Hoàng Hoàng Nam', N'0971951017', 68, 130000.00, CAST(N'2026-11-04T21:37:16.4597082' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (105, 1, N'VIPBRZ_11', N'Huỳnh Văn Trọng', N'0972051130', 67, 50000.00, CAST(N'2026-11-03T21:37:16.4597291' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (106, 1, N'VIPBRZ_12', N'Phan Đình Lộc', N'0972151243', 66, 70000.00, CAST(N'2026-11-02T21:37:16.4597345' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (107, 1, N'VIPBRZ_13', N'Vũ Thanh Tuấn', N'0972251356', 65, 90000.00, CAST(N'2026-11-01T21:37:16.4597390' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (108, 1, N'VIPBRZ_14', N'Võ Hoàng Phúc', N'0972351469', 64, 110000.00, CAST(N'2026-10-31T21:37:16.4597439' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (109, 1, N'VIPBRZ_15', N'Đặng Văn Long', N'0972451582', 63, 130000.00, CAST(N'2026-10-30T21:37:16.4597506' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (110, 1, N'VIPBRZ_16', N'Bùi Đình Bảo', N'0972551695', 62, 50000.00, CAST(N'2026-10-29T21:37:16.4597554' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (111, 1, N'VIPBRZ_17', N'Đỗ Thanh Tùng', N'0972651808', 61, 70000.00, CAST(N'2026-10-28T21:37:16.4597601' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (112, 1, N'VIPBRZ_18', N'Hồ Hoàng Hùng', N'0972751921', 60, 90000.00, CAST(N'2026-10-27T21:37:16.4597649' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (113, 1, N'VIPBRZ_19', N'Ngô Văn Cường', N'0972852034', 59, 110000.00, CAST(N'2026-10-26T21:37:16.4597697' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (114, 1, N'VIPBRZ_20', N'Dương Đình Toàn', N'0972952147', 58, 130000.00, CAST(N'2026-10-25T21:37:16.4597745' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (115, 1, N'VIPBRZ_21', N'Nguyễn Thanh Huy', N'0973052260', 57, 50000.00, CAST(N'2026-10-24T21:37:16.4597791' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (116, 1, N'VIPBRZ_22', N'Trần Hoàng Sơn', N'0973152373', 56, 70000.00, CAST(N'2026-10-23T21:37:16.4597881' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (117, 1, N'VIPBRZ_23', N'Lê Văn Dũng', N'0973252486', 55, 90000.00, CAST(N'2026-10-22T21:37:16.4597929' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (118, 1, N'VIPBRZ_24', N'Phạm Đình Đạt', N'0973352599', 54, 110000.00, CAST(N'2026-10-21T21:37:16.4597976' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (119, 1, N'VIPBRZ_25', N'Hoàng Thanh Thắng', N'0973452712', 53, 130000.00, CAST(N'2026-10-20T21:37:16.4598022' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (120, 1, N'VIPBRZ_26', N'Huỳnh Hoàng Khang', N'0973552825', 52, 50000.00, CAST(N'2026-11-13T21:37:16.4598068' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (121, 1, N'VIPBRZ_27', N'Phan Văn Quân', N'0973652938', 51, 70000.00, CAST(N'2026-11-12T21:37:16.4598115' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (122, 1, N'VIPBRZ_28', N'Vũ Đình Nam', N'0973753051', 50, 90000.00, CAST(N'2026-11-11T21:37:16.4598161' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (123, 1, N'VIPBRZ_29', N'Võ Thanh Trọng', N'0973853164', 49, 110000.00, CAST(N'2026-11-10T21:37:16.4598209' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (124, 1, N'VIPBRZ_30', N'Đặng Hoàng Lộc', N'0973953277', 48, 130000.00, CAST(N'2026-11-09T21:37:16.4598290' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (125, 1, N'VIPBRZ_31', N'Bùi Văn Tuấn', N'0974053390', 47, 50000.00, CAST(N'2026-11-08T21:37:16.4598338' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (126, 1, N'VIPBRZ_32', N'Đỗ Đình Phúc', N'0974153503', 46, 70000.00, CAST(N'2026-11-07T21:37:16.4598383' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (127, 1, N'VIPBRZ_33', N'Hồ Thanh Long', N'0974253616', 45, 90000.00, CAST(N'2026-11-06T21:37:16.4598430' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (128, 1, N'VIPBRZ_34', N'Ngô Hoàng Bảo', N'0974353729', 44, 110000.00, CAST(N'2026-11-05T21:37:16.4598477' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (129, 1, N'VIPBRZ_35', N'Dương Văn Tùng', N'0974453842', 43, 130000.00, CAST(N'2026-11-04T21:37:16.4598525' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (130, 1, N'VIPBRZ_36', N'Nguyễn Đình Hùng', N'0974553955', 42, 50000.00, CAST(N'2026-11-03T21:37:16.4598573' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (131, 1, N'VIPBRZ_37', N'Trần Thanh Cường', N'0974654068', 41, 70000.00, CAST(N'2026-11-02T21:37:16.4598619' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (132, 1, N'VIPBRZ_38', N'Lê Hoàng Toàn', N'0974754181', 40, 90000.00, CAST(N'2026-11-01T21:37:16.4598695' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (133, 1, N'VIPBRZ_39', N'Phạm Văn Huy', N'0974854294', 39, 110000.00, CAST(N'2026-10-31T21:37:16.4598740' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (134, 1, N'VIPBRZ_40', N'Hoàng Đình Sơn', N'0974954407', 38, 130000.00, CAST(N'2026-10-30T21:37:16.4598786' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (135, 1, N'VIPBRZ_41', N'Huỳnh Thanh Dũng', N'0975054520', 37, 50000.00, CAST(N'2026-10-29T21:37:16.4598833' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (136, 1, N'VIPBRZ_42', N'Phan Hoàng Đạt', N'0975154633', 36, 70000.00, CAST(N'2026-10-28T21:37:16.4598880' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (137, 1, N'VIPBRZ_43', N'Vũ Văn Thắng', N'0975254746', 35, 90000.00, CAST(N'2026-10-27T21:37:16.4598925' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (138, 1, N'VIPBRZ_44', N'Võ Đình Khang', N'0975354859', 34, 110000.00, CAST(N'2026-10-26T21:37:16.4598971' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (139, 1, N'VIPBRZ_45', N'Đặng Thanh Quân', N'0975454972', 33, 130000.00, CAST(N'2026-10-25T21:37:16.4599043' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (140, 1, N'VIPBRZ_46', N'Bùi Hoàng Nam', N'0975555085', 32, 50000.00, CAST(N'2026-10-24T21:37:16.4599091' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (141, 1, N'VIPBRZ_47', N'Đỗ Văn Trọng', N'0975655198', 31, 70000.00, CAST(N'2026-10-23T21:37:16.4599138' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (142, 1, N'VIPBRZ_48', N'Hồ Đình Lộc', N'0975755311', 30, 90000.00, CAST(N'2026-10-22T21:37:16.4599184' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (143, 1, N'VIPBRZ_49', N'Ngô Thanh Tuấn', N'0975855424', 29, 110000.00, CAST(N'2026-10-21T21:37:16.4599231' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (144, 1, N'VIPBRZ_50', N'Dương Hoàng Phúc', N'0975955537', 28, 130000.00, CAST(N'2026-10-20T21:37:16.4599278' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (145, 1, N'VIPBRZ_51', N'Nguyễn Văn Long', N'0976055650', 27, 50000.00, CAST(N'2026-11-13T21:37:16.4599326' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (146, 1, N'VIPBRZ_53', N'Trần Đình Bảo', N'0976155763', 26, 70000.00, CAST(N'2026-11-12T21:37:16.4599373' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (147, 1, N'VIPBRZ_54', N'Lê Thanh Tùng', N'0976255876', 25, 90000.00, CAST(N'2026-11-11T21:37:16.4599446' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (148, 1, N'VIPBRZ_55', N'Phạm Hoàng Hùng', N'0976355989', 24, 110000.00, CAST(N'2026-11-10T21:37:16.4599494' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (149, 1, N'VIPBRZ_56', N'Hoàng Văn Cường', N'0976456102', 23, 130000.00, CAST(N'2026-11-09T21:37:16.4599539' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (150, 1, N'VIPBRZ_57', N'Huỳnh Đình Toàn', N'0976556215', 22, 50000.00, CAST(N'2026-11-08T21:37:16.4599586' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (151, 1, N'VIPBRZ_58', N'Phan Thanh Huy', N'0976656328', 21, 70000.00, CAST(N'2026-11-07T21:37:16.4599631' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (152, 1, N'VIPBRZ_59', N'Vũ Hoàng Sơn', N'0976756441', 20, 90000.00, CAST(N'2026-11-06T21:37:16.4599679' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (153, 1, N'VIPBRZ_60', N'Võ Văn Dũng', N'0976856554', 19, 110000.00, CAST(N'2026-11-05T21:37:16.4599724' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (154, 1, N'VIPBRZ_61', N'Đặng Đình Đạt', N'0976956667', 18, 130000.00, CAST(N'2026-11-04T21:37:16.4599772' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (155, 1, N'VIPBRZ_62', N'Bùi Thanh Thắng', N'0977056780', 17, 50000.00, CAST(N'2026-11-03T21:37:16.4599846' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (156, 1, N'VIPBRZ_63', N'Đỗ Hoàng Khang', N'0977156893', 16, 70000.00, CAST(N'2026-11-02T21:37:16.4599893' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (157, 2, N'VIPSIL_37', N'Phan Quốc Trung', N'0912888777', 180, 300000.00, CAST(N'2026-11-20T18:32:30.4701568' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (158, 2, N'VIPSIL_29', N'Lâm Gia Bảo', N'0977666555', 220, 450000.00, CAST(N'2026-11-20T18:32:30.4846717' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (161, 4, N'KT_DANG', N'Master Lê Nhật Đăng', N'0901000001', 2500, 0.00, CAST(N'2026-11-26T20:08:48.5005688' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (162, 4, N'KT_GIANG', N'HLV Đào Ngọc Giang', N'0901000002', 2500, 0.00, CAST(N'2026-11-26T20:08:48.5232083' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (163, 4, N'KT_SANG', N'Cơ Thủ T.N.T Sang', N'0901000003', 2500, 0.00, CAST(N'2026-11-26T20:08:48.5247995' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (167, 1, N'VIPBRZ_52', N'Nguyễn Văn An', N'0942333233', 27, 0.00, CAST(N'2026-11-26T20:18:50.4977133' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (168, 1, N'VIPBRZ_64', N'Trần Minh Quân', N'0984322332', 0, 0.00, CAST(N'2026-11-26T20:21:10.8500698' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (170, 1, N'KH_VANGLAI', N'Khách vãng lai', N'', 0, 0.00, CAST(N'2026-11-26T20:59:12.4302829' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (174, 1, N'KHL_2621490824', N'Nguyễn Văn An', N'', 0, 0.00, CAST(N'2026-11-26T21:49:08.2465518' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (176, 1, N'KHL_2622131936', N'Trần Minh Quân', N'', 0, 0.00, CAST(N'2026-11-26T22:13:19.3601397' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (177, 1, N'KHL_2622133537', N'Lê Quốc Bảo', N'', 0, 0.00, CAST(N'2026-11-26T22:13:35.3717042' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (196, 1, N'KHL_2702361014', N'Phạm Gia Huy', N'', 0, 0.00, CAST(N'2026-11-27T02:36:10.1454128' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (233, 1, N'KHL_2713545134', N'Hoàng Đức Anh', N'', 0, 0.00, CAST(N'2026-11-27T13:54:51.3437520' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (234, 1, N'KHL_2713564222', N'Vũ Thành Đạt', N'', 0, 0.00, CAST(N'2026-11-27T13:56:42.2249341' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (299, 1, N'VIPBRZ_65', N'Đào Ngọc Pro', N'0942333233', 0, 0.00, CAST(N'2026-11-27T23:55:51.1669123' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (331, 1, N'VIPBRZ_66', N'Vũ Hoàng Minh', N'0942333233', 0, 0.00, CAST(N'2026-11-28T01:07:04.9942830' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (332, 1, N'VIPBRZ_67', N'Hoàng Văn Cơ', N'0853431323', 0, 0.00, CAST(N'2026-11-28T01:09:35.7591171' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (333, 1, N'VIPBRZ_68', N'Nguyễn Văn Ba', N'0994442222', 0, 0.00, CAST(N'2026-11-28T01:13:09.7895277' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (672, 1, N'VIPBRZ_74', N'Lê Văn Tuần', N'0237585637', 20, 0.00, CAST(N'2026-12-03T01:33:33.0644282' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (675, 1, N'VIPBRZ_69', N'Đào Ngọc Đẳng Cấp', N'0999888777', 0, 0.00, CAST(N'2026-12-04T04:57:31.2738969' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (676, 1, N'VIPBRZ_70', N'Đào Ngọc Đẳng Cấp Qúa', N'099887766552', 0, 0.00, CAST(N'2026-12-04T12:35:52.5503596' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (677, 1, N'VIPBRZ_71', N'Đào Ngọc Đẳng Cấp Qúa ta', N'0983332221', 0, 0.00, CAST(N'2026-12-04T12:37:32.5340334' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (678, 1, N'VIPBRZ_72', N'Đào Ngọc Đẳng Cấp quá ta vậy', N'0923775382', 0, 0.00, CAST(N'2026-12-04T12:38:52.7749332' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (679, 1, N'VIPBRZ_73', N'Đào Ngọc Đẳng Cấp Như Pháo', N'0637282336', 0, 0.00, CAST(N'2026-12-04T12:39:38.9089698' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (680, 1, N'VIPBRZ_75', N'Đào Ngọc Đẳng Cấp Như Pháo Nỗ', N'0872346273', 0, 0.00, CAST(N'2026-12-04T13:32:31.9824636' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (681, 1, N'VIPBRZ_76', N'Verify Waiter Row', N'0900000999', 0, 0.00, CAST(N'2026-12-04T13:52:34.2054082' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (682, 1, N'KHL_0413550694', N'Verify Temp 1', N'0900000111', 0, 0.00, CAST(N'2026-12-04T13:55:06.3487568' AS DateTime2))
+INSERT [dbo].[Customers] ([Id], [MembershipTierId], [Code], [FullName], [PhoneNumber], [AccumulatedPoints], [AccountBalance], [CreatedAt]) VALUES (683, 1, N'KHL_0413553870', N'Verify Temp 2', N'0900000222', 0, 0.00, CAST(N'2026-12-04T13:55:38.3957556' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[Customers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[ExpenseTypes] ON
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (1, N'Tiền điện sinh hoạt và Máy lạnh', N'Hóa đơn điện lực hàng tháng')
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (2, N'Tiền nước sinh hoạt', N'Hóa đơn nước máy')
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (3, N'Chi phí bảo trì, căng nỉ bàn bida', N'Căng nỉ mới định kỳ')
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (7, N'Chi trả lương nhân viên', N'Chi phí trả lương tháng cho nhân viên CLB')
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (75, N'Chi nhập hàng hóa / Kho F&B', N'Chi phí nhập hàng từ nhà cung cấp vào kho (tự động đồng bộ sang Báo cáo tài chính)')
+INSERT [dbo].[ExpenseTypes] ([Id], [Name], [Description]) VALUES (76, N'Hoàn quỹ Ví hội viên / Cọc giữ hộ', N'Hoàn số dư Ví khi hủy hội viên hoặc hoàn cọc (mã PC-HC-, tách khỏi chi phí vận hành)')
+SET IDENTITY_INSERT [dbo].[ExpenseTypes] OFF
+GO
+SET IDENTITY_INSERT [dbo].[GoodsReceiptDetails] ON
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (1, 1, 1, 100, 14000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (2, 1, 2, 100, 9000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (3, 2, 12, 72, 18500.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (4, 2, 13, 96, 16500.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (5, 2, 14, 36, 26000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (6, 3, 15, 4, 1950000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (7, 3, 18, 30, 38000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (8, 3, 19, 50, 22000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (9, 4, 1, 60, 14000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (10, 4, 2, 50, 15000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (11, 4, 5, 80, 9000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (12, 4, 6, 120, 4500.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (13, 5, 7, 40, 18000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (14, 5, 8, 35, 21000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (15, 5, 9, 30, 24000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (16, 5, 10, 40, 14000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (17, 6, 3, 12, 12500.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (18, 7, 15, 24, 1950000.00)
+INSERT [dbo].[GoodsReceiptDetails] ([Id], [GoodsReceiptId], [ServiceItemId], [Quantity], [ImportPrice]) VALUES (19, 8, 3, 24, 12500.00)
+SET IDENTITY_INSERT [dbo].[GoodsReceiptDetails] OFF
+GO
+SET IDENTITY_INSERT [dbo].[GoodsReceipts] ON
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (1, 1, 1, N'PN-2611-001', CAST(N'2026-11-02T09:00:00.0000000' AS DateTime2), 3600000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (2, 2, 1, N'PN-2611-002', CAST(N'2026-11-12T09:00:00.0000000' AS DateTime2), 3852000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (3, 3, 2, N'PN-2611-003', CAST(N'2026-11-14T14:00:00.0000000' AS DateTime2), 10040000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (4, 1, 1, N'PN-2611-004', CAST(N'2026-11-16T10:00:00.0000000' AS DateTime2), 2850000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (5, 5, 2, N'PN-2611-005', CAST(N'2026-11-17T15:00:00.0000000' AS DateTime2), 2735000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (6, 1, 1, N'PN-2611-220136', CAST(N'2026-11-18T22:01:36.9491182' AS DateTime2), 150000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (7, 1, 1, N'PN-2611-220203', CAST(N'2026-11-18T22:02:03.2886476' AS DateTime2), 46800000.00, NULL)
+INSERT [dbo].[GoodsReceipts] ([Id], [SupplierId], [UserId], [Code], [ImportDate], [TotalImportAmount], [ReceiptImageUrl]) VALUES (8, 1, 1, N'PN-2611-125749', CAST(N'2026-11-27T12:57:49.7917849' AS DateTime2), 300000.00, NULL)
+SET IDENTITY_INSERT [dbo].[GoodsReceipts] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Inventories] ON
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (1, 1, 48, 20)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (2, 2, 72, 20)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (3, 3, 44, 24)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (4, 4, 64, 15)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (5, 5, 96, 24)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (6, 6, 139, 30)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (7, 7, 55, 15)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (8, 8, 42, 15)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (9, 9, 38, 10)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (10, 10, 48, 12)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (11, 11, 6, 15)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (12, 12, 10, 24)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (13, 13, 77, 24)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (14, 14, 35, 12)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (15, 15, 27, 5)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (16, 16, 7, 4)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (17, 17, 14, 5)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (18, 18, 34, 10)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (19, 19, 65, 20)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (20, 20, 12, 4)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (21, 21, 22, 8)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (22, 22, 45, 15)
+INSERT [dbo].[Inventories] ([Id], [ServiceItemId], [StockQuantity], [ReorderLevel]) VALUES (23, 23, 28, 10)
+SET IDENTITY_INSERT [dbo].[Inventories] OFF
+GO
+SET IDENTITY_INSERT [dbo].[InventoryAudits] ON
+INSERT [dbo].[InventoryAudits] ([Id], [UserId], [Code], [AuditDate], [Notes]) VALUES (1, 1, N'KK_20261101', CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), N'Kiểm kê đầu tháng 11 toàn bộ đồ uống F&B')
+INSERT [dbo].[InventoryAudits] ([Id], [UserId], [Code], [AuditDate], [Notes]) VALUES (2, 1, N'KK_202611272002', CAST(N'2026-11-27T20:02:00.8544293' AS DateTime2), N'Kiểm kê điều chỉnh ''Bánh Mì Chảo Đặc Biệt'': 42 -> 42 Phần')
+SET IDENTITY_INSERT [dbo].[InventoryAudits] OFF
+GO
+SET IDENTITY_INSERT [dbo].[InvoiceDetails] ON
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (1, 1, 1, 2, 20000.00, 40000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (2, 1, 7, 1, 35000.00, 35000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (3, 3, 1, 2, 28000.00, 56000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (4, 3, 7, 1, 35000.00, 35000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (5, 4, 2, 2, 32000.00, 64000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (6, 4, 3, 2, 22000.00, 44000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (7, 4, 10, 1, 30000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (8, 5, 12, 4, 28000.00, 112000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (9, 5, 11, 1, 40000.00, 40000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (10, 6, 1, 1, 28000.00, 28000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (11, 6, 4, 2, 32000.00, 64000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (12, 6, 8, 1, 38000.00, 38000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (13, 7, 13, 3, 25000.00, 75000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (14, 7, 9, 2, 45000.00, 90000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (15, 8, 3, 3, 22000.00, 66000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (16, 8, 7, 2, 35000.00, 70000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (17, 9, 12, 6, 28000.00, 168000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (18, 9, 11, 2, 40000.00, 80000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (19, 9, 18, 1, 65000.00, 65000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (20, 10, 2, 3, 32000.00, 96000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (21, 10, 10, 2, 30000.00, 60000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (22, 11, 13, 4, 25000.00, 100000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (23, 11, 8, 1, 38000.00, 38000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (24, 12, 1, 2, 28000.00, 56000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (25, 12, 5, 2, 15000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (26, 12, 19, 1, 40000.00, 40000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (27, 13, 1, 2, 28000.00, 56000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (28, 13, 3, 2, 22000.00, 44000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (29, 14, 12, 5, 28000.00, 140000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (30, 14, 11, 1, 40000.00, 40000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (31, 15, 2, 2, 32000.00, 64000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (32, 15, 9, 2, 45000.00, 90000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (33, 15, 10, 1, 30000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (34, 16, 13, 4, 25000.00, 100000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (35, 16, 7, 1, 35000.00, 35000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (36, 17, 14, 4, 38000.00, 152000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (37, 17, 11, 2, 40000.00, 80000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (38, 18, 3, 4, 22000.00, 88000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (39, 18, 8, 2, 38000.00, 76000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (40, 2, 11, 1, 40000.00, 40000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (45, 19, 1, 1, 28000.00, 28000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (46, 19, 3, 2, 22000.00, 44000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (47, 20, 2, 2, 32000.00, 64000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (48, 20, 4, 1, 32000.00, 32000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (49, 21, 3, 3, 22000.00, 66000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (50, 21, 5, 2, 15000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (51, 22, 4, 1, 32000.00, 32000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (52, 22, 6, 1, 10000.00, 10000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (53, 23, 5, 2, 15000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (54, 23, 7, 2, 35000.00, 70000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (55, 24, 6, 3, 10000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (56, 24, 8, 1, 38000.00, 38000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (57, 25, 7, 1, 35000.00, 35000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (58, 25, 9, 2, 45000.00, 90000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (59, 26, 8, 2, 38000.00, 76000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (60, 26, 10, 1, 30000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (61, 27, 9, 3, 45000.00, 135000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (62, 27, 11, 2, 40000.00, 80000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (63, 28, 10, 1, 30000.00, 30000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (64, 28, 12, 1, 28000.00, 28000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (65, 29, 1, 2, 28000.00, 56000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (66, 30, 2, 3, 32000.00, 96000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (67, 31, 3, 1, 22000.00, 22000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (68, 20, 3, 1, 22000.00, 22000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (69, 95, 1, 11, 28000.00, 308000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (70, 117, 13, 1, 25000.00, 25000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (71, 118, 14, 1, 38000.00, 38000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (85, 531, 1, 2, 28000.00, 56000.00)
+INSERT [dbo].[InvoiceDetails] ([Id], [InvoiceId], [ServiceItemId], [Quantity], [UnitPrice], [TotalAmount]) VALUES (86, 533, 6, 1, 10000.00, 10000.00)
+SET IDENTITY_INSERT [dbo].[InvoiceDetails] OFF
+GO
+SET IDENTITY_INSERT [dbo].[InvoicePayments] ON
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (1, 1, 2, 147000.00, CAST(N'2026-11-10T14:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (2, 3, 2, 196000.00, CAST(N'2026-11-18T10:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (3, 4, 1, 288000.00, CAST(N'2026-11-18T11:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (4, 5, 2, 307000.00, CAST(N'2026-11-18T12:15:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (5, 6, 2, 240000.00, CAST(N'2026-11-18T13:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (6, 7, 1, 315000.00, CAST(N'2026-11-18T15:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (7, 8, 2, 271000.00, CAST(N'2026-11-18T15:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (8, 9, 3, 503000.00, CAST(N'2026-11-18T16:45:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (9, 10, 2, 276000.00, CAST(N'2026-11-18T17:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (10, 11, 1, 253000.00, CAST(N'2026-11-18T18:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (11, 12, 2, 226000.00, CAST(N'2026-11-18T19:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (12, 13, 1, 220000.00, CAST(N'2026-11-17T11:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (13, 14, 2, 360000.00, CAST(N'2026-11-17T13:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (14, 15, 2, 349000.00, CAST(N'2026-11-17T17:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (15, 16, 1, 255000.00, CAST(N'2026-11-17T18:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (16, 17, 2, 407000.00, CAST(N'2026-11-17T21:30:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (17, 18, 3, 264000.00, CAST(N'2026-11-17T22:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (21, 21, 1, 180000.00, CAST(N'2026-11-26T18:00:14.8240977' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (40, 50, 2, 200000.00, CAST(N'2026-11-26T09:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (41, 51, 1, 200000.00, CAST(N'2026-11-26T09:07:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (42, 52, 2, 200000.00, CAST(N'2026-11-26T09:14:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (43, 53, 1, 200000.00, CAST(N'2026-11-26T09:21:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (44, 54, 2, 200000.00, CAST(N'2026-11-26T09:28:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (45, 55, 1, 200000.00, CAST(N'2026-11-26T09:35:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (46, 56, 2, 200000.00, CAST(N'2026-11-26T09:42:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (47, 57, 1, 200000.00, CAST(N'2026-11-26T09:49:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (48, 58, 2, 200000.00, CAST(N'2026-11-26T09:56:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (49, 59, 1, 200000.00, CAST(N'2026-11-26T10:03:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (50, 60, 2, 200000.00, CAST(N'2026-11-26T10:10:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (51, 61, 1, 200000.00, CAST(N'2026-11-26T10:17:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (52, 62, 2, 200000.00, CAST(N'2026-11-26T10:24:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (53, 63, 1, 200000.00, CAST(N'2026-11-26T10:31:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (54, 64, 2, 200000.00, CAST(N'2026-11-26T10:38:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (55, 65, 1, 200000.00, CAST(N'2026-11-26T10:45:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (56, 67, 1, 2700.00, CAST(N'2026-11-26T19:42:57.7105424' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (57, 19, 1, 263700.00, CAST(N'2026-11-26T19:43:00.1883996' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (58, 20, 1, 306700.00, CAST(N'2026-11-26T19:43:01.6445022' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (59, 22, 1, 269050.00, CAST(N'2026-11-26T19:43:03.8062890' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (60, 23, 1, 348000.00, CAST(N'2026-11-26T19:43:05.8578297' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (61, 24, 1, 286450.00, CAST(N'2026-11-26T19:43:07.8489385' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (62, 68, 2, 100000.00, CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (63, 69, 1, 100000.00, CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (64, 70, 2, 100000.00, CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (67, 73, 2, 100000.00, CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (68, 74, 1, 100000.00, CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (69, 75, 2, 100000.00, CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (70, 76, 2, 200000.00, CAST(N'2026-11-26T20:18:50.5297338' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (71, 77, 2, 200000.00, CAST(N'2026-11-26T20:21:10.8744949' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (73, 79, 1, 1000.00, CAST(N'2026-11-26T20:59:25.3866638' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (74, 25, 1, 434400.00, CAST(N'2026-11-26T21:07:32.8361016' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (75, 81, 1, 1000.00, CAST(N'2026-11-26T22:15:30.2747506' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (76, 80, 1, 279000.00, CAST(N'2026-11-27T01:20:27.3003516' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (77, 27, 1, 837200.00, CAST(N'2026-11-27T01:20:29.9580050' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (78, 28, 1, 725800.00, CAST(N'2026-11-27T01:20:31.2978686' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (79, 29, 1, 732800.00, CAST(N'2026-11-27T01:20:33.2311957' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (80, 30, 1, 780900.00, CAST(N'2026-11-27T01:20:34.6383789' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (81, 26, 1, 1100500.00, CAST(N'2026-11-27T01:20:36.5265415' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (82, 2, 1, 40096250.00, CAST(N'2026-11-27T01:20:37.8149622' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (83, 66, 1, 508400.00, CAST(N'2026-11-27T01:20:39.4684810' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (84, 95, 1, 309000.00, CAST(N'2026-11-27T02:36:17.8234171' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (99, 108, 2, 50000.00, CAST(N'2026-11-27T04:17:18.2413645' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (109, 117, 1, 25800.00, CAST(N'2026-11-27T15:23:27.0986152' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (110, 118, 1, 38900.00, CAST(N'2026-11-27T13:57:39.7586589' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (172, 172, 1, 200000.00, CAST(N'2026-11-28T00:40:06.2261480' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (174, 174, 1, 100000.00, CAST(N'2026-11-28T00:42:26.4520600' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (186, 186, 2, 200000.00, CAST(N'2026-11-28T01:07:05.0375799' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (187, 187, 1, 200000.00, CAST(N'2026-11-28T01:51:22.1248259' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (188, 188, 1, 200000.00, CAST(N'2026-11-28T01:51:33.8708015' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (275, 275, 2, 150000.00, CAST(N'2026-11-28T14:57:01.1503531' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (276, 276, 2, 150000.00, CAST(N'2026-11-28T15:04:53.3522437' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (526, 515, 1, 900.00, CAST(N'2026-12-03T01:34:55.0288217' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (531, 516, 4, 532250.00, CAST(N'2026-12-03T13:12:13.2110597' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (532, 522, 2, 1000.00, CAST(N'2026-12-04T12:36:06.4104586' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (533, 523, 2, 50000.00, CAST(N'2026-12-04T12:37:42.2278039' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (534, 524, 2, 200000.00, CAST(N'2026-12-04T12:38:52.8536011' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (535, 525, 2, 200000.00, CAST(N'2026-12-04T12:39:38.9315892' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (536, 526, 1, 150000.00, CAST(N'2026-12-04T12:42:43.0660521' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (537, 527, 1, 20000.00, CAST(N'2026-12-04T12:44:59.4282449' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (538, 528, 1, 200000.00, CAST(N'2026-12-04T12:45:02.2545133' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (539, 529, 1, 150000.00, CAST(N'2026-12-04T12:45:58.8111309' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (540, 530, 1, 100000.00, CAST(N'2026-12-04T12:46:21.1657029' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (541, 531, 4, 57500.00, CAST(N'2026-12-04T12:51:41.4483022' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (542, 532, 1, 29750.00, CAST(N'2026-12-04T13:29:55.9508602' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (543, 533, 1, 12550.00, CAST(N'2026-12-04T13:34:45.0450118' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (544, 534, 2, 1000.00, CAST(N'2026-12-04T13:32:32.7479445' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (545, 535, 1, 850.00, CAST(N'2026-12-04T13:36:11.3716746' AS DateTime2))
+INSERT [dbo].[InvoicePayments] ([Id], [InvoiceId], [PaymentMethodId], [Amount], [PaymentTime]) VALUES (546, 536, 2, 1000.00, CAST(N'2026-12-04T13:36:29.1642780' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[InvoicePayments] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Invoices] ON
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (1, 1, 3, 1, 1, N'HD-2611-001', CAST(N'2026-11-10T13:00:00.0000000' AS DateTime2), CAST(N'2026-11-10T14:30:00.0000000' AS DateTime2), 90000.00, 75000.00, 18000.00, 147000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (2, 5, 3, 3, NULL, N'HD-2611-002', CAST(N'2026-11-10T14:00:00.0000000' AS DateTime2), CAST(N'2026-11-27T01:20:37.8149622' AS DateTime2), 47125000.00, 40000.00, 7068750.00, 40096250.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (3, 1, 1, 1, NULL, N'HD-2611-003', CAST(N'2026-11-18T08:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T10:00:00.0000000' AS DateTime2), 120000.00, 91000.00, 15000.00, 196000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (4, 2, 2, 2, NULL, N'HD-2611-004', CAST(N'2026-11-18T09:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T11:30:00.0000000' AS DateTime2), 150000.00, 138000.00, 0.00, 288000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (5, 5, 1, 3, NULL, N'HD-2611-005', CAST(N'2026-11-18T10:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T12:15:00.0000000' AS DateTime2), 180000.00, 152000.00, 25000.00, 307000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (6, 3, 3, 4, NULL, N'HD-2611-006', CAST(N'2026-11-18T11:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T13:00:00.0000000' AS DateTime2), 120000.00, 130000.00, 10000.00, 240000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (7, 4, 2, 5, NULL, N'HD-2611-007', CAST(N'2026-11-18T12:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T15:00:00.0000000' AS DateTime2), 150000.00, 165000.00, 0.00, 315000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (8, 6, 3, 6, NULL, N'HD-2611-008', CAST(N'2026-11-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T15:30:00.0000000' AS DateTime2), 150000.00, 136000.00, 15000.00, 271000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (9, 5, 1, 7, NULL, N'HD-2611-009', CAST(N'2026-11-18T14:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T16:45:00.0000000' AS DateTime2), 220000.00, 313000.00, 30000.00, 503000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (10, 7, 2, 8, NULL, N'HD-2611-010', CAST(N'2026-11-18T15:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T17:00:00.0000000' AS DateTime2), 120000.00, 156000.00, 0.00, 276000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (11, 8, 3, 9, NULL, N'HD-2611-011', CAST(N'2026-11-18T16:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T18:30:00.0000000' AS DateTime2), 125000.00, 138000.00, 10000.00, 253000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (12, 9, 1, 10, NULL, N'HD-2611-012', CAST(N'2026-11-18T17:00:00.0000000' AS DateTime2), CAST(N'2026-11-18T19:00:00.0000000' AS DateTime2), 100000.00, 126000.00, 0.00, 226000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (13, 1, 2, 2, NULL, N'HD-2611-013', CAST(N'2026-11-17T09:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T11:00:00.0000000' AS DateTime2), 120000.00, 100000.00, 0.00, 220000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (14, 5, 1, 1, NULL, N'HD-2611-014', CAST(N'2026-11-17T11:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T13:30:00.0000000' AS DateTime2), 200000.00, 180000.00, 20000.00, 360000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (15, 2, 3, 4, NULL, N'HD-2611-015', CAST(N'2026-11-17T14:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T17:00:00.0000000' AS DateTime2), 180000.00, 184000.00, 15000.00, 349000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (16, 3, 2, 5, NULL, N'HD-2611-016', CAST(N'2026-11-17T16:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T18:00:00.0000000' AS DateTime2), 120000.00, 135000.00, 0.00, 255000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (17, 5, 3, 7, NULL, N'HD-2611-017', CAST(N'2026-11-17T19:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T21:30:00.0000000' AS DateTime2), 200000.00, 232000.00, 25000.00, 407000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (18, 4, 1, 3, NULL, N'HD-2611-018', CAST(N'2026-11-17T20:00:00.0000000' AS DateTime2), CAST(N'2026-11-17T22:00:00.0000000' AS DateTime2), 100000.00, 164000.00, 0.00, 264000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (19, 1, 3, 1, NULL, N'HD-2611-019', CAST(N'2026-11-26T16:33:21.6236146' AS DateTime2), CAST(N'2026-11-26T19:43:00.1883996' AS DateTime2), 213000.00, 72000.00, 21300.00, 263700.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (20, 2, 5, 4, NULL, N'HD-2611-020', CAST(N'2026-11-26T16:24:21.7131649' AS DateTime2), CAST(N'2026-11-26T19:43:01.6445022' AS DateTime2), 222000.00, 118000.00, 33300.00, 306700.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (21, 3, 6, 7, 2, N'HD-2611-021', CAST(N'2026-11-26T16:15:21.7171742' AS DateTime2), CAST(N'2026-11-26T18:00:14.8240977' AS DateTime2), 112000.00, 96000.00, 28000.00, 180000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (22, 6, 3, 10, NULL, N'HD-2611-022', CAST(N'2026-11-26T16:06:21.7209981' AS DateTime2), CAST(N'2026-11-26T19:43:03.8062890' AS DateTime2), 239000.00, 42000.00, 11950.00, 269050.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (23, 8, 5, 13, NULL, N'HD-2611-023', CAST(N'2026-11-26T15:57:21.7247046' AS DateTime2), CAST(N'2026-11-26T19:43:05.8578297' AS DateTime2), 248000.00, 100000.00, 0.00, 348000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (24, 9, 6, 16, NULL, N'HD-2611-024', CAST(N'2026-11-26T15:48:21.7280340' AS DateTime2), CAST(N'2026-11-26T19:43:07.8489385' AS DateTime2), 257000.00, 68000.00, 38550.00, 286450.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (25, 10, 3, 19, NULL, N'HD-2611-025', CAST(N'2026-11-26T15:39:21.7316399' AS DateTime2), CAST(N'2026-11-26T21:07:32.8361016' AS DateTime2), 364000.00, 125000.00, 54600.00, 434400.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (26, 12, 5, 22, NULL, N'HD-2611-026', CAST(N'2026-11-26T15:30:21.7352781' AS DateTime2), CAST(N'2026-11-27T01:20:36.5265415' AS DateTime2), 1170000.00, 106000.00, 175500.00, 1100500.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (27, 13, 6, 25, NULL, N'HD-2611-027', CAST(N'2026-11-26T15:21:21.7387714' AS DateTime2), CAST(N'2026-11-27T01:20:29.9580050' AS DateTime2), 732000.00, 215000.00, 109800.00, 837200.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (28, 14, 3, 28, NULL, N'HD-2611-028', CAST(N'2026-11-26T15:12:21.7420949' AS DateTime2), CAST(N'2026-11-27T01:20:31.2978686' AS DateTime2), 742000.00, 58000.00, 74200.00, 725800.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (29, 16, 5, 31, NULL, N'HD-2611-029', CAST(N'2026-11-26T15:03:21.7453798' AS DateTime2), CAST(N'2026-11-27T01:20:33.2311957' AS DateTime2), 752000.00, 56000.00, 75200.00, 732800.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (30, 18, 6, 34, NULL, N'HD-2611-030', CAST(N'2026-11-26T14:54:21.7510912' AS DateTime2), CAST(N'2026-11-27T01:20:34.6383789' AS DateTime2), 761000.00, 96000.00, 76100.00, 780900.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (31, 1, 3, 37, NULL, N'HD-2611-031', CAST(N'2026-11-26T19:43:19.5698755' AS DateTime2), CAST(N'2026-11-26T19:43:55.0572446' AS DateTime2), 589000.00, 22000.00, 0.00, 22000.00, N'Đã hủy')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (50, 1, 1, 1, NULL, N'LG01-001-0900', CAST(N'2026-11-26T09:00:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:00:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (51, 1, 1, 3, NULL, N'LG01-003-0907', CAST(N'2026-11-26T09:07:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:07:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (52, 1, 1, 4, NULL, N'LG01-004-0914', CAST(N'2026-11-26T09:14:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:14:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (53, 1, 1, 2, NULL, N'LG01-002-0921', CAST(N'2026-11-26T09:21:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:21:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (54, 1, 1, 5, NULL, N'LG01-005-0928', CAST(N'2026-11-26T09:28:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:28:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (55, 1, 1, 6, NULL, N'LG01-006-0935', CAST(N'2026-11-26T09:35:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:35:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (56, 1, 1, 7, NULL, N'LG01-007-0942', CAST(N'2026-11-26T09:42:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:42:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (57, 1, 1, 8, NULL, N'LG01-008-0949', CAST(N'2026-11-26T09:49:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:49:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (58, 1, 1, 9, NULL, N'LG01-009-0956', CAST(N'2026-11-26T09:56:00.0000000' AS DateTime2), CAST(N'2026-11-26T09:56:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (59, 1, 1, 10, NULL, N'LG01-010-1003', CAST(N'2026-11-26T10:03:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:03:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (60, 1, 1, 11, NULL, N'LG01-011-1010', CAST(N'2026-11-26T10:10:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:10:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (61, 1, 1, 12, NULL, N'LG01-012-1017', CAST(N'2026-11-26T10:17:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:17:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (62, 1, 1, 13, NULL, N'LG01-013-1024', CAST(N'2026-11-26T10:24:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:24:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (63, 1, 1, 14, NULL, N'LG01-014-1031', CAST(N'2026-11-26T10:31:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:31:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (64, 1, 1, 15, NULL, N'LG01-015-1038', CAST(N'2026-11-26T10:38:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:38:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (65, 1, 1, 16, NULL, N'LG01-016-1045', CAST(N'2026-11-26T10:45:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:45:00.0000000' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (66, 20, 1, 1, NULL, N'HD-2611-048', CAST(N'2026-11-26T19:39:14.5796222' AS DateTime2), CAST(N'2026-11-27T01:20:39.4684810' AS DateTime2), 676000.00, 0.00, 167600.00, 508400.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (67, 7, 1, 1, NULL, N'HD-2611-049', CAST(N'2026-11-26T19:39:49.1747820' AS DateTime2), CAST(N'2026-11-26T19:42:57.7105424' AS DateTime2), 3000.00, 0.00, 300.00, 2700.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (68, 1, 1, 1, NULL, N'LG02-001-1000', CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (69, 1, 1, 2, NULL, N'LG02-002-1011', CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (70, 1, 1, 3, NULL, N'LG02-003-1022', CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (73, 1, 1, 1, NULL, N'LG02-001-999C', CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:00:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (74, 1, 1, 2, NULL, N'LG02-002-EE9E', CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:11:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (75, 1, 1, 3, NULL, N'LG02-003-0DE2', CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2), CAST(N'2026-11-26T10:22:00.0000000' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (76, 1, 1, 167, NULL, N'LG01-167-2018', CAST(N'2026-11-26T20:18:50.5297338' AS DateTime2), CAST(N'2026-11-26T20:18:50.5297338' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (77, 1, 1, 168, NULL, N'LG01-168-2021', CAST(N'2026-11-26T20:21:10.8744949' AS DateTime2), CAST(N'2026-11-26T20:21:10.8744949' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (79, 2, 1, 170, NULL, N'HD-2611-058', CAST(N'2026-11-26T20:59:12.4464605' AS DateTime2), CAST(N'2026-11-26T20:59:25.3866638' AS DateTime2), 1000.00, 0.00, 0.00, 1000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (80, 2, 1, 167, NULL, N'HD-2611-059', CAST(N'2026-11-26T21:17:16.1312744' AS DateTime2), CAST(N'2026-11-27T01:20:27.3003516' AS DateTime2), 279000.00, 0.00, 0.00, 279000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (81, 3, 1, 170, NULL, N'HD-2611-060', CAST(N'2026-11-26T22:15:22.7979961' AS DateTime2), CAST(N'2026-11-26T22:15:30.2747506' AS DateTime2), 1000.00, 0.00, 0.00, 1000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (95, 2, 1, 196, NULL, N'HD-2611-061', CAST(N'2026-11-27T02:36:10.1618073' AS DateTime2), CAST(N'2026-11-27T02:36:17.8234171' AS DateTime2), 1000.00, 308000.00, 0.00, 309000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (108, 1, 1, 167, NULL, N'COC-2711-0040', CAST(N'2026-11-27T03:55:18.2413645' AS DateTime2), CAST(N'2026-11-27T04:17:18.2413645' AS DateTime2), 0.00, 0.00, 0.00, 50000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (117, 1, 1, 233, 1, N'HD-2611-063', CAST(N'2026-11-27T13:54:51.3526188' AS DateTime2), CAST(N'2026-11-27T13:55:24.4892392' AS DateTime2), 1000.00, 25000.00, 200.00, 25800.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (118, 1, 1, 234, 2, N'HD-2611-064', CAST(N'2026-11-27T13:56:42.2329251' AS DateTime2), CAST(N'2026-11-27T13:57:01.2583257' AS DateTime2), 1000.00, 38000.00, 100.00, 38900.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (172, 1, 1, 299, NULL, N'LG01-299-0040', CAST(N'2026-11-28T00:40:06.2261480' AS DateTime2), CAST(N'2026-11-28T00:40:06.2261480' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (174, 1, 1, 167, NULL, N'LG02-167-0042', CAST(N'2026-11-28T00:42:26.4520600' AS DateTime2), CAST(N'2026-11-28T00:42:26.4520600' AS DateTime2), 0.00, 100000.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (186, 1, 1, 331, NULL, N'LG01-331-0107', CAST(N'2026-11-28T01:07:05.0375799' AS DateTime2), CAST(N'2026-11-28T01:07:05.0375799' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (187, 1, 1, 332, NULL, N'LG01-332-0151', CAST(N'2026-11-28T01:51:22.1248259' AS DateTime2), CAST(N'2026-11-28T01:51:22.1248259' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (188, 1, 1, 17, NULL, N'LG01-017-0151', CAST(N'2026-11-28T01:51:33.8708015' AS DateTime2), CAST(N'2026-11-28T01:51:33.8708015' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (275, 1, 1, 1, NULL, N'TU-281126145701', CAST(N'2026-11-28T14:57:01.1503531' AS DateTime2), CAST(N'2026-11-28T14:57:01.1503531' AS DateTime2), 0.00, 150000.00, 0.00, 150000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (276, 1, 1, 4, NULL, N'TU-281126150453', CAST(N'2026-11-28T15:04:53.3522437' AS DateTime2), CAST(N'2026-11-28T15:04:53.3522437' AS DateTime2), 0.00, 150000.00, 0.00, 150000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (515, 1, 1, 672, 2, N'HD-2612-072', CAST(N'2026-12-03T01:33:33.0857538' AS DateTime2), CAST(N'2026-12-03T01:34:55.0288217' AS DateTime2), 1000.00, 0.00, 100.00, 900.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (516, 1, 1, 3, 3, N'HD-2612-073', CAST(N'2026-12-03T01:35:01.6218125' AS DateTime2), CAST(N'2026-12-03T13:12:13.2110597' AS DateTime2), 685000.00, 0.00, 152750.00, 532250.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (522, 1, 1, 676, NULL, N'HD-2612-074', CAST(N'2026-12-04T12:36:42.6114905' AS DateTime2), CAST(N'2026-12-04T12:36:51.9029481' AS DateTime2), 1000.00, 0.00, 0.00, 1000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (523, 2, 1, 677, NULL, N'COC-0412-0165', CAST(N'2026-12-04T12:15:42.2278039' AS DateTime2), CAST(N'2026-12-04T12:37:42.2278039' AS DateTime2), 0.00, 0.00, 0.00, 50000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (524, 1, 1, 678, NULL, N'LG50-678-1238', CAST(N'2026-12-04T12:38:52.8536011' AS DateTime2), CAST(N'2026-12-04T12:38:52.8536011' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (525, 1, 1, 679, NULL, N'LG50-679-1239', CAST(N'2026-12-04T12:39:38.9315892' AS DateTime2), CAST(N'2026-12-04T12:39:38.9315892' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (526, 1, 1, 3, NULL, N'TU-041226124243', CAST(N'2026-12-04T12:42:43.0660521' AS DateTime2), CAST(N'2026-12-04T12:42:43.0660521' AS DateTime2), 0.00, 150000.00, 0.00, 150000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (527, 1, 1, 3, NULL, N'NAPVI-041226124459', CAST(N'2026-12-04T12:44:59.4282449' AS DateTime2), CAST(N'2026-12-04T12:44:59.4282449' AS DateTime2), 0.00, 20000.00, 0.00, 20000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (528, 1, 1, 3, NULL, N'NAPVI-041226124502', CAST(N'2026-12-04T12:45:02.2545133' AS DateTime2), CAST(N'2026-12-04T12:45:02.2545133' AS DateTime2), 0.00, 200000.00, 0.00, 200000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (529, 1, 1, 1, NULL, N'TU-041226124558', CAST(N'2026-12-04T12:45:58.8111309' AS DateTime2), CAST(N'2026-12-04T12:45:58.8111309' AS DateTime2), 0.00, 150000.00, 0.00, 150000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (530, 1, 1, 13, NULL, N'COC-TU-0412261246', CAST(N'2026-12-04T12:46:21.1657029' AS DateTime2), CAST(N'2026-12-04T12:46:21.1657029' AS DateTime2), 0.00, 0.00, 0.00, 100000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (531, 2, 1, 15, 2, N'HD-2612-083', CAST(N'2026-12-04T12:51:17.1727111' AS DateTime2), CAST(N'2026-12-04T12:51:41.4483022' AS DateTime2), 2000.00, 56000.00, 500.00, 57500.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (532, 1, 1, 22, NULL, N'HD-2612-084', CAST(N'2026-12-04T12:53:10.2001099' AS DateTime2), CAST(N'2026-12-04T13:29:55.9508602' AS DateTime2), 35000.00, 0.00, 5250.00, 29750.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (533, 1, 2, 3, NULL, N'HD-2612-085', CAST(N'2026-12-04T13:31:35.3530673' AS DateTime2), CAST(N'2026-12-04T13:34:45.0450118' AS DateTime2), 3000.00, 10000.00, 450.00, 12550.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (534, 2, 2, 680, NULL, N'HD-2612-086', CAST(N'2026-12-04T13:34:15.7387751' AS DateTime2), CAST(N'2026-12-04T13:34:47.3073255' AS DateTime2), 1000.00, 0.00, 0.00, 1000.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (535, 1, 2, 24, NULL, N'HD-2612-087', CAST(N'2026-12-04T13:35:41.9503275' AS DateTime2), CAST(N'2026-12-04T13:36:11.3716746' AS DateTime2), 1000.00, 0.00, 150.00, 850.00, N'Đã thanh toán')
+INSERT [dbo].[Invoices] ([Id], [BilliardTableId], [UserId], [CustomerId], [PromotionId], [InvoiceCode], [StartTime], [EndTime], [TableAmount], [ServiceAmount], [DiscountAmount], [TotalPayment], [Status]) VALUES (536, 1, 2, 675, NULL, N'HD-2612-088', CAST(N'2026-12-04T13:36:34.2357239' AS DateTime2), CAST(N'2026-12-04T13:36:36.6514755' AS DateTime2), 1000.00, 0.00, 0.00, 1000.00, N'Đã thanh toán')
+SET IDENTITY_INSERT [dbo].[Invoices] OFF
+GO
+SET IDENTITY_INSERT [dbo].[LockerRentals] ON
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (1, 1, 1, CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), CAST(N'2027-02-01T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (2, 3, 1, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2027-03-21T00:00:00.0000000' AS DateTime2), 200000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (3, 4, 2, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (4, 5, 3, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (5, 7, 4, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2027-01-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (6, 8, 5, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (7, 9, 6, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (8, 10, 7, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (9, 11, 8, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (10, 12, 9, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (11, 13, 10, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (12, 14, 11, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (13, 15, 12, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (14, 16, 13, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đã thanh lý (Mất cọc)')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (15, 17, 14, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (16, 18, 15, CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-21T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đang thuê')
+INSERT [dbo].[LockerRentals] ([Id], [LockerId], [CustomerId], [StartDate], [EndDate], [MonthlyRent], [Deposit], [Status]) VALUES (61, 2, 3, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), 150000.00, 100000.00, N'Đã thanh lý / Hoàn cọc')
+SET IDENTITY_INSERT [dbo].[LockerRentals] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Lockers] ON
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (1, N'TU-001', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (2, N'TU-003', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (3, N'TU-VIP-001', N'Phòng VIP Tầng 2', N'Đang thuê', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (4, N'TU-005', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (5, N'TU-007', N'Khu Tủ Tầng 2', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (6, N'TU-VIP-002', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (7, N'TU-002', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (8, N'TU-004', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (9, N'TU-006', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (10, N'TU-008', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (11, N'TU-009', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (12, N'TU-010', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (13, N'TU-011', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (14, N'TU-012', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (15, N'TU-013', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (16, N'TU-014', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (17, N'TU-015', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (18, N'TU-016', N'Khu Tủ Tầng 1', N'Đang thuê', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (19, N'TU-017', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (20, N'TU-018', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (21, N'TU-019', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (22, N'TU-020', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (23, N'TU-021', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (24, N'TU-022', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (25, N'TU-023', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (26, N'TU-024', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (27, N'TU-025', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (28, N'TU-026', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (29, N'TU-027', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (30, N'TU-028', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (31, N'TU-029', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (32, N'TU-030', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (33, N'TU-031', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (34, N'TU-032', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (35, N'TU-033', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (36, N'TU-034', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (37, N'TU-035', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (38, N'TU-036', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (39, N'TU-037', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (40, N'TU-038', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (41, N'TU-039', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (42, N'TU-040', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (43, N'TU-041', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (44, N'TU-042', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (45, N'TU-043', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (46, N'TU-044', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (47, N'TU-045', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (48, N'TU-046', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (49, N'TU-047', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (50, N'TU-048', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (51, N'TU-049', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (52, N'TU-050', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (53, N'TU-051', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (54, N'TU-052', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (55, N'TU-053', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (56, N'TU-054', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (57, N'TU-055', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (58, N'TU-056', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (59, N'TU-057', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (60, N'TU-058', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (61, N'TU-059', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (62, N'TU-060', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (63, N'TU-061', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (64, N'TU-062', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (65, N'TU-063', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (66, N'TU-064', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (67, N'TU-065', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (68, N'TU-066', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (69, N'TU-067', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (70, N'TU-068', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (71, N'TU-069', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (72, N'TU-070', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (73, N'TU-071', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (74, N'TU-072', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (75, N'TU-073', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (76, N'TU-074', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (77, N'TU-075', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (78, N'TU-076', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (79, N'TU-077', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (80, N'TU-078', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (81, N'TU-079', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (82, N'TU-080', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (83, N'TU-081', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (84, N'TU-082', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (85, N'TU-083', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (86, N'TU-084', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (87, N'TU-085', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (88, N'TU-086', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (89, N'TU-087', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (90, N'TU-088', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (91, N'TU-089', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (92, N'TU-090', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (93, N'TU-091', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (94, N'TU-092', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (95, N'TU-093', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (96, N'TU-094', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (97, N'TU-095', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (98, N'TU-096', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (99, N'TU-097', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (100, N'TU-098', N'Khu Tủ Tầng 1', N'Trống', 150000.00)
+GO
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (101, N'TU-099', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (102, N'TU-100', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (103, N'TU-101', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (104, N'TU-102', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (105, N'TU-103', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (106, N'TU-104', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (107, N'TU-105', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (108, N'TU-106', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (109, N'TU-107', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (110, N'TU-108', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (111, N'TU-109', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (112, N'TU-110', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (113, N'TU-111', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (114, N'TU-112', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (115, N'TU-113', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (116, N'TU-114', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (117, N'TU-115', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (118, N'TU-116', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (119, N'TU-117', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (120, N'TU-118', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (121, N'TU-119', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (122, N'TU-120', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (123, N'TU-121', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (124, N'TU-122', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (125, N'TU-123', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (126, N'TU-124', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (127, N'TU-125', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (128, N'TU-126', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (129, N'TU-127', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (130, N'TU-128', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (131, N'TU-129', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (132, N'TU-130', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (133, N'TU-131', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (134, N'TU-132', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (135, N'TU-133', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (136, N'TU-134', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (137, N'TU-135', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (138, N'TU-136', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (139, N'TU-137', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (140, N'TU-138', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (141, N'TU-139', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (142, N'TU-140', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (143, N'TU-141', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (144, N'TU-142', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (145, N'TU-143', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (146, N'TU-144', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (147, N'TU-145', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (148, N'TU-146', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (149, N'TU-147', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (150, N'TU-148', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (151, N'TU-149', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (152, N'TU-150', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (153, N'TU-151', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (154, N'TU-152', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (155, N'TU-153', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (156, N'TU-154', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (157, N'TU-155', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (158, N'TU-156', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (159, N'TU-157', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (160, N'TU-158', N'Khu Tủ Tầng 2', N'Trống', 150000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (161, N'TU-VIP-003', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (162, N'TU-VIP-004', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (163, N'TU-VIP-005', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (164, N'TU-VIP-006', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (165, N'TU-VIP-007', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (166, N'TU-VIP-008', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (167, N'TU-VIP-009', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (168, N'TU-VIP-010', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (169, N'TU-VIP-011', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (170, N'TU-VIP-012', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (171, N'TU-VIP-013', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (172, N'TU-VIP-014', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (173, N'TU-VIP-015', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (174, N'TU-VIP-016', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (175, N'TU-VIP-017', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (176, N'TU-VIP-018', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (177, N'TU-VIP-019', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (178, N'TU-VIP-020', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (179, N'TU-VIP-021', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (180, N'TU-VIP-022', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (181, N'TU-VIP-023', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (182, N'TU-VIP-024', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (183, N'TU-VIP-025', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (184, N'TU-VIP-026', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (185, N'TU-VIP-027', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (186, N'TU-VIP-028', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (187, N'TU-VIP-029', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (188, N'TU-VIP-030', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (189, N'TU-VIP-031', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (190, N'TU-VIP-032', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (191, N'TU-VIP-033', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (192, N'TU-VIP-034', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (193, N'TU-VIP-035', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (194, N'TU-VIP-036', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (195, N'TU-VIP-037', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (196, N'TU-VIP-038', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (197, N'TU-VIP-039', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (198, N'TU-VIP-040', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (199, N'TU-VIP-041', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+INSERT [dbo].[Lockers] ([Id], [LockerNumber], [Area], [Status], [MonthlyRent]) VALUES (200, N'TU-VIP-042', N'Phòng VIP Tầng 2', N'Trống', 200000.00)
+SET IDENTITY_INSERT [dbo].[Lockers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Matches] ON
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (46, 2, 5, N'Solo BO3 - Trận #1', 1, 161, 1, 2, 161, CAST(N'2026-11-26T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (47, 2, 12, N'Solo BO3 - Trận #2', 2, 162, 0, 2, 162, CAST(N'2026-11-26T16:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (48, 2, 19, N'Solo BO3 - Trận #3', 3, 163, 0, 2, 163, CAST(N'2026-11-26T17:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (49, 2, 20, N'Solo BO3 - Trận #4', 167, 161, 0, 2, 161, CAST(N'2026-11-26T18:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (303, 1, 1, N'Vòng Loại - Trận 1', 3, 167, 1, 0, 3, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (304, 1, 2, N'Vòng Loại - Trận 2', 15, 12, 1, 0, 15, CAST(N'2026-12-01T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (305, 1, 3, N'Vòng Loại - Trận 3', 16, 13, 1, 0, 16, CAST(N'2026-12-01T16:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (306, 1, 4, N'Vòng Loại - Trận 4', 17, 168, 1, 0, 17, CAST(N'2026-12-01T17:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (307, 1, 6, N'Vòng Loại - Trận 5', 7, 2, 0, 1, 2, CAST(N'2026-12-01T18:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (308, 1, 7, N'Vòng Loại - Trận 6', 4, 11, 1, 0, 4, CAST(N'2026-12-01T19:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (309, 1, 8, N'Vòng Loại - Trận 7', 1, 10, 1, 0, 1, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (310, 1, 9, N'Vòng Loại - Trận 8', 14, 9, 1, 0, 14, CAST(N'2026-12-01T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (311, 1, 10, N'Vòng Loại - Trận 9', 8, 332, 1, 0, 8, CAST(N'2026-12-01T16:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (312, 1, 11, N'Vòng Loại - Trận 10', 5, 331, 0, 1, 331, CAST(N'2026-12-01T17:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (313, 1, 1, N'Vòng Loại - Trận 11', 6, 299, 1, 0, 6, CAST(N'2026-12-01T18:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (322, 1, 1, N'Vòng 1/8 1', 15, 2, 2, 0, 15, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (323, 1, 2, N'Vòng 1/8 2', 16, 331, 0, 2, 331, CAST(N'2026-12-01T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (324, 1, 3, N'Vòng 1/8 3', 17, 6, 2, 0, 17, CAST(N'2026-12-01T16:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (325, 1, 4, N'Vòng 1/8 4', 4, 8, 1, 2, 8, CAST(N'2026-12-01T17:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (326, 1, 6, N'Vòng 1/8 5', 1, 14, 2, 0, 1, CAST(N'2026-12-01T18:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (327, 1, 1, N'Vòng 1/8 - Miễn đấu (BYE)', 3, 0, 2, 0, 3, CAST(N'2026-12-01T19:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (471, 1, 1, N'Tứ Kết 1', 15, 8, 0, 2, 8, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (472, 1, 2, N'Tứ Kết 2', 17, 331, 2, 1, 17, CAST(N'2026-12-01T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (473, 1, 3, N'Tứ Kết 3', 1, 3, 2, 0, 1, CAST(N'2026-12-01T16:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (474, 1, 1, N'Bán Kết 1', 17, 8, 0, 2, 8, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (475, 1, 1, N'Bán Kết - Miễn đấu (BYE)', 1, 0, 2, 0, 1, CAST(N'2026-12-01T15:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (476, 1, 1, N'Chung Kết', 1, 8, 3, 1, 1, CAST(N'2026-12-01T14:00:00.0000000' AS DateTime2), N'Đã kết thúc')
+INSERT [dbo].[Matches] ([Id], [TournamentId], [BilliardTableId], [RoundName], [Player1Id], [Player2Id], [ScorePlayer1], [ScorePlayer2], [WinnerId], [MatchTime], [Status]) VALUES (1470, 50, 1, N'Vòng Loại - Trận 1', 678, 679, 0, 0, NULL, CAST(N'2026-10-30T14:00:00.0000000' AS DateTime2), N'Chưa đấu')
+SET IDENTITY_INSERT [dbo].[Matches] OFF
+GO
+SET IDENTITY_INSERT [dbo].[MembershipTiers] ON
+INSERT [dbo].[MembershipTiers] ([Id], [Name], [MinPoints], [DiscountRate], [Description]) VALUES (1, N'Hội viên Đồng', 0, 0.00, N'Hạng tiêu chuẩn khi mới đăng ký')
+INSERT [dbo].[MembershipTiers] ([Id], [Name], [MinPoints], [DiscountRate], [Description]) VALUES (2, N'Hội viên Bạc', 100, 5.00, N'Tích lũy từ 100 điểm, giảm 5% giờ chơi')
+INSERT [dbo].[MembershipTiers] ([Id], [Name], [MinPoints], [DiscountRate], [Description]) VALUES (3, N'Hội viên Vàng', 500, 10.00, N'Tích lũy từ 500 điểm, giảm 10% giờ chơi')
+INSERT [dbo].[MembershipTiers] ([Id], [Name], [MinPoints], [DiscountRate], [Description]) VALUES (4, N'Hội viên Kim Cương', 1000, 15.00, N'VIP đặc quyền, giảm 15% tổng bill')
+SET IDENTITY_INSERT [dbo].[MembershipTiers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[PaymentMethods] ON
+INSERT [dbo].[PaymentMethods] ([Id], [Name], [IsActive]) VALUES (1, N'Tiền mặt (Cash)', 1)
+INSERT [dbo].[PaymentMethods] ([Id], [Name], [IsActive]) VALUES (2, N'Chuyển khoản VietQR', 1)
+INSERT [dbo].[PaymentMethods] ([Id], [Name], [IsActive]) VALUES (3, N'Quẹt thẻ POS', 1)
+INSERT [dbo].[PaymentMethods] ([Id], [Name], [IsActive]) VALUES (4, N'Ví thành viên (Wallet)', 1)
+SET IDENTITY_INSERT [dbo].[PaymentMethods] OFF
+GO
+SET IDENTITY_INSERT [dbo].[PaymentVouchers] ON
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (1, 1, 1, N'PC-2611-001', 4500000.00, CAST(N'2026-11-11T22:52:45.7735439' AS DateTime2), N'Thanh toán tiền điện tháng 10 CLB', N'Chuyển khoản EVN', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (2, 2, 1, N'PC-2611-002', 680000.00, CAST(N'2026-11-13T10:00:00.0000000' AS DateTime2), N'Thanh toán hóa đơn nước sinh hoạt CLB tháng 11', N'Chuyển khoản định kỳ', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (3, 3, 1, N'PC-2611-003', 1250000.00, CAST(N'2026-11-15T10:00:00.0000000' AS DateTime2), N'Bảo trì đèn LED & thay nỉ góc Bàn 04, Bàn 09', N'Thợ kỹ thuật Hùng Bida', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (4, 1, 1, N'PC-2611-004', 420000.00, CAST(N'2026-11-18T10:00:00.0000000' AS DateTime2), N'Mua đá viên tinh khiết & vật tư vệ sinh quầy Bar', N'Chi tiền mặt két ca sáng', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (5, 3, 1, N'PC-BT-11262111', 500000.00, CAST(N'2026-11-26T21:11:23.3922448' AS DateTime2), N'Bảo trì Bàn 01 (Lỗ Pool): Test', N'', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (6, 3, 1, N'PC-BT-11262146', 500000.00, CAST(N'2026-11-26T21:46:22.8714974' AS DateTime2), N'Bảo trì Bàn 01 (Lỗ Pool): fgdgg', N'', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (7, 3, 1, N'PC-BT-11262213', 500000.00, CAST(N'2026-11-26T22:13:05.9121061' AS DateTime2), N'Bảo trì Bàn 01 (Lỗ Pool): fdhgh', N'', NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (9, 1, 1, N'PC-2611-022334', 2500000.00, CAST(N'2026-11-27T02:23:34.1925601' AS DateTime2), N'tiền điện', NULL, NULL)
+INSERT [dbo].[PaymentVouchers] ([Id], [ExpenseTypeId], [UserId], [Code], [Amount], [CreatedAt], [ExpensePurpose], [Notes], [ReceiptImageUrl]) VALUES (17, 7, 1, N'PC-L2611-02', 776500.00, CAST(N'2026-11-27T13:20:03.9724770' AS DateTime2), N'Chi lương T11/2026 cho Lê Nhật Đăng (7.90h)', N'Bậc lương 35,000đ/h, Phụ cấp 300,000đ, Thưởng 200,000đ, Phạt 0đ', NULL)
+SET IDENTITY_INSERT [dbo].[PaymentVouchers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Payrolls] ON
+INSERT [dbo].[Payrolls] ([Id], [UserId], [SalaryMonth], [SalaryYear], [TotalHours], [BaseSalary], [Allowance], [Bonus], [Penalty], [NetSalary]) VALUES (1, 3, 10, 2026, 208.00, 5824000.00, 500000.00, 300000.00, 0.00, 6624000.00)
+INSERT [dbo].[Payrolls] ([Id], [UserId], [SalaryMonth], [SalaryYear], [TotalHours], [BaseSalary], [Allowance], [Bonus], [Penalty], [NetSalary]) VALUES (2, 2, 10, 2026, 200.00, 5000000.00, 400000.00, 200000.00, 50000.00, 5550000.00)
+INSERT [dbo].[Payrolls] ([Id], [UserId], [SalaryMonth], [SalaryYear], [TotalHours], [BaseSalary], [Allowance], [Bonus], [Penalty], [NetSalary]) VALUES (6, 2, 11, 2026, 7.90, 276500.00, 300000.00, 200000.00, 0.00, 776500.00)
+SET IDENTITY_INSERT [dbo].[Payrolls] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Permissions] ON
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (1, N'VIEW_REPORTS', N'Xem báo cáo doanh thu, chi phí & lợi nhuận', N'REPORTS')
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (2, N'POS_SALES', N'Mở bàn, gọi món F&B & chuyển bàn (Order POS)', N'POS')
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (3, N'CANCEL_INVOICE', N'Hủy hóa đơn đã thanh toán & hoàn tồn kho', N'POS')
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (4, N'STOCK_IMPORT', N'Lập và phê duyệt phiếu nhập hàng', N'INVENTORY')
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (5, N'HR_MANAGEMENT', N'Xếp ca và tính lương nhân viên', N'HR')
+INSERT [dbo].[Permissions] ([Id], [Code], [Name], [Module]) VALUES (6, N'POS_CASHIER', N'Cầm két POS, Mở/Kết ca, Thu/Chi két & Thanh toán (Checkout)', N'POS')
+SET IDENTITY_INSERT [dbo].[Permissions] OFF
+GO
+SET IDENTITY_INSERT [dbo].[PointTransactions] ON
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (1, 1, N'EARN', 50, CAST(N'2026-11-11T22:52:45.7409791' AS DateTime2), N'Tích điểm từ hóa đơn HD-0001')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (2, 1, N'REDEEM', 100, CAST(N'2026-11-11T22:52:45.7410101' AS DateTime2), N'Đổi 1 giờ chơi bida miễn phí')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (6, 7, N'EARN', 18, CAST(N'2026-11-26T18:00:14.8240977' AS DateTime2), N'Tích +18 điểm từ POS (HD-2611-021)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (7, 1, N'EARN', 26, CAST(N'2026-11-26T19:43:00.1883996' AS DateTime2), N'Tích +26 điểm từ POS (HD-2611-019)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (8, 4, N'EARN', 30, CAST(N'2026-11-26T19:43:01.6445022' AS DateTime2), N'Tích +30 điểm từ POS (HD-2611-020)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (9, 10, N'EARN', 26, CAST(N'2026-11-26T19:43:03.8062890' AS DateTime2), N'Tích +26 điểm từ POS (HD-2611-022)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (10, 13, N'EARN', 34, CAST(N'2026-11-26T19:43:05.8578297' AS DateTime2), N'Tích +34 điểm từ POS (HD-2611-023)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (11, 16, N'EARN', 28, CAST(N'2026-11-26T19:43:07.8489385' AS DateTime2), N'Tích +28 điểm từ POS (HD-2611-024)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (12, 19, N'EARN', 43, CAST(N'2026-11-26T21:07:32.8361016' AS DateTime2), N'Tích +43 điểm từ POS (HD-2611-025)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (13, 167, N'EARN', 27, CAST(N'2026-11-27T01:20:27.3003516' AS DateTime2), N'Tích +27 điểm từ POS (HD-2611-059)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (14, 25, N'EARN', 83, CAST(N'2026-11-27T01:20:29.9580050' AS DateTime2), N'Tích +83 điểm từ POS (HD-2611-027)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (15, 28, N'EARN', 72, CAST(N'2026-11-27T01:20:31.2978686' AS DateTime2), N'Tích +72 điểm từ POS (HD-2611-028)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (16, 31, N'EARN', 73, CAST(N'2026-11-27T01:20:33.2311957' AS DateTime2), N'Tích +73 điểm từ POS (HD-2611-029)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (17, 34, N'EARN', 78, CAST(N'2026-11-27T01:20:34.6383789' AS DateTime2), N'Tích +78 điểm từ POS (HD-2611-030)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (18, 22, N'EARN', 110, CAST(N'2026-11-27T01:20:36.5265415' AS DateTime2), N'Tích +110 điểm từ POS (HD-2611-026)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (19, 3, N'EARN', 4009, CAST(N'2026-11-27T01:20:37.8149622' AS DateTime2), N'Tích +4009 điểm từ POS (HD-2611-002)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (20, 1, N'EARN', 50, CAST(N'2026-11-27T01:20:39.4684810' AS DateTime2), N'Tích +50 điểm từ POS (HD-2611-048)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (171, 3, N'REDEEM', 50, CAST(N'2026-11-28T16:35:00.0284717' AS DateTime2), N'gặp đào ngọc giang')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (295, 3, N'EARN', 53, CAST(N'2026-12-03T13:12:13.2110597' AS DateTime2), N'Tích +53 điểm từ POS (HD-2612-073)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (296, 672, N'EARN', 20, CAST(N'2026-12-04T12:41:36.7860282' AS DateTime2), N'Tặng +20 điểm chào mừng nâng cấp từ KHL_0301333394 lên Hội viên VIPBRZ_74 (SĐT 0237585637)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (297, 3, N'REDEEM', 1000, CAST(N'2026-12-04T12:45:26.0533969' AS DateTime2), N'Đổi 1,000đ -> Cộng +500,000đ vào số dư Ví thành viên (+500,000đ vào Ví)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (298, 15, N'EARN', 5, CAST(N'2026-12-04T12:51:41.4483022' AS DateTime2), N'Tích +5 điểm từ POS (HD-2612-083)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (299, 22, N'EARN', 2, CAST(N'2026-12-04T13:29:55.9508602' AS DateTime2), N'Tích +2 điểm từ POS (HD-2612-084)')
+INSERT [dbo].[PointTransactions] ([Id], [CustomerId], [TransactionType], [Points], [CreatedAt], [Notes]) VALUES (300, 3, N'EARN', 1, CAST(N'2026-12-04T13:34:45.0450118' AS DateTime2), N'Tích +1 điểm từ POS (HD-2612-085)')
+SET IDENTITY_INSERT [dbo].[PointTransactions] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Promotions] ON
+INSERT [dbo].[Promotions] ([Id], [Code], [Name], [DiscountPercent], [DiscountAmount], [StartDate], [EndDate]) VALUES (1, N'OPENING_20', N'Khuyến mãi Khai trương Giảm 20% Giờ chơi', 20.00, 0.00, CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-31T00:00:00.0000000' AS DateTime2))
+INSERT [dbo].[Promotions] ([Id], [Code], [Name], [DiscountPercent], [DiscountAmount], [StartDate], [EndDate]) VALUES (2, N'HAPPY_HOUR', N'Giờ Vàng Giảm Giá Buổi Sáng', 10.00, 0.00, CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-31T00:00:00.0000000' AS DateTime2))
+INSERT [dbo].[Promotions] ([Id], [Code], [Name], [DiscountPercent], [DiscountAmount], [StartDate], [EndDate]) VALUES (3, N'VOUCHER_50K', N'Giảm 50K cho hóa đơn trên 300K', 0.00, 50000.00, CAST(N'2026-11-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-31T00:00:00.0000000' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[Promotions] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Reservations] ON
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (1, 2, 3, CAST(N'2026-11-10T19:30:00.0000000' AS DateTime2), 4, 100000.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (2, 1, 20, CAST(N'2026-11-26T19:30:00.0000000' AS DateTime2), 4, 100000.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (4, 167, 2, CAST(N'2026-11-26T22:15:00.0000000' AS DateTime2), 4, 0.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (5, 167, 3, CAST(N'2026-11-26T22:22:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (8, 170, 3, CAST(N'2026-11-26T22:17:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (9, 174, 3, CAST(N'2026-11-26T22:19:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (11, 176, 3, CAST(N'2026-11-26T22:43:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (12, 177, 3, CAST(N'2026-11-26T22:43:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (40, 167, 1, CAST(N'2026-11-27T03:55:18.2413645' AS DateTime2), 2, 50000.00, N'Quá giờ (Mất cọc)')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (85, 333, 19, CAST(N'2026-11-28T02:12:00.0000000' AS DateTime2), 2, 0.00, N'Hủy (Chưa cọc)')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (163, 675, 1, CAST(N'2026-12-05T20:55:00.0000000' AS DateTime2), 4, 50000.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (164, 676, 1, CAST(N'2026-12-04T13:34:00.0000000' AS DateTime2), 4, 50000.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (165, 677, 2, CAST(N'2026-12-04T12:15:42.2278039' AS DateTime2), 2, 50000.00, N'Quá giờ (Mất cọc)')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (166, 2, 2, CAST(N'2026-12-04T13:56:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (167, 2, 2, CAST(N'2026-12-04T13:57:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (168, 680, 2, CAST(N'2026-12-04T19:08:00.0000000' AS DateTime2), 2, 50000.00, N'Đã nhận bàn')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (169, 681, 3, CAST(N'2026-12-04T17:00:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (170, 682, 2, CAST(N'2026-12-04T13:38:17.3583014' AS DateTime2), 2, 0.00, N'Quá giờ (Hủy)')
+INSERT [dbo].[Reservations] ([Id], [CustomerId], [BilliardTableId], [ArrivalTime], [GuestCount], [Deposit], [Status]) VALUES (171, 683, 2, CAST(N'2026-12-04T15:30:00.0000000' AS DateTime2), 2, 0.00, N'Đã hủy')
+SET IDENTITY_INSERT [dbo].[Reservations] OFF
+GO
+SET IDENTITY_INSERT [dbo].[RolePermissions] ON
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (1, 1, 1)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (2, 1, 2)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (3, 1, 3)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (4, 1, 4)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (5, 1, 5)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (19, 2, 2)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (20, 2, 4)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (21, 3, 2)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (22, 2, 5)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (23, 1, 6)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (24, 2, 6)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (25, 3, 6)
+INSERT [dbo].[RolePermissions] ([Id], [RoleId], [PermissionId]) VALUES (54, 4, 2)
+SET IDENTITY_INSERT [dbo].[RolePermissions] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Roles] ON
+INSERT [dbo].[Roles] ([Id], [Name], [Description]) VALUES (1, N'Admin', N'Quản trị viên toàn quyền hệ thống')
+INSERT [dbo].[Roles] ([Id], [Name], [Description]) VALUES (2, N'Manager', N'Quản lý điều hành cơ sở CLB Bida')
+INSERT [dbo].[Roles] ([Id], [Name], [Description]) VALUES (3, N'Cashier', N'Nhân viên thu ngân bán hàng POS')
+INSERT [dbo].[Roles] ([Id], [Name], [Description]) VALUES (4, N'Waiter', N'Nhân viên phục vụ xếp bi, chạy bàn')
+SET IDENTITY_INSERT [dbo].[Roles] OFF
+GO
+SET IDENTITY_INSERT [dbo].[ServiceItems] ON
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (1, 1, N'SP_CF_MUOI', N'Cà Phê Muối Đặc Sản', N'Ly', 28000.00, N'images/fnb/fnb-1-caphe-muoi.png', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (2, 1, N'SP_TRA_DAO', N'Trà Đào Cam Sả', N'Ly', 32000.00, N'images/fnb/fnb-2-tra-dao.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (3, 1, N'SP_REDBULL', N'RedBull Thái Ướp Lạnh', N'Lon', 22000.00, N'images/fnb/fnb-3-redbull.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (4, 1, N'SP_TRA_MC', N'Trà Mãng Cầu Tươi', N'Ly', 32000.00, N'images/fnb/fnb-8-tra-mang-cau.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (5, 1, N'SP_C2', N'Trà Xanh C2 Hương Chanh', N'Chai', 15000.00, N'images/fnb/fnb-13-tra-xanh-c2.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (6, 1, N'SP_SUOI', N'Nước Khoáng Aquafina 500ml', N'Chai', 10000.00, N'images/fnb/fnb-14-aquafina.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (7, 2, N'SP_MI_TRUNG', N'Mì Trứng Xúc Xích Bò', N'Tô', 35000.00, N'images/fnb/fnb-4-mi-xuc-xich.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (8, 2, N'SP_BANH_MI', N'Bánh Mì Chảo Đặc Biệt', N'Phần', 38000.00, N'images/fnb/fnb-5-banh-mi-chao.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (9, 2, N'SP_COM_CHIEN', N'Cơm Chiên Bò Dưa Chua', N'Dĩa', 45000.00, N'images/fnb/fnb-6-com-chien.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (10, 2, N'SP_KHOAI_TAY', N'Khoai Tây Lắc Phô Mai', N'Dĩa', 30000.00, N'images/fnb/fnb-7-khoai-tay-lac.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (11, 2, N'SP_KHO_BO', N'Khô Bò Vắt Chanh Ớt', N'Dĩa', 40000.00, N'images/fnb/fnb-10-kho-bo.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (12, 3, N'SP_HEINEKEN', N'Heineken Silver Ướp Lạnh', N'Lon', 28000.00, N'images/fnb/fnb-9-heineken.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (13, 3, N'SP_TIGER', N'Bia Tiger Bạc 330ml', N'Lon', 25000.00, N'images/fnb/fnb-12-tiger-bac.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (14, 3, N'SP_CORONA', N'Bia Corona Extra Chai', N'Chai', 38000.00, N'images/fnb/fnb-11-corona-extra.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (15, 4, N'SP_CO_FURY', N'Cơ Bida Fury Carbon Pro', N'Cây', 2850000.00, N'images/shop/shop-1-co-fury.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (16, 4, N'SP_CO_AILEEX', N'Cơ Bida Lỗ Aileex Carbon', N'Cây', 1650000.00, N'images/shop/shop-9-co-aileex-carbon.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (17, 4, N'SP_KHUC_NOI', N'Khúc Nối Cơ Carbon Extension', N'Cây', 220000.00, N'images/shop/shop-5-khuc-noi.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (18, 4, N'SP_GANG_TAY', N'Găng Tay Bolt Co Giãn', N'Cái', 65000.00, N'images/shop/shop-2-gang-tay.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (19, 4, N'SP_LO_MASTER', N'Lơ Bida Master USA (Hộp)', N'Hộp', 40000.00, N'images/shop/shop-3-lo-master.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (20, 4, N'SP_BAO_DA', N'Bao Da Đựng Cơ 1 Gốc 2 Ngọn', N'Bao', 350000.00, N'images/shop/shop-4-bao-da.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (21, 4, N'SP_DAU_TAY', N'Đầu Tẩy Kamui Nhật Bản', N'Hộp', 180000.00, N'images/shop/shop-6-dau-tay-kamui.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (22, 4, N'SP_KHAN_LAU', N'Khăn Lau Cơ Chuyên Dụng', N'Cái', 30000.00, N'images/shop/shop-7-khan-lau.jpg', 1)
+INSERT [dbo].[ServiceItems] ([Id], [CategoryId], [Code], [Name], [Unit], [UnitPrice], [Image], [IsActive]) VALUES (23, 4, N'SP_BIT_REN', N'Nắp Bịt Ren Bảo Vệ Khớp Nối', N'Bộ', 80000.00, N'images/shop/shop-8-bit-ren.jpg', 1)
+SET IDENTITY_INSERT [dbo].[ServiceItems] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Shifts] ON
+INSERT [dbo].[Shifts] ([Id], [Name], [StartTime], [EndTime], [HourlyRate]) VALUES (1, N'Ca Sáng', CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 25000.00)
+INSERT [dbo].[Shifts] ([Id], [Name], [StartTime], [EndTime], [HourlyRate]) VALUES (2, N'Ca Tối', CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 28000.00)
+SET IDENTITY_INSERT [dbo].[Shifts] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Suppliers] ON
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (1, N'Công ty TNHH Nước Giải Khát Suntory PepsiCo', N'02838234567', N'Quận 1, TP. Hồ Chí Minh')
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (2, N'Đại lý Phân Phối Bia Nước Ngọt Minh Châu', N'0903112233', N'Đống Đa, Hà Nội')
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (3, N'Xưởng Phụ Kiện & Thiết Bị Bida Thịnh Kent', N'0988776655', N'Bình Thạnh, TP. Hồ Chí Minh')
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (4, N'Công ty TNHH Heineken Việt Nam - CN Đồng Nai', N'02513889900', N'KCN Biên Hòa 2, Đồng Nai')
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (5, N'Tổng Kho Nguyên Liệu F&B & Thực Phẩm Miền Nam', N'0909665544', N'TP. Thủ Đức, TP. Hồ Chí Minh')
+INSERT [dbo].[Suppliers] ([Id], [Name], [PhoneNumber], [Address]) VALUES (7, N'Công ty TNHH Đa Năng và Toàn Năng Đào Ngọc Giang', N'0347987360', N'Đường đinh quang ân, phường Phước Tân')
+SET IDENTITY_INSERT [dbo].[Suppliers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TableAreas] ON
+INSERT [dbo].[TableAreas] ([Id], [Code], [Name]) VALUES (1, N'FLOOR_1', N'Tầng 1 - Khu Bàn Lỗ Tiêu Chuẩn')
+INSERT [dbo].[TableAreas] ([Id], [Code], [Name]) VALUES (2, N'FLOOR_2', N'Tầng 2 - Khu Bida Phăng Carom')
+INSERT [dbo].[TableAreas] ([Id], [Code], [Name]) VALUES (3, N'VIP_ROOM', N'Phòng VIP 3 Băng Máy Lạnh Cao Cấp')
+SET IDENTITY_INSERT [dbo].[TableAreas] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TableEquipments] ON
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (1, 1, N'Bộ bi bida lỗ Aramith Pro Cup', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (2, 1, N'Đèn chiếu sáng 3 chao LED', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (3, 1, N'Tam giác xếp bi gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (4, 2, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (5, 3, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (6, 4, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (7, 5, N'Bộ bi Aramith 3C Pro Cup + Đèn LED chao đôi + Băng sưởi nhiệt', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (8, 6, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (9, 7, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (10, 8, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (11, 9, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (12, 10, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (13, 11, N'Bộ bi Pool Aramith Pro Cup + Đèn LED 3 chao + Tam giác gỗ sồi', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (14, 12, N'Bộ bi Aramith 3C Pro Cup + Đèn LED chao đôi + Băng sưởi nhiệt', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (15, 13, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (16, 14, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (17, 15, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (18, 16, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (19, 17, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (20, 18, N'Bộ bi Carom Aramith Super Pro + Đèn LED chống lóa 3 chao', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (21, 19, N'Bộ bi Aramith 3C Pro Cup + Đèn LED chao đôi + Băng sưởi nhiệt', 1, N'Hoạt động tốt')
+INSERT [dbo].[TableEquipments] ([Id], [BilliardTableId], [Name], [Quantity], [Status]) VALUES (22, 20, N'Bộ bi Aramith 3C Pro Cup + Đèn LED chao đôi + Băng sưởi nhiệt', 1, N'Hoạt động tốt')
+SET IDENTITY_INSERT [dbo].[TableEquipments] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TableMaintenances] ON
+INSERT [dbo].[TableMaintenances] ([Id], [BilliardTableId], [MaintenanceType], [Cost], [MaintenanceDate], [PerformedBy], [Notes]) VALUES (1, 1, N'Thay vải nỉ mặt bàn Simonis 860', 1800000.00, CAST(N'2026-10-15T00:00:00.0000000' AS DateTime2), N'Thợ Hùng Bida', N'Nỉ cao cấp thi đấu')
+INSERT [dbo].[TableMaintenances] ([Id], [BilliardTableId], [MaintenanceType], [Cost], [MaintenanceDate], [PerformedBy], [Notes]) VALUES (2, 1, N'Test', 500000.00, CAST(N'2026-11-26T21:11:23.3486121' AS DateTime2), N'Đội kỹ thuật CLB', N'')
+INSERT [dbo].[TableMaintenances] ([Id], [BilliardTableId], [MaintenanceType], [Cost], [MaintenanceDate], [PerformedBy], [Notes]) VALUES (3, 1, N'fgdgg', 500000.00, CAST(N'2026-11-26T21:46:22.8544237' AS DateTime2), N'Đội kỹ thuật CLB', N'')
+INSERT [dbo].[TableMaintenances] ([Id], [BilliardTableId], [MaintenanceType], [Cost], [MaintenanceDate], [PerformedBy], [Notes]) VALUES (5, 1, N'fdhgh', 500000.00, CAST(N'2026-11-26T22:13:05.9016058' AS DateTime2), N'Đội kỹ thuật CLB', N'')
+SET IDENTITY_INSERT [dbo].[TableMaintenances] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TableTransfers] ON
+INSERT [dbo].[TableTransfers] ([Id], [InvoiceId], [FromTableId], [ToTableId], [TransferTime], [Notes]) VALUES (1, 1, 1, 5, CAST(N'2026-11-10T13:45:00.0000000' AS DateTime2), N'Khách đổi từ Bàn Lỗ 01 sang Bàn VIP 3 Băng')
+INSERT [dbo].[TableTransfers] ([Id], [InvoiceId], [FromTableId], [ToTableId], [TransferTime], [Notes]) VALUES (2, 31, 19, 1, CAST(N'2026-11-26T19:43:19.5698755' AS DateTime2), N'Chuyển từ Bàn 19 (VIP 3 Băng) sang Bàn 01 (Lỗ Pool) (tiền giờ bàn cũ bảo lưu: 589,000đ)')
+INSERT [dbo].[TableTransfers] ([Id], [InvoiceId], [FromTableId], [ToTableId], [TransferTime], [Notes]) VALUES (3, 531, 1, 2, CAST(N'2026-12-04T12:51:17.1727111' AS DateTime2), N'Chuyển từ Bàn 01 (Lỗ Pool) sang Bàn 02 (Lỗ Pool) (tiền giờ bàn cũ bảo lưu: 1,000đ)')
+SET IDENTITY_INSERT [dbo].[TableTransfers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TableTypes] ON
+INSERT [dbo].[TableTypes] ([Id], [Name], [BasePrice]) VALUES (1, N'Bàn Pool 9-Ball (Bida Lỗ)', 59000.00)
+INSERT [dbo].[TableTypes] ([Id], [Name], [BasePrice]) VALUES (2, N'Bàn Carom (Bida Phăng)', 65000.00)
+INSERT [dbo].[TableTypes] ([Id], [Name], [BasePrice]) VALUES (3, N'Phòng VIP 3 Băng Đẳng Cấp', 119000.00)
+INSERT [dbo].[TableTypes] ([Id], [Name], [BasePrice]) VALUES (4, N'Snooker Quốc Tế', 100000.00)
+SET IDENTITY_INSERT [dbo].[TableTypes] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Timekeepings] ON
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (1, 3, CAST(N'2026-11-10T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-10T07:55:00.0000000' AS DateTime2), CAST(N'2026-11-10T16:05:00.0000000' AS DateTime2), 8.00, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (2, 2, CAST(N'2026-11-10T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-10T08:05:00.0000000' AS DateTime2), CAST(N'2026-11-10T16:00:00.0000000' AS DateTime2), 7.90, 5, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (3, 3, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-27T13:12:01.2511959' AS DateTime2), CAST(N'2026-11-28T21:46:30.4029102' AS DateTime2), 32.57, 312, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (4, 7, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-27T13:14:27.4002927' AS DateTime2), CAST(N'2026-11-28T21:46:30.0848303' AS DateTime2), 32.53, 314, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (5, 8, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-27T13:14:30.8298303' AS DateTime2), CAST(N'2026-11-28T21:46:29.6995717' AS DateTime2), 32.53, 314, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (6, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-27T13:14:43.5109584' AS DateTime2), CAST(N'2026-11-28T21:46:24.2857305' AS DateTime2), 32.53, 314, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (40, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-29T01:35:18.1971329' AS DateTime2), CAST(N'2026-11-29T02:45:47.2492778' AS DateTime2), 1.17, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (86, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-29T02:55:27.6512689' AS DateTime2), CAST(N'2026-11-29T04:44:52.6086178' AS DateTime2), 1.82, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (107, 1, CAST(N'2026-12-02T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-02T17:45:03.1842659' AS DateTime2), CAST(N'2026-12-02T17:45:56.2883506' AS DateTime2), 0.01, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (108, 1, CAST(N'2026-12-03T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-03T01:33:08.4348337' AS DateTime2), CAST(N'2026-12-03T13:12:17.6075773' AS DateTime2), 11.65, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (109, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T12:34:09.4821160' AS DateTime2), CAST(N'2026-12-04T13:01:44.7755928' AS DateTime2), 0.46, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (110, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T13:03:35.2900488' AS DateTime2), CAST(N'2026-12-04T13:30:05.8100601' AS DateTime2), 0.44, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (111, 2, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T13:30:48.5848890' AS DateTime2), CAST(N'2026-12-04T13:36:56.7778931' AS DateTime2), 0.10, 0, 0)
+INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOutTime], [WorkHours], [LateMinutes], [EarlyLeaveMinutes]) VALUES (112, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-04T13:54:20.3922813' AS DateTime2), CAST(N'2026-12-04T15:49:43.7595493' AS DateTime2), 1.92, 0, 0)
+SET IDENTITY_INSERT [dbo].[Timekeepings] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TimeSlotPrices] ON
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (4, 1, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 59000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (5, 1, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 69000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (6, 2, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 65000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (7, 2, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 75000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (8, 3, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 119000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (9, 3, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 119000.00)
+SET IDENTITY_INSERT [dbo].[TimeSlotPrices] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TournamentParticipants] ON
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (1, 1, 1, 1, CAST(N'2026-11-05T10:00:00.0000000' AS DateTime2), 1)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (2, 1, 2, 4, CAST(N'2026-11-06T14:30:00.0000000' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (3, 1, 3, 2, CAST(N'2026-11-07T09:15:00.0000000' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (4, 1, 4, 4, CAST(N'2026-11-22T16:51:21.8674749' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (5, 1, 5, 5, CAST(N'2026-11-23T16:51:21.8724185' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (6, 1, 6, 6, CAST(N'2026-11-24T16:51:21.8724521' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (7, 1, 7, 7, CAST(N'2026-11-25T16:51:21.8724581' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (8, 1, 8, 8, CAST(N'2026-11-26T16:51:21.8724631' AS DateTime2), 2)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (9, 1, 9, 9, CAST(N'2026-11-22T02:32:30.5746578' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (10, 1, 10, 10, CAST(N'2026-11-22T03:32:30.5800766' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (11, 1, 11, 11, CAST(N'2026-11-22T04:32:30.5801132' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (12, 1, 12, 12, CAST(N'2026-11-22T05:32:30.5801188' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (13, 1, 13, 13, CAST(N'2026-11-22T06:32:30.5801245' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (14, 1, 14, 14, CAST(N'2026-11-22T07:32:30.5801285' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (15, 1, 15, 15, CAST(N'2026-11-22T08:32:30.5801324' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (16, 1, 16, 16, CAST(N'2026-11-22T09:32:30.5801366' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (43, 2, 1, 1, CAST(N'2026-11-25T20:10:13.1464181' AS DateTime2), 99)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (44, 2, 2, 2, CAST(N'2026-11-25T21:10:13.1739972' AS DateTime2), 99)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (45, 2, 3, 3, CAST(N'2026-11-25T22:10:13.1847948' AS DateTime2), 99)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (46, 1, 167, 17, CAST(N'2026-11-26T20:18:50.5229711' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (47, 2, 167, 4, CAST(N'2026-11-26T20:20:51.5967862' AS DateTime2), 99)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (48, 1, 168, 18, CAST(N'2026-11-26T20:21:10.8664720' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (50, 1, 299, 19, CAST(N'2026-11-27T23:55:51.2382539' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (55, 1, 331, 20, CAST(N'2026-11-28T01:07:05.0256784' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (56, 1, 332, 21, CAST(N'2026-11-28T01:09:35.7776646' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (57, 1, 17, 22, CAST(N'2026-11-28T01:10:14.0193555' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (1176, 50, 678, 1, CAST(N'2026-12-04T12:38:52.8190127' AS DateTime2), NULL)
+INSERT [dbo].[TournamentParticipants] ([Id], [TournamentId], [CustomerId], [SeedNumber], [RegisteredDate], [FinalRank]) VALUES (1177, 50, 679, 2, CAST(N'2026-12-04T12:39:38.9252011' AS DateTime2), NULL)
+SET IDENTITY_INSERT [dbo].[TournamentParticipants] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Tournaments] ON
+INSERT [dbo].[Tournaments] ([Id], [TournamentName], [StartDate], [EndDate], [EntryFee], [TotalPrize], [Status]) VALUES (1, N'Giải Bida Lỗ Open CLB Mùa Đông 2026', CAST(N'2026-12-01T00:00:00.0000000' AS DateTime2), CAST(N'2026-12-05T00:00:00.0000000' AS DateTime2), 200000.00, 10000000.00, N'Đã kết thúc')
+INSERT [dbo].[Tournaments] ([Id], [TournamentName], [StartDate], [EndDate], [EntryFee], [TotalPrize], [Status]) VALUES (2, N'Giải Solo Cùng Kiện Tướng Làng Cơ', CAST(N'2026-11-20T00:00:00.0000000' AS DateTime2), CAST(N'2026-11-21T00:00:00.0000000' AS DateTime2), 100000.00, 5000000.00, N'Đã kết thúc')
+INSERT [dbo].[Tournaments] ([Id], [TournamentName], [StartDate], [EndDate], [EntryFee], [TotalPrize], [Status]) VALUES (50, N'Giải Bida Lỗ Open CLB Mùa Xuân 2027', CAST(N'2026-10-30T00:00:00.0000000' AS DateTime2), CAST(N'2027-01-10T00:00:00.0000000' AS DateTime2), 200000.00, 15000000.00, N'Đang mở đăng ký')
+SET IDENTITY_INSERT [dbo].[Tournaments] OFF
+GO
+SET IDENTITY_INSERT [dbo].[UserRoles] ON
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (58, 2, 2, CAST(N'2026-11-30T15:00:43.9093909' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (60, 4, 2, CAST(N'2026-11-30T15:00:56.4630945' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (61, 5, 3, CAST(N'2026-11-30T15:01:02.1682736' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (62, 11, 3, CAST(N'2026-11-30T15:01:08.3170778' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (63, 3, 3, CAST(N'2026-11-30T15:01:14.3447485' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (64, 6, 3, CAST(N'2026-11-30T15:01:21.3586164' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (65, 13, 4, CAST(N'2026-11-30T15:01:28.5835154' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (66, 7, 4, CAST(N'2026-11-30T15:01:36.9574499' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (67, 15, 4, CAST(N'2026-11-30T15:01:45.1068384' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (68, 9, 4, CAST(N'2026-11-30T15:01:51.2691604' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (69, 10, 4, CAST(N'2026-11-30T15:01:57.1428523' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (70, 8, 4, CAST(N'2026-11-30T15:02:03.7038014' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (71, 16, 2, CAST(N'2026-11-30T15:02:09.8822326' AS DateTime2))
+INSERT [dbo].[UserRoles] ([Id], [UserId], [RoleId], [CreatedAt]) VALUES (78, 1, 1, CAST(N'2026-12-04T13:17:29.1224140' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[UserRoles] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Users] ON
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (1, N'admin_giang', N'61e6093f4172dd7b167762aefa490f6d896332f1ca954ba010f8849fb612dc14', N'Đào Ngọc Giang', N'lemonquestiondog112233@gmail.com', N'0347987360', N'images/staff/staff_9eb5c0c1431043bfa8f209e8110e0677.jpg', 1, CAST(N'2026-11-11T22:52:45.5628625' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (2, N'manager_dang', N'8f16705b3e04164eb43348c3476cf3e32edccbda40f8d2e6f5b53037d348e8c1', N'Lê Nhật Đăng', N'dang.manager@gmail.com', N'0912334455', N'images/staff/staff_1e5a354608864ecc9e6f2c64eb9ff859.jpg', 1, CAST(N'2026-11-14T00:56:20.2000000' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (3, N'cashier_mai', N'69f2d33c6af00572ba11bb856a573c0424314d2eba3faf67f175a89165aa3160', N'Trần Thị Mai', N'mai.cashier@gmail.com', N'', NULL, 1, CAST(N'2026-11-14T00:56:20.2033333' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (4, N'manager_khoa', N'b1f0de879d923a2e7ec24bfd8593a09bb113c02bd20e90a97fc7903c945b8cfd', N'Trương Đăng Khoa', N'khoa.manager@gmail.com', N'0908112233', N'images/staff/staff_7c37003053424588bfc678321f5e4934.png', 1, CAST(N'2026-10-24T20:05:45.4542935' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (5, N'cashier_linh', N'da97156b6e7ad526cbce0bc2706c25077b426fbd37038f75443afddf4b531c29', N'Phạm Thùy Linh', N'linh.cashier@gmail.com', N'0932445566', NULL, 1, CAST(N'2026-10-27T20:05:45.5699755' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (6, N'cashier_nam', N'9978963a419ee32dd92e539cd41df718c49d2b874e256e29aedc147a43b1ecb6', N'Võ Minh Nam', N'nam.cashier@gmail.com', N'0919556677', NULL, 1, CAST(N'2026-10-31T20:05:45.5905009' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (7, N'waiter_tuan', N'18282ab0e3e668bf29f4b6460a94fff8286dd0b002e8b3e5b356208a8c794cf3', N'Hoàng Anh Tuấn', N'tuan.waiter@gmail.com', N'0973667788', NULL, 1, CAST(N'2026-11-02T20:05:45.5934174' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (8, N'waiter_huy', N'36f14d09671cd877d830687d3e84f808b8ad8338195800ec4dafb71bf2c8f04e', N'Trần Gia Huy', N'huy.waiter@gmail.com', N'0964778899', NULL, 1, CAST(N'2026-11-04T20:05:45.5955977' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (9, N'waiter_vy', N'be54939c93c548ab4e46d330f720516edd2f2e745e3d881bc4bf5b6e783cc9ae', N'Lê Thảo Vy', N'vy.waiter@gmail.com', N'0945889900', NULL, 1, CAST(N'2026-11-08T20:05:45.5976231' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (10, N'waiter_sang', N'93a19defcb4dc09a837450bf88b108a5735d8b17addfb496ee8ed0d66375943d', N'Thân Nguyễn Tấn Sang', N'sang.waiter@gmail.com', N'0981990011', N'images/staff/staff_fc830762263f4f8ba7677bd840d53a9e.png', 1, CAST(N'2026-10-19T20:05:45.5993197' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (11, N'cashier_long', N'e6cb0772e9323df15ee73c63d2b58d50f18ebcd1db36ae1495c398b7dd6f8d57', N'Phạm Trần Bạch Long', N'long.cashier@gmail.com', N'0982382234', N'images/staff/staff_ec94838008644da8bd1a4ba1ebb17587.jpg', 1, CAST(N'2026-11-26T23:35:32.1617769' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (13, N'waiter_khoa', N'93d149b5b07996cf0184df553211f134103e25880890b94371dac750bea72195', N'Đỗ Đăng Khoa', N'khoa.cashier@gmail.com', N'0981990011', NULL, 1, CAST(N'2026-10-28T20:14:09.9511390' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (15, N'waiter_tang', N'175196ea869fae5f1e6029d07bd547b2759180f07277ca8d71f3978288c96100', N'Hoàng Thị Tang', N'tang.waiter@gmail.com', N'0973323345', NULL, 1, CAST(N'2026-11-28T17:55:13.8089720' AS DateTime2))
+INSERT [dbo].[Users] ([Id], [Username], [PasswordHash], [FullName], [Email], [PhoneNumber], [Avatar], [IsActive], [CreatedAt]) VALUES (16, N'manager_hung', N'a420dc4bddcbf073876629085d8f4aa5735e0a089e248597abd33716e007d5aa', N'Nguyễn Quốc Hùng', N'hung.manager@boltbilliards.vn', N'0908112233', NULL, 0, CAST(N'2026-11-03T19:10:05.8496339' AS DateTime2))
+SET IDENTITY_INSERT [dbo].[Users] OFF
+GO
+SET IDENTITY_INSERT [dbo].[WorkSchedules] ON
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (1, 3, 1, CAST(N'2026-11-10T00:00:00.0000000' AS DateTime2), N'Trực thu ngân quầy chính')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (2, 2, 1, CAST(N'2026-11-10T00:00:00.0000000' AS DateTime2), N'Phục vụ tầng 1')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (49, 2, 1, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (50, 2, 1, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (51, 2, 1, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (52, 2, 1, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (53, 2, 1, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (54, 2, 1, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (55, 2, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (56, 4, 2, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (57, 4, 2, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (58, 4, 2, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (59, 4, 2, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (60, 4, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (61, 4, 2, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (62, 4, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (63, 3, 1, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (65, 3, 1, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (67, 3, 1, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (69, 3, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (91, 5, 2, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (93, 5, 2, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (95, 5, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (97, 5, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (98, 6, 1, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (99, 6, 1, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (100, 6, 1, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (102, 11, 2, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (103, 11, 2, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (104, 11, 2, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (113, 7, 1, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (114, 7, 1, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (115, 7, 1, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (116, 7, 1, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (117, 7, 1, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (118, 7, 1, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (119, 7, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (120, 8, 1, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (121, 8, 1, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (122, 8, 1, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (123, 8, 1, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (124, 8, 1, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (125, 8, 1, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (126, 8, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (127, 9, 2, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (128, 9, 2, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (129, 9, 2, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (130, 9, 2, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (131, 9, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (132, 9, 2, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (133, 9, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (135, 10, 2, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (136, 10, 2, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (137, 10, 2, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (138, 10, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (139, 10, 2, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (140, 10, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (142, 10, 2, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (144, 13, 1, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (145, 13, 1, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (146, 13, 1, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (147, 13, 1, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (148, 13, 1, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (149, 13, 1, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (150, 13, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (151, 15, 2, CAST(N'2026-11-23T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (152, 15, 2, CAST(N'2026-11-24T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (153, 15, 2, CAST(N'2026-11-25T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (154, 15, 2, CAST(N'2026-11-26T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (155, 15, 2, CAST(N'2026-11-27T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (156, 15, 2, CAST(N'2026-11-28T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (157, 15, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Trực theo kế hoạch tuần')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (214, 1, 2, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (226, 1, 1, CAST(N'2026-11-29T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (248, 1, 2, CAST(N'2026-12-02T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (249, 1, 2, CAST(N'2026-12-03T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (250, 1, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (251, 1, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (252, 2, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+INSERT [dbo].[WorkSchedules] ([Id], [UserId], [ShiftId], [WorkDate], [Notes]) VALUES (253, 1, 1, CAST(N'2026-12-04T00:00:00.0000000' AS DateTime2), N'Ngoài lịch phân ca')
+SET IDENTITY_INSERT [dbo].[WorkSchedules] OFF
 GO
 
-BEGIN TRANSACTION;
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [ActivityLogs] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [Action] nvarchar(50) NOT NULL,
-        [TableName] nvarchar(50) NULL,
-        [RecordId] int NULL,
-        [Description] nvarchar(255) NULL,
-        [IpAddress] nvarchar(45) NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_ActivityLogs] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [AiMessages] (
-        [Id] int NOT NULL IDENTITY,
-        [AiSessionId] int NOT NULL,
-        [Role] nvarchar(20) NOT NULL,
-        [Content] nvarchar(4000) NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_AiMessages] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [AiSessions] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NULL,
-        [CustomerId] int NULL,
-        [SessionKey] nvarchar(50) NOT NULL,
-        [Title] nvarchar(100) NOT NULL,
-        [StartedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        [LastActiveAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        [IsActive] bit NOT NULL,
-        CONSTRAINT [PK_AiSessions] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [AiStates] (
-        [Id] int NOT NULL IDENTITY,
-        [AiSessionId] int NULL,
-        [StateKey] nvarchar(100) NOT NULL,
-        [StateValue] nvarchar(4000) NOT NULL,
-        [UpdatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_AiStates] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [BilliardTables] (
-        [Id] int NOT NULL IDENTITY,
-        [TableAreaId] int NOT NULL,
-        [TableTypeId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [Name] nvarchar(50) NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_BilliardTables] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Categories] (
-        [Id] int NOT NULL IDENTITY,
-        [Code] nvarchar(20) NOT NULL,
-        [Name] nvarchar(50) NOT NULL,
-        CONSTRAINT [PK_Categories] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [CustomerCues] (
-        [Id] int NOT NULL IDENTITY,
-        [CustomerId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [CueBrand] nvarchar(100) NULL,
-        [ShaftType] nvarchar(100) NULL,
-        [ReceivedDate] datetime2 NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_CustomerCues] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Customers] (
-        [Id] int NOT NULL IDENTITY,
-        [MembershipTierId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [FullName] nvarchar(100) NOT NULL,
-        [PhoneNumber] nvarchar(15) NOT NULL,
-        [AccumulatedPoints] int NOT NULL,
-        [AccountBalance] decimal(18,2) NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_Customers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [ExpenseTypes] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [Description] nvarchar(255) NULL,
-        CONSTRAINT [PK_ExpenseTypes] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [GoodsReceiptDetails] (
-        [Id] int NOT NULL IDENTITY,
-        [GoodsReceiptId] int NOT NULL,
-        [ServiceItemId] int NOT NULL,
-        [Quantity] int NOT NULL,
-        [ImportPrice] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_GoodsReceiptDetails] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [GoodsReceipts] (
-        [Id] int NOT NULL IDENTITY,
-        [SupplierId] int NOT NULL,
-        [UserId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [ImportDate] datetime2 NOT NULL,
-        [TotalImportAmount] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_GoodsReceipts] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Inventories] (
-        [Id] int NOT NULL IDENTITY,
-        [ServiceItemId] int NOT NULL,
-        [StockQuantity] int NOT NULL,
-        [ReorderLevel] int NOT NULL,
-        CONSTRAINT [PK_Inventories] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [InventoryAudits] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [AuditDate] datetime2 NOT NULL,
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_InventoryAudits] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [InvoiceDetails] (
-        [Id] int NOT NULL IDENTITY,
-        [InvoiceId] int NOT NULL,
-        [ServiceItemId] int NOT NULL,
-        [Quantity] int NOT NULL,
-        [UnitPrice] decimal(18,2) NOT NULL,
-        [TotalAmount] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_InvoiceDetails] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [InvoicePayments] (
-        [Id] int NOT NULL IDENTITY,
-        [InvoiceId] int NOT NULL,
-        [PaymentMethodId] int NOT NULL,
-        [Amount] decimal(18,2) NOT NULL,
-        [PaymentTime] datetime2 NOT NULL,
-        CONSTRAINT [PK_InvoicePayments] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Invoices] (
-        [Id] int NOT NULL IDENTITY,
-        [BilliardTableId] int NOT NULL,
-        [UserId] int NOT NULL,
-        [CustomerId] int NOT NULL,
-        [PromotionId] int NULL,
-        [InvoiceCode] nvarchar(20) NOT NULL,
-        [StartTime] datetime2 NOT NULL,
-        [EndTime] datetime2 NULL,
-        [TableAmount] decimal(18,2) NOT NULL,
-        [ServiceAmount] decimal(18,2) NOT NULL,
-        [DiscountAmount] decimal(18,2) NOT NULL,
-        [TotalPayment] decimal(18,2) NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_Invoices] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [LockerRentals] (
-        [Id] int NOT NULL IDENTITY,
-        [LockerId] int NOT NULL,
-        [CustomerId] int NOT NULL,
-        [StartDate] datetime2 NOT NULL,
-        [EndDate] datetime2 NOT NULL,
-        [MonthlyRent] decimal(18,2) NOT NULL,
-        [Deposit] decimal(18,2) NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_LockerRentals] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Lockers] (
-        [Id] int NOT NULL IDENTITY,
-        [LockerNumber] nvarchar(20) NOT NULL,
-        [Area] nvarchar(50) NULL,
-        [Status] nvarchar(20) NOT NULL,
-        [MonthlyRent] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_Lockers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Matches] (
-        [Id] int NOT NULL IDENTITY,
-        [TournamentId] int NOT NULL,
-        [BilliardTableId] int NOT NULL,
-        [RoundName] nvarchar(50) NOT NULL,
-        [Player1Id] int NOT NULL,
-        [Player2Id] int NOT NULL,
-        [ScorePlayer1] int NULL,
-        [ScorePlayer2] int NULL,
-        [WinnerId] int NULL,
-        [MatchTime] datetime2 NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_Matches] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [MembershipTiers] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [MinPoints] int NOT NULL,
-        [DiscountRate] decimal(5,2) NOT NULL,
-        [Description] nvarchar(255) NULL,
-        CONSTRAINT [PK_MembershipTiers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [PaymentMethods] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [IsActive] bit NOT NULL,
-        CONSTRAINT [PK_PaymentMethods] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [PaymentVouchers] (
-        [Id] int NOT NULL IDENTITY,
-        [ExpenseTypeId] int NOT NULL,
-        [UserId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [Amount] decimal(18,2) NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        [ExpensePurpose] nvarchar(255) NOT NULL,
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_PaymentVouchers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Payrolls] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [SalaryMonth] int NOT NULL,
-        [SalaryYear] int NOT NULL,
-        [TotalHours] decimal(6,2) NOT NULL,
-        [BaseSalary] decimal(18,2) NOT NULL,
-        [Allowance] decimal(18,2) NOT NULL,
-        [Bonus] decimal(18,2) NOT NULL,
-        [Penalty] decimal(18,2) NOT NULL,
-        [NetSalary] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_Payrolls] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Permissions] (
-        [Id] int NOT NULL IDENTITY,
-        [Code] nvarchar(50) NOT NULL,
-        [Name] nvarchar(100) NOT NULL,
-        [Module] nvarchar(50) NOT NULL,
-        CONSTRAINT [PK_Permissions] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [PointTransactions] (
-        [Id] int NOT NULL IDENTITY,
-        [CustomerId] int NOT NULL,
-        [TransactionType] nvarchar(20) NOT NULL,
-        [Points] int NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_PointTransactions] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Promotions] (
-        [Id] int NOT NULL IDENTITY,
-        [Code] nvarchar(20) NOT NULL,
-        [Name] nvarchar(100) NOT NULL,
-        [DiscountPercent] decimal(5,2) NULL,
-        [DiscountAmount] decimal(18,2) NULL,
-        [StartDate] datetime2 NOT NULL,
-        [EndDate] datetime2 NOT NULL,
-        CONSTRAINT [PK_Promotions] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Reservations] (
-        [Id] int NOT NULL IDENTITY,
-        [CustomerId] int NOT NULL,
-        [BilliardTableId] int NOT NULL,
-        [ArrivalTime] datetime2 NOT NULL,
-        [GuestCount] int NOT NULL,
-        [Deposit] decimal(18,2) NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_Reservations] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [RolePermissions] (
-        [Id] int NOT NULL IDENTITY,
-        [RoleId] int NOT NULL,
-        [PermissionId] int NOT NULL,
-        CONSTRAINT [PK_RolePermissions] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Roles] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [Description] nvarchar(255) NULL,
-        CONSTRAINT [PK_Roles] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [ServiceItems] (
-        [Id] int NOT NULL IDENTITY,
-        [CategoryId] int NOT NULL,
-        [Code] nvarchar(20) NOT NULL,
-        [Name] nvarchar(100) NOT NULL,
-        [Unit] nvarchar(20) NOT NULL,
-        [UnitPrice] decimal(18,2) NOT NULL,
-        [Image] nvarchar(255) NULL,
-        [IsActive] bit NOT NULL,
-        CONSTRAINT [PK_ServiceItems] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Shifts] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [StartTime] time NOT NULL,
-        [EndTime] time NOT NULL,
-        [HourlyRate] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_Shifts] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Suppliers] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(100) NOT NULL,
-        [PhoneNumber] nvarchar(15) NOT NULL,
-        [Address] nvarchar(200) NULL,
-        CONSTRAINT [PK_Suppliers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TableAreas] (
-        [Id] int NOT NULL IDENTITY,
-        [Code] nvarchar(20) NOT NULL,
-        [Name] nvarchar(50) NOT NULL,
-        CONSTRAINT [PK_TableAreas] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TableEquipments] (
-        [Id] int NOT NULL IDENTITY,
-        [BilliardTableId] int NOT NULL,
-        [Name] nvarchar(100) NOT NULL,
-        [Quantity] int NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_TableEquipments] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TableMaintenances] (
-        [Id] int NOT NULL IDENTITY,
-        [BilliardTableId] int NOT NULL,
-        [MaintenanceType] nvarchar(100) NOT NULL,
-        [Cost] decimal(18,2) NOT NULL,
-        [MaintenanceDate] datetime2 NOT NULL,
-        [PerformedBy] nvarchar(100) NULL,
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_TableMaintenances] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TableTransfers] (
-        [Id] int NOT NULL IDENTITY,
-        [InvoiceId] int NOT NULL,
-        [FromTableId] int NOT NULL,
-        [ToTableId] int NOT NULL,
-        [TransferTime] datetime2 NOT NULL,
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_TableTransfers] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TableTypes] (
-        [Id] int NOT NULL IDENTITY,
-        [Name] nvarchar(50) NOT NULL,
-        [BasePrice] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_TableTypes] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Timekeepings] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [WorkDate] datetime2 NOT NULL,
-        [CheckInTime] datetime2 NOT NULL,
-        [CheckOutTime] datetime2 NULL,
-        [WorkHours] decimal(4,2) NULL,
-        [LateMinutes] int NULL,
-        [EarlyLeaveMinutes] int NULL,
-        CONSTRAINT [PK_Timekeepings] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TimeSlotPrices] (
-        [Id] int NOT NULL IDENTITY,
-        [TableTypeId] int NOT NULL,
-        [SlotStartTime] time NOT NULL,
-        [SlotEndTime] time NOT NULL,
-        [SlotPrice] decimal(18,2) NOT NULL,
-        CONSTRAINT [PK_TimeSlotPrices] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [TournamentParticipants] (
-        [Id] int NOT NULL IDENTITY,
-        [TournamentId] int NOT NULL,
-        [CustomerId] int NOT NULL,
-        [SeedNumber] int NULL,
-        [RegisteredDate] datetime2 NOT NULL,
-        [FinalRank] int NULL,
-        CONSTRAINT [PK_TournamentParticipants] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Tournaments] (
-        [Id] int NOT NULL IDENTITY,
-        [TournamentName] nvarchar(100) NOT NULL,
-        [StartDate] datetime2 NOT NULL,
-        [EndDate] datetime2 NOT NULL,
-        [EntryFee] decimal(18,2) NOT NULL,
-        [TotalPrize] decimal(18,2) NOT NULL,
-        [Status] nvarchar(20) NOT NULL,
-        CONSTRAINT [PK_Tournaments] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [UserRoles] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [RoleId] int NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_UserRoles] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [Users] (
-        [Id] int NOT NULL IDENTITY,
-        [Username] nvarchar(50) NOT NULL,
-        [PasswordHash] nvarchar(255) NOT NULL,
-        [FullName] nvarchar(100) NOT NULL,
-        [Email] nvarchar(100) NULL,
-        [PhoneNumber] nvarchar(15) NULL,
-        [Avatar] nvarchar(255) NULL,
-        [IsActive] bit NOT NULL,
-        [CreatedAt] datetime2 NOT NULL DEFAULT (GETDATE()),
-        CONSTRAINT [PK_Users] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    CREATE TABLE [WorkSchedules] (
-        [Id] int NOT NULL IDENTITY,
-        [UserId] int NOT NULL,
-        [ShiftId] int NOT NULL,
-        [WorkDate] datetime2 NOT NULL,
-        [Notes] nvarchar(255) NULL,
-        CONSTRAINT [PK_WorkSchedules] PRIMARY KEY ([Id])
-    );
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261111155220_InitialCreateWithAiSessionsMessagesStates'
-)
-BEGIN
-    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261111155220_InitialCreateWithAiSessionsMessagesStates', N'10.0.0');
-END;
-
-COMMIT;
+ALTER TABLE [dbo].[ActivityLogs] ADD  DEFAULT (getdate()) FOR [CreatedAt]
 GO
-
+ALTER TABLE [dbo].[AiMessages] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[AiSessions] ADD  DEFAULT (getdate()) FOR [StartedAt]
+GO
+ALTER TABLE [dbo].[AiSessions] ADD  DEFAULT (getdate()) FOR [LastActiveAt]
+GO
+ALTER TABLE [dbo].[AiStates] ADD  DEFAULT (getdate()) FOR [UpdatedAt]
+GO
+ALTER TABLE [dbo].[Customers] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[PaymentVouchers] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[PointTransactions] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[UserRoles] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[Users] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+USE [master]
+GO
+ALTER DATABASE [QuanLyQuanBida] SET  READ_WRITE 
+GO

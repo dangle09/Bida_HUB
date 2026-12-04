@@ -20,6 +20,7 @@
     string _curUsername = _curUser?.Username ?? User.FindFirstValue("Username") ?? "";
     string _curEmail = _curUser?.Email ?? "";
     string _curPhone = _curUser?.PhoneNumber ?? "";
+    string _curAvatar = _curUser?.Avatar ?? "";
     string _curJoined = _curUser != null ? _curUser.CreatedAt.ToString("dd/MM/yyyy") : DateTime.Today.ToString("dd/MM/yyyy");
     string _curPath = Context.Request.Path + Context.Request.QueryString;
     var _userPerms = PermissionUtility.GetUserPermissions(_layoutDb, User);
@@ -103,11 +104,18 @@
             {
                 <div class="dropdown">
                     <button class="btn btn-dark dropdown-toggle d-flex align-items-center gap-2 border-0 bg-transparent text-white p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="avatar-badge" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 800;">
-                            @((User.Identity.Name ?? "U").Substring(0, 1).ToUpper())
+                        <div class="avatar-badge overflow-hidden" style="width: 32px; height: 32px; border-radius: 2px; background: var(--primary-neon); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                            @if (!string.IsNullOrWhiteSpace(_curAvatar))
+                            {
+                                <img src="~/@_curAvatar.TrimStart('/')" alt="@_curFullName" style="width: 100%; height: 100%; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                @(_curFullName.Substring(0, 1).ToUpper())
+                            }
                         </div>
                         @{
-                            var _cleanDisplayName = System.Text.RegularExpressions.Regex.Replace(User.Identity.Name ?? "Nhân sự", @"\s*\([^)]*\)\s*$", "").Trim();
+                            var _cleanDisplayName = System.Text.RegularExpressions.Regex.Replace(_curFullName, @"\s*\([^)]*\)\s*$", "").Trim();
                         }
                         <div class="text-start d-none d-sm-block">
                             <div class="fw-semibold small" style="line-height: 1.2;">@_cleanDisplayName</div>
@@ -395,17 +403,32 @@
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form asp-controller="Login" asp-action="UpdateProfile" method="post">
+                <form asp-controller="Login" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="returnUrl" value="@_curPath" />
                     <div class="modal-body">
                         <div class="row g-4 align-items-center">
                             <div class="col-md-4 text-center">
-                                <div class="detail-avatar-frame mb-3" style="width: 112px; height: 112px;">
-                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold"
-                                         style="background: linear-gradient(135deg,#a6ff00,#52b700); color: #05080c; font-size: 2.8rem; font-family: 'Montserrat', sans-serif;">
-                                        @_curFullName.Substring(0, 1).ToUpper()
-                                    </div>
+                                <div class="detail-avatar-frame mb-2 mx-auto overflow-hidden" style="width: 112px; height: 112px; border-radius: 2px;">
+                                    @if (!string.IsNullOrWhiteSpace(_curAvatar))
+                                    {
+                                        <img id="profileAvatarPreviewImg" src="~/@_curAvatar.TrimStart('/')" alt="@_curFullName" class="w-100 h-100" style="object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <img id="profileAvatarPreviewImg" src="" alt="@_curFullName" class="w-100 h-100 d-none" style="object-fit: cover;" />
+                                        <div id="profileAvatarInitial" class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold"
+                                             style="background: linear-gradient(135deg,#a6ff00,#52b700); color: #05080c; font-size: 2.8rem; font-family: 'Montserrat', sans-serif;">
+                                            @_curFullName.Substring(0, 1).ToUpper()
+                                        </div>
+                                    }
+                                </div>
+                                <div class="mb-2">
+                                    <label for="profileAvatarFileInput" class="btn btn-outline-info btn-sm py-1 px-2 w-100" style="border-radius: 2px !important; cursor: pointer;">
+                                        <i class="bi bi-camera-fill me-1"></i>Tải ảnh Avatar lên
+                                    </label>
+                                    <input type="file" id="profileAvatarFileInput" name="avatarFile" accept="image/*" class="d-none" />
+                                    <div id="profileAvatarFileName" class="text-muted text-truncate mt-1" style="font-size: 0.7rem;">JPG, PNG, WEBP (tối đa 5MB)</div>
                                 </div>
                                 <div class="fw-bold text-white fs-6 mb-1">@_curFullName</div>
                                 <div class="mb-2"><span class="badge bg-black border border-info text-info font-monospace">@@@_curUsername</span></div>
@@ -433,7 +456,7 @@
                                     </div>
                                 </div>
                                 <div class="mb-0">
-                                    <label class="form-label small fw-bold text-uppercase text-muted">Email (nhận mật khẩu khi quên) <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold text-uppercase text-muted">Email (nhận mã OTP khi quên) <span class="text-danger">*</span></label>
                                     <input type="email" name="email" class="form-control form-control-bolt" value="@_curEmail" required />
                                 </div>
                             </div>
@@ -481,7 +504,7 @@
                             <div class="d-flex justify-content-between align-items-center mt-2">
                                 <span class="small text-muted">Không nhớ mật khẩu cũ?</span>
                                 <a asp-controller="Login" asp-action="ForgotPassword" class="small text-warning fw-semibold text-decoration-none">
-                                    <i class="bi bi-envelope-paper-fill me-1"></i>Quên mật khẩu? Gửi về Email →
+                                    <i class="bi bi-shield-lock-fill me-1"></i>Quên mật khẩu? Xác thực OTP qua Email →
                                 </a>
                             </div>
                         </div>
@@ -502,6 +525,32 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM ẢNH HÓA ĐƠN VAT / CHỨNG TỪ ĐÍNH KÈM (DÙNG CHUNG CHO KHO & BÁO CÁO CHI) -->
+    <div class="modal fade" id="modalViewVatReceipt" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content bg-dark border-info text-light" style="border-radius: 2px !important;">
+                <div class="modal-header border-secondary border-opacity-25">
+                    <div>
+                        <h5 class="modal-title font-heading fw-bold mb-0">
+                            <i class="bi bi-file-earmark-image text-info me-2"></i>CHỨNG TỪ / HÓA ĐƠN VAT: <span id="vatModalCode" class="text-warning font-monospace"></span>
+                        </h5>
+                        <div class="small text-muted" id="vatModalSubtitle"></div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center bg-black p-3">
+                    <img id="vatModalImg" src="" alt="Chứng từ hóa đơn VAT" class="img-fluid rounded-1 border border-secondary" style="max-height: 70vh; object-fit: contain;" />
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25 justify-content-between">
+                    <a id="vatModalDownload" href="#" download class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-download me-1"></i>Tải ảnh chứng từ
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Đóng</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1260,6 +1309,42 @@
                 sel.value = firstMatchVal;
             }
             return { visibleCount, totalCount, firstMatchValue: firstMatchVal };
+        };
+
+        // Preview Avatar ngay khi người dùng chọn ảnh trong modal Thông tin cá nhân
+        document.getElementById('profileAvatarFileInput')?.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const labelEl = document.getElementById('profileAvatarFileName');
+            if (labelEl) labelEl.textContent = file.name;
+            const img = document.getElementById('profileAvatarPreviewImg');
+            const initial = document.getElementById('profileAvatarInitial');
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                if (img && ev.target?.result) {
+                    img.src = ev.target.result;
+                    img.classList.remove('d-none');
+                }
+                if (initial) initial.classList.add('d-none');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Mở Modal Xem ảnh hóa đơn VAT / Chứng từ đính kèm
+        window.showVatReceiptModal = function (btn) {
+            if (!btn) return;
+            const url = btn.dataset.url || '';
+            const code = btn.dataset.code || '';
+            const subtitle = btn.dataset.subtitle || '';
+            const img = document.getElementById('vatModalImg');
+            const dl = document.getElementById('vatModalDownload');
+            const codeEl = document.getElementById('vatModalCode');
+            const subEl = document.getElementById('vatModalSubtitle');
+            if (codeEl) codeEl.textContent = code;
+            if (subEl) subEl.textContent = subtitle;
+            if (img) img.src = url;
+            if (dl) dl.href = url;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalViewVatReceipt')).show();
         };
     </script>
 

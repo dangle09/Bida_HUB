@@ -8,7 +8,8 @@
 @{
     ViewData["Title"] = "Sơ đồ bàn (POS) - BOLT BILLIARDS";
     Layout = "_AdminLayout";
-    bool isCashierOrAbove = User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Cashier");
+    bool isAdminOrManager = User.IsInRole("Admin") || User.IsInRole("Manager");
+    bool isCashierOrAbove = isAdminOrManager || User.IsInRole("Cashier");
     bool canUseCashierPos = isCashierOrAbove && Model.RequiresShiftControl;
     bool waiterBlockedNoShift = Model.IsWaiter && !Model.CanWaiterOperateTables;
     var availableTables = Model.Tables
@@ -53,6 +54,15 @@
             <button class="btn btn-dark btn-sm border-secondary text-light d-flex align-items-center gap-1" onclick="location.reload();" style="border-radius: 2px !important;">
                 <i class="bi bi-arrow-clockwise"></i> Làm mới
             </button>
+            @if (isAdminOrManager)
+            {
+                <button type="button" class="btn btn-outline-warning btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalQuanLyKhungGio" style="border-radius: 2px !important;">
+                    <i class="bi bi-clock-history"></i> Khung giờ giá
+                </button>
+                <button type="button" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalThemBanPos" style="border-radius: 2px !important;">
+                    <i class="bi bi-plus-square"></i> Thêm bàn
+                </button>
+            }
             @if (Model.IsWaiter)
             {
                 <a href="/MySchedule" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1" style="border-radius: 2px !important;">
@@ -192,7 +202,7 @@
             else if (isCashierOrAbove)
             {
                 decimal shiftRevNow = Model.ActivePosShift != null
-                    ? (Model.ActiveShiftSummary.CashSales + Model.ActiveShiftSummary.VietQrSales + Model.ActiveShiftSummary.CardSales)
+                    ? (Model.ActiveShiftSummary.CashSales + Model.ActiveShiftSummary.VietQrSales + Model.ActiveShiftSummary.CardSales + Model.ActiveShiftSummary.WalletSales)
                     : 0m;
                 <div class="kpi-stat-card d-flex align-items-center gap-3">
                     <div class="kpi-icon" style="color: #38bdf8; background: rgba(56, 189, 248, 0.1);"><i class="bi bi-wallet2"></i></div>
@@ -229,7 +239,15 @@
             <span class="text-light">Biểu phí tự động theo khung giờ hiện tại:</span>
             <strong id="posLiveSlotSummary" style="color: var(--primary-neon);">Đang đồng bộ...</strong>
         </div>
-        <span class="text-muted">Làm tròn: @(Model.Settings.RoundingMinutes <= 1 ? "Tính từng phút (1.000đ)" : $"Block {Model.Settings.RoundingMinutes} phút")</span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted">Làm tròn: @(Model.Settings.RoundingMinutes <= 1 ? "Tính từng phút (1.000đ)" : $"Block {Model.Settings.RoundingMinutes} phút")</span>
+            @if (isAdminOrManager)
+            {
+                <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#modalQuanLyKhungGio" style="border-radius: 2px !important; font-size: 0.72rem;">
+                    <i class="bi bi-sliders me-1"></i>Thêm / Xóa khung giờ
+                </button>
+            }
+        </div>
     </div>
     @if (Model.AttendanceRules.LockNewTablesAfterCloseTime && !Model.AttendanceRules.DemoModeBypassTimeLock && DateTime.Now.Hour < 6)
     {
@@ -335,7 +353,7 @@
                                     <td class="text-center"><span class="badge @(isWaitQr ? "bg-warning text-dark" : hasDep ? "bg-success text-dark" : "bg-info text-dark") fw-bold">@r.Status</span></td>
                                     <td class="text-end pe-3 text-nowrap">
                                         <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                                            @if (isWaitQr || !hasDep)
+                                            @if (canUseCashierPos && (isWaitQr || !hasDep))
                                             {
                                                 <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 btn-action-verify-dep"
                                                         data-res-id="@r.Id"
@@ -346,7 +364,7 @@
                                                     <i class="bi bi-cash-coin"></i> @(isWaitQr ? "Xác nhận cọc" : "Thu cọc")
                                                 </button>
                                             }
-                                            @if (r.Status == "Chờ xác nhận")
+                                            @if (canUseCashierPos && r.Status == "Chờ xác nhận")
                                             {
                                                 <form asp-action="ConfirmReservation" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
@@ -359,30 +377,37 @@
                                                 <form asp-action="CheckInReservation" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="reservationId" value="@r.Id" />
-                                                    <button type="submit" class="btn btn-bolt-neon btn-sm py-0 px-2 fw-bold"><i class="bi bi-play-fill"></i> Nhận bàn</button>
+                                                    <button type="submit" class="btn btn-bolt-neon btn-sm py-0 px-2 fw-bold @(waiterBlockedNoShift ? "opacity-50" : "")" @(waiterBlockedNoShift ? "disabled" : "")><i class="bi bi-play-fill"></i> Nhận bàn</button>
                                                 </form>
                                             }
-                                            <form asp-action="CancelReservation" method="post" class="d-inline">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="reservationId" value="@r.Id" />
-                                                <input type="hidden" name="mode" value="demo_expire" />
-                                                <input type="hidden" name="reason" value="Demo mô phỏng khách quá giờ giữ bàn (@(r.GraceMinutes) phút)" />
-                                                <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Demo quá giờ @r.GraceMinutes phút (tịch thu cọc nếu có)">
-                                                    <i class="bi bi-fast-forward-fill"></i> Test quá @(r.GraceMinutes)p
+                                            else if (!canUseCashierPos)
+                                            {
+                                                <span class="badge bg-black border border-secondary text-muted">Chờ Thu ngân thu cọc</span>
+                                            }
+                                            @if (canUseCashierPos)
+                                            {
+                                                <form asp-action="CancelReservation" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="reservationId" value="@r.Id" />
+                                                    <input type="hidden" name="mode" value="demo_expire" />
+                                                    <input type="hidden" name="reason" value="Demo mô phỏng khách quá giờ giữ bàn (@(r.GraceMinutes) phút)" />
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Demo quá giờ @r.GraceMinutes phút (tịch thu cọc nếu có)">
+                                                        <i class="bi bi-fast-forward-fill"></i> Test quá @(r.GraceMinutes)p
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-action-cancel-res"
+                                                        data-res-id="@r.Id"
+                                                        data-customer-name="@r.CustomerName"
+                                                        data-table-name="@r.TableName"
+                                                        data-arrival="@r.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                        data-arrival-label="@r.ArrivalTime.ToString("HH:mm dd/MM")"
+                                                        data-deposit="@((long)r.Deposit)"
+                                                        data-verified="@(hasDep ? "true" : "false")"
+                                                        data-bs-toggle="modal" data-bs-target="#modalHuyDatBan"
+                                                        title="Hủy / Dời lịch / Xử lý cọc">
+                                                    <i class="bi bi-x"></i>
                                                 </button>
-                                            </form>
-                                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-action-cancel-res"
-                                                    data-res-id="@r.Id"
-                                                    data-customer-name="@r.CustomerName"
-                                                    data-table-name="@r.TableName"
-                                                    data-arrival="@r.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")"
-                                                    data-arrival-label="@r.ArrivalTime.ToString("HH:mm dd/MM")"
-                                                    data-deposit="@((long)r.Deposit)"
-                                                    data-verified="@(hasDep ? "true" : "false")"
-                                                    data-bs-toggle="modal" data-bs-target="#modalHuyDatBan"
-                                                    title="Hủy / Dời lịch / Xử lý cọc">
-                                                <i class="bi bi-x"></i>
-                                            </button>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -694,6 +719,8 @@
                                                 data-invoice-code="@t.ActiveInvoiceCode"
                                                 data-table-name="@t.Name"
                                                 data-customer-name="@t.ActiveCustomerName"
+                                                data-customer-balance="@t.ActiveCustomerBalance.ToString("0")"
+                                                data-customer-official="@(t.ActiveCustomerIsOfficial ? "true" : "false")"
                                                 data-tier-rate="@t.ActiveCustomerDiscountRate"
                                                 data-deposit="@((long)t.DepositCredit)"
                                                 data-fnb-fee="@((long)t.ServiceAmount)"
@@ -782,6 +809,33 @@
                             <a asp-controller="Tables" asp-action="Index" asp-route-tab="baotri" class="btn btn-outline-danger btn-sm pos-card-btn">
                                 <i class="bi bi-wrench"></i><span>Quản lý bảo trì</span>
                             </a>
+                        }
+                        @if (isAdminOrManager)
+                        {
+                            <div class="d-flex justify-content-end gap-1 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                <button type="button"
+                                        class="btn btn-dark btn-sm border-secondary text-info py-0 px-2"
+                                        style="border-radius: 2px !important; font-size: 0.72rem;"
+                                        title="Sửa bàn @t.Name"
+                                        data-id="@t.Id"
+                                        data-code="@t.Code"
+                                        data-name="@t.Name"
+                                        data-area-id="@t.AreaId"
+                                        data-type-id="@t.TableTypeId"
+                                        onclick="openEditTablePosFromBtn(this)">
+                                    <i class="bi bi-pencil-square me-1"></i>Sửa bàn
+                                </button>
+                                <button type="button"
+                                        class="btn btn-dark btn-sm border-secondary @(isPlaying ? "text-secondary opacity-50" : "text-danger") py-0 px-2"
+                                        style="border-radius: 2px !important; font-size: 0.72rem;"
+                                        title="@(isPlaying ? "Bàn đang chơi, không thể xóa" : $"Xóa bàn {t.Name}")"
+                                        data-id="@t.Id"
+                                        data-label="@t.Code — @t.Name"
+                                        @(isPlaying ? "disabled" : "")
+                                        onclick="confirmDeletePosTable(this)">
+                                    <i class="bi bi-trash me-1"></i>Xóa
+                                </button>
+                            </div>
                         }
                     </div>
                 </div>
@@ -1123,13 +1177,17 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Phương thức thanh toán (*):</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small text-muted mb-0">Phương thức thanh toán (*):</label>
+                            <span class="small font-monospace" id="payWalletBalanceBadge" style="color: #c084fc;">Ví HV: --</span>
+                        </div>
                         <select name="paymentMethodId" id="payMethodSelect" class="form-select bg-black text-light border-secondary" onchange="toggleCheckoutQr()">
                             @foreach (var pm in Model.PaymentMethods)
                             {
                                 <option value="@pm.Id" data-name="@pm.Name.ToLower()">@pm.Name</option>
                             }
                         </select>
+                        <div id="payWalletWarnBox" class="alert alert-danger py-1 px-2 small mt-2 mb-0 d-none" style="font-size: 0.76rem; border-radius: 2px;"></div>
                     </div>
 
                     <div id="checkoutQrBox" class="d-none p-2 bg-white text-dark text-center" style="border-radius: 2px;">
@@ -1139,7 +1197,7 @@
                 </div>
                 <div class="modal-footer border-secondary border-opacity-25">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-printer-fill me-1"></i> Hoàn tất &amp; Lưu Bill</button>
+                    <button type="submit" id="btnConfirmCheckout" class="btn btn-bolt-neon btn-sm px-4"><i class="bi bi-printer-fill me-1"></i> Hoàn tất &amp; Lưu Bill</button>
                 </div>
             </form>
         </div>
@@ -1457,6 +1515,7 @@
                                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">2. DT Tiền mặt trong ca:</span><span class="font-monospace text-warning fw-semibold">+@sumShift.CashSales.ToString("N0") đ</span></div>
                                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">3. DT VietQR trong ca:</span><span class="font-monospace text-info">@sumShift.VietQrSales.ToString("N0") đ</span></div>
                                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">4. DT Quẹt thẻ trong ca:</span><span class="font-monospace text-success">@sumShift.CardSales.ToString("N0") đ</span></div>
+                                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">4b. DT Ví HV trong ca <small>(trừ ví)</small>:</span><span class="font-monospace" style="color: #c084fc;">@sumShift.WalletSales.ToString("N0") đ</span></div>
                                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">5. Thu khác vào két:</span><span class="font-monospace text-success">+@sumShift.OtherCashIn.ToString("N0") đ</span></div>
                                     <div class="d-flex justify-content-between mb-2"><span class="text-muted">6. Chi lặt vặt từ két:</span><span class="font-monospace text-danger">-@sumShift.OtherCashOut.ToString("N0") đ</span></div>
                                     <div class="d-flex justify-content-between pt-2 border-top border-secondary">
@@ -1570,6 +1629,228 @@
     </div>
 </div>
 
+@if (isAdminOrManager)
+{
+    <!-- Form ẩn xóa bàn & xóa khung giờ từ POS (kích hoạt qua showBoltConfirmModal) -->
+    <form id="posDeleteTableForm" asp-action="DeleteTable" method="post" class="d-none">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" id="posDeleteTableId" />
+    </form>
+    <form id="posDeleteSlotForm" asp-action="DeleteTimeSlot" method="post" class="d-none">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" id="posDeleteSlotId" />
+    </form>
+
+    <!-- MODAL THÊM BÀN MỚI NGAY TRÊN POS -->
+    <div class="modal fade" id="modalThemBanPos" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title font-heading fw-bold"><i class="bi bi-plus-circle-fill text-success me-2"></i>THÊM BÀN BIDA MỚI</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="CreateTable" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-5">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Mã bàn</label>
+                                <input type="text" name="code" class="form-control form-control-bolt font-monospace text-uppercase" placeholder="VD: BAN_21" maxlength="20" required />
+                            </div>
+                            <div class="col-7">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Tên hiển thị</label>
+                                <input type="text" name="name" class="form-control form-control-bolt" placeholder="VD: Bàn 21 (Lỗ Pool)" maxlength="100" required />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Khu vực đặt bàn</label>
+                            <select name="tableAreaId" class="form-select form-select-bolt" required>
+                                @foreach (var a in Model.Areas)
+                                {
+                                    <option value="@a.Id">@a.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Loại bàn &amp; Biểu giá</label>
+                            <select name="tableTypeId" class="form-select form-select-bolt" required>
+                                @foreach (var tt in Model.TableTypes)
+                                {
+                                    <option value="@tt.Id">@tt.Name (@tt.BasePrice.ToString("N0") đ/giờ)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary border-opacity-25">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-bolt-neon btn-sm fw-bold"><i class="bi bi-check-lg me-1"></i>Lưu bàn mới</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA BÀN NGAY TRÊN POS -->
+    <div class="modal fade" id="modalSuaBanPos" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title font-heading fw-bold"><i class="bi bi-pencil-square text-info me-2"></i>CHỈNH SỬA THÔNG TIN BÀN</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="UpdateTable" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="editPosTableId" />
+                    <div class="modal-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-5">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Mã bàn</label>
+                                <input type="text" name="code" id="editPosTableCode" class="form-control form-control-bolt font-monospace text-uppercase" maxlength="20" required />
+                            </div>
+                            <div class="col-7">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Tên hiển thị</label>
+                                <input type="text" name="name" id="editPosTableName" class="form-control form-control-bolt" maxlength="100" required />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Khu vực đặt bàn</label>
+                            <select name="tableAreaId" id="editPosTableAreaId" class="form-select form-select-bolt" required>
+                                @foreach (var a in Model.Areas)
+                                {
+                                    <option value="@a.Id">@a.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Loại bàn</label>
+                            <select name="tableTypeId" id="editPosTableTypeId" class="form-select form-select-bolt" required>
+                                @foreach (var tt in Model.TableTypes)
+                                {
+                                    <option value="@tt.Id">@tt.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary border-opacity-25">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-info text-dark fw-bold btn-sm"><i class="bi bi-check-lg me-1"></i>Cập nhật bàn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL QUẢN LÝ KHUNG GIỜ GIÁ TRÊN POS (THÊM / SỬA / XÓA) -->
+    <div class="modal fade" id="modalQuanLyKhungGio" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title font-heading fw-bold">
+                        <i class="bi bi-clock-history text-warning me-2"></i>QUẢN LÝ KHUNG GIỜ &amp; ĐƠN GIÁ BÀN
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Form thêm khung giờ mới -->
+                    <form asp-action="CreateTimeSlot" method="post" class="p-3 mb-3 bg-black bg-opacity-50 border border-secondary border-opacity-50" style="border-radius: 2px;">
+                        @Html.AntiForgeryToken()
+                        <div class="small fw-bold text-uppercase text-warning mb-2"><i class="bi bi-plus-circle me-1"></i>Thêm khung giờ giá mới</div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label small text-muted mb-1">Loại bàn</label>
+                                <select name="tableTypeId" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var tt in Model.TableTypes)
+                                    {
+                                        <option value="@tt.Id">@tt.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small text-muted mb-1">Bắt đầu</label>
+                                <input type="time" name="startTime" value="12:00" class="form-control form-control-bolt form-control-sm" required />
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small text-muted mb-1">Kết thúc</label>
+                                <input type="time" name="endTime" value="15:00" class="form-control form-control-bolt form-control-sm" required />
+                            </div>
+                            <div class="col-7 col-md-3">
+                                <label class="form-label small text-muted mb-1">Đơn giá (đ/h)</label>
+                                <input type="number" name="slotPrice" value="65000" min="0" step="1" class="form-control form-control-bolt form-control-sm fw-bold" required />
+                            </div>
+                            <div class="col-5 col-md-2 d-grid">
+                                <button type="submit" class="btn btn-bolt-neon btn-sm fw-bold"><i class="bi bi-plus-lg me-1"></i>Thêm</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- External forms cho cập nhật từng dòng khung giờ -->
+                    @foreach (var s in Model.TimeSlots)
+                    {
+                        <form id="posUpdateSlotForm_@s.Id" asp-action="UpdateTimeSlot" method="post" class="d-none">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@s.Id" />
+                        </form>
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 small" style="min-width: 630px;">
+                            <thead class="bg-black text-uppercase text-secondary" style="font-size: 0.72rem;">
+                                <tr>
+                                    <th class="ps-2 text-nowrap">LOẠI BÀN</th>
+                                    <th style="min-width: 105px;">BẮT ĐẦU</th>
+                                    <th style="min-width: 105px;">KẾT THÚC</th>
+                                    <th style="min-width: 120px;">ĐƠN GIÁ (Đ/H)</th>
+                                    <th class="text-end pe-2 text-nowrap" style="min-width: 120px;">THAO TÁC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.TimeSlots.Any())
+                                {
+                                    <tr><td colspan="5" class="text-center text-muted py-3">Chưa có khung giờ nào. Đang áp dụng giá mặc định theo từng loại bàn.</td></tr>
+                                }
+                                @foreach (var s in Model.TimeSlots)
+                                {
+                                    string fid = $"posUpdateSlotForm_{s.Id}";
+                                    string desc = $"{s.TableTypeName} ({s.SlotStartTime:hh\\:mm}–{s.SlotEndTime:hh\\:mm})";
+                                    <tr>
+                                        <td class="ps-2 fw-bold text-white text-nowrap">@s.TableTypeName</td>
+                                        <td>
+                                            <input type="time" form="@fid" name="startTime" value="@s.SlotStartTime.ToString(@"hh\:mm")" class="form-control form-control-bolt form-control-sm font-monospace" style="min-width: 96px;" required />
+                                        </td>
+                                        <td>
+                                            <input type="time" form="@fid" name="endTime" value="@s.SlotEndTime.ToString(@"hh\:mm")" class="form-control form-control-bolt form-control-sm font-monospace" style="min-width: 96px;" required />
+                                        </td>
+                                        <td>
+                                            <input type="number" form="@fid" name="slotPrice" value="@((int)s.SlotPrice)" min="0" step="1" class="form-control form-control-bolt form-control-sm fw-bold text-end" style="color: var(--primary-neon); min-width: 112px;" required />
+                                        </td>
+                                        <td class="text-end pe-2 text-nowrap">
+                                            <div class="d-inline-flex gap-1">
+                                                <button type="submit" form="@fid" class="btn btn-outline-info btn-sm py-0 px-2" title="Lưu thay đổi khung giờ">
+                                                    <i class="bi bi-check-lg"></i> Lưu
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" title="Xóa khung giờ"
+                                                        data-id="@s.Id"
+                                                        data-label="@desc"
+                                                        onclick="confirmDeletePosSlot(this)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <span class="text-muted small me-auto">Mọi thay đổi đồng bộ trực tiếp với CSDL &amp; Quản lý Bàn &amp; Giá.</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @section Scripts {
     <script>
         const posSettings = {
@@ -1594,8 +1875,27 @@
             return minOfDay >= startMin || minOfDay < endMin;
         }
 
+        function getSlotDurationMinutes(startMin, endMin) {
+            if (startMin === endMin) return 1440;
+            return endMin > startMin ? (endMin - startMin) : (1440 - (startMin - endMin));
+        }
+
+        function findBestSlot(slots, minOfDay) {
+            if (!Array.isArray(slots) || slots.length === 0) return null;
+            const matches = slots
+                .map((sl, idx) => ({ sl, idx, dur: getSlotDurationMinutes(sl.startMin, sl.endMin) }))
+                .filter(x => isMinuteInRange(minOfDay, x.sl.startMin, x.sl.endMin));
+            if (matches.length === 0) return { sl: slots[0], idx: 0 };
+            matches.sort((a, b) => a.dur - b.dur || (b.sl.id || 0) - (a.sl.id || 0));
+            return matches[0];
+        }
+
         function getRateForMinute(cfg, minOfDay) {
             if (!cfg) return 60000;
+            if (Array.isArray(cfg.slots) && cfg.slots.length > 0) {
+                const best = findBestSlot(cfg.slots, minOfDay);
+                return Number((best && best.sl ? best.sl.price : cfg.fallbackPrice) || 60000);
+            }
             return isMinuteInRange(minOfDay, cfg.slot1StartMin, cfg.slot1EndMin) ? cfg.slot1Price : cfg.slot2Price;
         }
 
@@ -1624,16 +1924,24 @@
         function updateSlotBanner() {
             const now = new Date();
             const curMin = now.getHours() * 60 + now.getMinutes();
-            const pool = slotByKey['pool'], carom = slotByKey['carom'], vip = slotByKey['vip'];
-            if (!pool) return;
-            const isSlot1 = isMinuteInRange(curMin, pool.slot1StartMin, pool.slot1EndMin);
-            const label = isSlot1
-                ? `Khung Ngày (${fmtMin(pool.slot1StartMin)} - ${fmtMin(pool.slot1EndMin)})`
-                : `Khung Tối (${fmtMin(pool.slot2StartMin)} - ${fmtMin(pool.slot2EndMin)})`;
             const el = document.getElementById('posLiveSlotSummary');
-            if (el) {
-                el.textContent = `${label}: Pool ${getRateForMinute(pool, curMin).toLocaleString('vi-VN')}đ/h • Carom ${getRateForMinute(carom, curMin).toLocaleString('vi-VN')}đ/h • VIP ${getRateForMinute(vip, curMin).toLocaleString('vi-VN')}đ/h`;
+            if (!el || !Array.isArray(timeSlots) || timeSlots.length === 0) return;
+
+            const refCfg = slotByKey['pool'] || timeSlots[0];
+            let label = 'Đơn giá chuẩn';
+            if (refCfg && Array.isArray(refCfg.slots) && refCfg.slots.length > 0) {
+                const best = findBestSlot(refCfg.slots, curMin);
+                const idx = best ? best.idx : 0;
+                const sl = best ? best.sl : refCfg.slots[0];
+                const prefix = idx === 0 ? 'Khung Ngày' : idx === 1 ? 'Khung Tối' : `Khung ${idx + 1}`;
+                label = `${prefix} (${fmtMin(sl.startMin)} - ${fmtMin(sl.endMin)})`;
             }
+
+            const parts = timeSlots.map(cfg => {
+                const shortName = cfg.key === 'pool' ? 'Pool' : cfg.key === 'carom' ? 'Carom' : cfg.key === 'vip' ? 'VIP' : cfg.name;
+                return `${shortName} ${getRateForMinute(cfg, curMin).toLocaleString('vi-VN')}đ/h`;
+            });
+            el.textContent = `${label}: ${parts.join(' • ')}`;
         }
 
         // Lọc bàn theo Khu vực & Trạng thái
@@ -1836,7 +2144,7 @@
             });
         });
 
-        let checkoutState = { tableFee: 0, fnbFee: 0, vipRate: 0, deposit: 0, invCode: '' };
+        let checkoutState = { tableFee: 0, fnbFee: 0, vipRate: 0, deposit: 0, invCode: '', walletBalance: 0, isOfficial: false, balanceDue: 0 };
         document.querySelectorAll('.btn-action-pay').forEach(btn => {
             btn.addEventListener('click', function () {
                 const card = this.closest('.pos-playing-card');
@@ -1850,7 +2158,10 @@
                     fnbFee: Number(this.dataset.fnbFee || '0'),
                     vipRate: Number(this.dataset.tierRate || '0'),
                     deposit: Number(this.dataset.deposit || '0'),
-                    invCode: this.dataset.invoiceCode || ''
+                    invCode: this.dataset.invoiceCode || '',
+                    walletBalance: Number(this.dataset.customerBalance || '0'),
+                    isOfficial: this.dataset.customerOfficial === 'true',
+                    balanceDue: 0
                 };
 
                 document.getElementById('payInvoiceId').value = this.dataset.invoiceId;
@@ -1861,10 +2172,53 @@
                 document.getElementById('payPromoSelect').value = '';
                 document.getElementById('payManualDiscount').value = 0;
 
+                const balBadge = document.getElementById('payWalletBalanceBadge');
+                if (balBadge) {
+                    balBadge.textContent = checkoutState.isOfficial
+                        ? `Ví HV: ${checkoutState.walletBalance.toLocaleString('vi-VN')} đ`
+                        : 'Khách vãng lai (Chưa có Ví)';
+                    balBadge.style.color = checkoutState.isOfficial ? '#c084fc' : '#94a3b8';
+                }
+
                 recalcCheckoutModal();
                 toggleCheckoutQr();
             });
         });
+
+        function validateCheckoutWalletOption() {
+            const sel = document.getElementById('payMethodSelect');
+            const opt = sel?.options[sel.selectedIndex];
+            const pmName = (opt?.dataset?.name || '').toLowerCase();
+            const isWallet = pmName.includes('ví') || pmName.includes('wallet');
+            const warnBox = document.getElementById('payWalletWarnBox');
+            const submitBtn = document.getElementById('btnConfirmCheckout');
+
+            Array.from(sel?.options || []).forEach(o => {
+                const nm = (o.dataset?.name || '').toLowerCase();
+                if (nm.includes('ví') || nm.includes('wallet')) {
+                    const ok = checkoutState.isOfficial && checkoutState.walletBalance >= checkoutState.balanceDue;
+                    o.disabled = !ok;
+                    o.textContent = !checkoutState.isOfficial
+                        ? 'Ví thành viên (Chỉ áp dụng Hội viên)'
+                        : (checkoutState.walletBalance < checkoutState.balanceDue
+                            ? `Ví thành viên (Thiếu: còn ${checkoutState.walletBalance.toLocaleString('vi-VN')}đ)`
+                            : `Ví thành viên (Số dư: ${checkoutState.walletBalance.toLocaleString('vi-VN')}đ)`);
+                }
+            });
+
+            if (isWallet && (!checkoutState.isOfficial || checkoutState.walletBalance < checkoutState.balanceDue)) {
+                if (warnBox) {
+                    warnBox.textContent = !checkoutState.isOfficial
+                        ? 'Khách vãng lai chưa có Ví thành viên. Vui lòng chọn phương thức thanh toán khác!'
+                        : `Số dư Ví (${checkoutState.walletBalance.toLocaleString('vi-VN')}đ) không đủ thanh toán ${checkoutState.balanceDue.toLocaleString('vi-VN')}đ!`;
+                    warnBox.classList.remove('d-none');
+                }
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                if (warnBox) warnBox.classList.add('d-none');
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
 
         function recalcCheckoutModal() {
             const sub = checkoutState.tableFee + checkoutState.fnbFee;
@@ -1880,6 +2234,7 @@
             const grossBill = Math.max(0, sub - actualDisc);
             const appliedDep = Math.min(grossBill, checkoutState.deposit);
             const balanceDue = Math.max(0, grossBill - appliedDep);
+            checkoutState.balanceDue = balanceDue;
 
             document.getElementById('payTableFeePreview').textContent = checkoutState.tableFee.toLocaleString('vi-VN') + ' đ';
             document.getElementById('payFnbFeePreview').textContent = checkoutState.fnbFee.toLocaleString('vi-VN') + ' đ';
@@ -1900,6 +2255,7 @@
                 const accName = encodeURIComponent(posSettings.accName);
                 qrImg.src = `https://img.vietqr.io/image/${posSettings.bankCode}-${posSettings.accNo}-compact2.png?amount=${balanceDue}&addInfo=${addInfo}&accountName=${accName}`;
             }
+            validateCheckoutWalletOption();
         }
 
         function toggleCheckoutQr() {
@@ -1907,6 +2263,7 @@
             const name = sel.options[sel.selectedIndex]?.dataset?.name || '';
             const box = document.getElementById('checkoutQrBox');
             if (box) box.classList.toggle('d-none', !(name.includes('qr') || name.includes('chuyển khoản')));
+            validateCheckoutWalletOption();
         }
 
         // Đồng hồ chạy giây + tiền giờ real-time trên tất cả card Đang chơi
@@ -2063,7 +2420,7 @@
         window.addEventListener('bolt:bida-event', function (e) {
             const ev = e && e.detail;
             if (!ev) return;
-            if (ev.eventType === 'NEW_RESERVATION' || ev.eventType === 'RESERVATION_DEPOSITED') {
+            if (ev.eventType === 'NEW_RESERVATION' || ev.eventType === 'RESERVATION_DEPOSITED' || ev.eventType === 'TABLE_STRUCTURE_UPDATED') {
                 if (!document.querySelector('.modal.show')) {
                     setTimeout(() => location.reload(), 1200);
                 }
@@ -2131,7 +2488,7 @@
             const diff = actual - expectedShiftCash;
             const w = window.open('', '_blank', 'width=360,height=560');
             if (!w) return;
-            w.document.write(`<html><head><title>Phiếu Chốt Ca K80</title><style>body{font-family:monospace;font-size:12px;padding:12px;color:#000;}hr{border:none;border-top:1px dashed #333;margin:8px 0;}.r{display:flex;justify-content:space-between;margin:3px 0;}</style></head><body>`);
+            w.document.write('<' + 'html><' + 'head><title>Phiếu Chốt Ca K80</title><style>body{font-family:monospace;font-size:12px;padding:12px;color:#000;}hr{border:none;border-top:1px dashed #333;margin:8px 0;}.r{display:flex;justify-content:space-between;margin:3px 0;}</style></' + 'head><' + 'body>');
             w.document.write(`<div style="text-align:center;font-weight:bold;">@Model.Settings.ClubName</div>`);
             w.document.write(`<div style="text-align:center;font-size:10px;">@Model.Settings.Address<br/>Hotline: @Model.Settings.Hotline</div>`);
             w.document.write(`<div style="text-align:center;font-weight:bold;margin-top:4px;">PHIẾU CHỐT CA LÀM VIỆC</div><hr/>`);
@@ -2142,6 +2499,7 @@
             w.document.write(`<div class="r"><span>DT Tiền mặt:</span><span>@Model.ActiveShiftSummary.CashSales.ToString("N0") đ</span></div>`);
             w.document.write(`<div class="r"><span>DT VietQR:</span><span>@Model.ActiveShiftSummary.VietQrSales.ToString("N0") đ</span></div>`);
             w.document.write(`<div class="r"><span>DT Quẹt thẻ:</span><span>@Model.ActiveShiftSummary.CardSales.ToString("N0") đ</span></div>`);
+            w.document.write(`<div class="r"><span>DT Ví thành viên:</span><span>@Model.ActiveShiftSummary.WalletSales.ToString("N0") đ</span></div>`);
             w.document.write(`<div class="r"><span>Thu/Chi khác:</span><span>+@Model.ActiveShiftSummary.OtherCashIn.ToString("N0") / -@Model.ActiveShiftSummary.OtherCashOut.ToString("N0") đ</span></div><hr/>`);
             w.document.write(`<div class="r"><strong>Két lý thuyết:</strong><strong>${expectedShiftCash.toLocaleString('vi-VN')} đ</strong></div>`);
             w.document.write(`<div class="r"><strong>Thực đếm két:</strong><strong>${actual.toLocaleString('vi-VN')} đ</strong></div>`);
@@ -2154,8 +2512,61 @@
                 });
             }
             if (notes) w.document.write(`<hr/><div>Ghi chú: ${notes}</div>`);
-            w.document.write(`<script>window.print();<\/script></body></html>`);
+            w.document.write('<' + '/body><' + '/html>');
             w.document.close();
+            setTimeout(() => { try { w.focus(); w.print(); } catch (e) { } }, 150);
+        }
+
+        function openEditTablePosFromBtn(btn) {
+            if (!btn) return;
+            document.getElementById('editPosTableId').value = btn.dataset.id || '';
+            document.getElementById('editPosTableCode').value = btn.dataset.code || '';
+            document.getElementById('editPosTableName').value = btn.dataset.name || '';
+            document.getElementById('editPosTableAreaId').value = btn.dataset.areaId || '';
+            document.getElementById('editPosTableTypeId').value = btn.dataset.typeId || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaBanPos')).show();
+        }
+
+        function confirmDeletePosTable(btn) {
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const label = btn.dataset.label || '';
+            const submitDelete = () => {
+                document.getElementById('posDeleteTableId').value = id;
+                document.getElementById('posDeleteTableForm').submit();
+            };
+            if (typeof window.showBoltConfirmModal === 'function') {
+                window.showBoltConfirmModal({
+                    title: 'XÁC NHẬN XÓA BÀN',
+                    message: `Bạn có chắc muốn xóa ${label} khỏi hệ thống? (Chỉ xóa được bàn chưa có lịch sử hóa đơn/đặt bàn/bảo trì)`,
+                    confirmText: 'Xóa bàn',
+                    confirmClass: 'btn-danger',
+                    onConfirm: submitDelete
+                });
+            } else {
+                submitDelete();
+            }
+        }
+
+        function confirmDeletePosSlot(btn) {
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const label = btn.dataset.label || '';
+            const submitDelete = () => {
+                document.getElementById('posDeleteSlotId').value = id;
+                document.getElementById('posDeleteSlotForm').submit();
+            };
+            if (typeof window.showBoltConfirmModal === 'function') {
+                window.showBoltConfirmModal({
+                    title: 'XÁC NHẬN XÓA KHUNG GIỜ',
+                    message: `Xóa khung giờ ${label}? Biểu phí POS sẽ tự động tính lại theo các khung giờ còn lại.`,
+                    confirmText: 'Xóa khung giờ',
+                    confirmClass: 'btn-danger',
+                    onConfirm: submitDelete
+                });
+            } else {
+                submitDelete();
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {

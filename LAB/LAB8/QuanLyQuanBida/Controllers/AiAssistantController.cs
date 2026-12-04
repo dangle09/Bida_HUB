@@ -762,26 +762,32 @@ namespace QuanLyQuanBida.Controllers
                            $"<span class='text-muted'>(Số liệu tổng thu toàn CLB yêu cầu quyền VIEW_REPORTS trong Ma trận Quyền)</span>";
                 }
 
-                var todayPaid = await _context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán" && i.StartTime >= today).ToListAsync();
+                var todayPaid = (await _context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán" && i.StartTime >= today).ToListAsync())
+                    .Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode))
+                    .ToList();
                 var todayPaidIds = todayPaid.Select(i => i.Id).ToHashSet();
                 var pmNames = await _context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
                 var paysToday = todayPaidIds.Any()
                     ? await _context.InvoicePayments.AsNoTracking().Where(p => todayPaidIds.Contains(p.InvoiceId)).ToListAsync()
                     : new List<InvoicePayment>();
 
-                decimal cashAmt = 0m, qrAmt = 0m, cardAmt = 0m;
+                decimal cashAmt = 0m, qrAmt = 0m, cardAmt = 0m, walletAmt = 0m;
                 foreach (var p in paysToday)
                 {
                     string nm = pmNames.TryGetValue(p.PaymentMethodId, out var m) ? m : "";
-                    if (nm.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase)) cashAmt += p.Amount;
-                    else if (nm.Contains("QR", StringComparison.OrdinalIgnoreCase) || nm.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase)) qrAmt += p.Amount;
-                    else cardAmt += p.Amount;
+                    switch (CustomerCodeUtility.ClassifyPaymentMethodKey(nm))
+                    {
+                        case "cash": cashAmt += p.Amount; break;
+                        case "qr": qrAmt += p.Amount; break;
+                        case "wallet": walletAmt += p.Amount; break;
+                        default: cardAmt += p.Amount; break;
+                    }
                 }
                 int cancelledCount = await _context.Invoices.AsNoTracking().CountAsync(i => i.Status == "Đã hủy");
 
                 return $"<strong>Thống kê Hóa đơn &amp; Thanh toán (SQL Live):</strong><br/>" +
                        $"• Bill đang mở ({openBills.Count} bàn):<br/>{openSummary}<br/>" +
-                       $"• Đã thu hôm nay ({todayPaid.Count} bill): Tiền mặt <strong>{cashAmt:N0}đ</strong> | VietQR <strong>{qrAmt:N0}đ</strong> | Thẻ <strong>{cardAmt:N0}đ</strong>.<br/>" +
+                       $"• Đã thu hôm nay ({todayPaid.Count} bill): Tiền mặt <strong>{cashAmt:N0}đ</strong> | VietQR <strong>{qrAmt:N0}đ</strong> | Thẻ <strong>{cardAmt:N0}đ</strong> | Ví HV <strong>{walletAmt:N0}đ</strong>.<br/>" +
                        $"• Tổng hóa đơn đã hủy trong hệ thống: <strong>{cancelledCount} bill</strong>.";
             }
 
@@ -796,7 +802,9 @@ namespace QuanLyQuanBida.Controllers
                 }
 
                 var monthStart = new DateTime(today.Year, today.Month, 1);
-                var paidAll = await _context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán").ToListAsync();
+                var paidAll = (await _context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán").ToListAsync())
+                    .Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode))
+                    .ToList();
                 var todayPaid = paidAll.Where(i => i.StartTime >= today).ToList();
                 var yestPaid = paidAll.Where(i => i.StartTime >= today.AddDays(-1) && i.StartTime < today).ToList();
                 var monthPaid = paidAll.Where(i => i.StartTime >= monthStart).ToList();
@@ -975,11 +983,7 @@ namespace QuanLyQuanBida.Controllers
                 foreach (var tt in types.Where(t => _context.BilliardTables.Any(b => b.TableTypeId == t.Id)))
                 {
                     var ts = slots.Where(s => s.TableTypeId == tt.Id).ToList();
-                    decimal p1 = ts.Count >= 1 ? ts[0].SlotPrice : tt.BasePrice;
-                    decimal p2 = ts.Count >= 2 ? ts[1].SlotPrice : p1;
-                    string s1Win = ts.Count >= 1 ? $"{ts[0].SlotStartTime:hh\\:mm}-{ts[0].SlotEndTime:hh\\:mm}" : "Ngày";
-                    string s2Win = ts.Count >= 2 ? $"{ts[1].SlotStartTime:hh\\:mm}-{ts[1].SlotEndTime:hh\\:mm}" : "Tối";
-                    priceLines.Add($"• <strong>{tt.Name}</strong>: {p1:N0}đ/h ({s1Win}) | {p2:N0}đ/h ({s2Win})");
+                    priceLines.Add($"• <strong>{tt.Name}</strong>: {BidaPricingUtility.FormatTimeSlotsSummary(ts, tt.BasePrice)}");
                 }
                 string promoStr = promos.Any()
                     ? string.Join("<br/>", promos.Select(p => $"• <code>{p.Code}</code>: {p.Name} (HSD {p.EndDate:dd/MM})"))

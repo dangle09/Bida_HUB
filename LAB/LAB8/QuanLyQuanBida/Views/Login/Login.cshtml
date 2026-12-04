@@ -294,58 +294,54 @@
             </button>
         </form>
 
-        <!-- Phần kiểm thử phân quyền toàn bộ 14 tài khoản theo 4 nhóm vai trò -->
-        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-start">
-            <div class="mb-2 text-center" style="color: #94a3b8; font-size: 0.8rem; font-weight: 500;">
-                <i class="bi bi-lightning-charge-fill me-1" style="color: var(--bolt-neon);"></i>Truy cập nhanh toàn bộ 14 tài khoản phân quyền (tự điền user &amp; mật khẩu):
-            </div>
-            @{
-                var quickAccounts = ViewBag.QuickAccounts as List<QuanLyQuanBida.ViewModels.QuickLoginAccountItem> ?? new();
-                var pwByUsername = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        <!-- Phần kiểm thử phân quyền toàn bộ tài khoản theo 4 nhóm vai trò (đồng bộ DbInitializer) -->
+        @{
+            var quickAccounts = ViewBag.QuickAccounts as List<QuanLyQuanBida.ViewModels.QuickLoginAccountItem> ?? new();
+            var pwByUsername = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["admin_giang"] = "dngiang@123",
+                ["manager_dang"] = "lndang@123",
+                ["manager_hung"] = "nqhung@123",
+                ["manager_khoa"] = "tdkhoa@123",
+                ["cashier_mai"] = "ttmai@123",
+                ["cashier_linh"] = "ptlinh@123",
+                ["cashier_nam"] = "vmnam@123",
+                ["cashier_long"] = "ptblong@123",
+                ["waiter_tuan"] = "hatuan@123",
+                ["waiter_huy"] = "tghuy@123",
+                ["waiter_vy"] = "ltvy@123",
+                ["waiter_khoa"] = "ddkhoa@123",
+                ["waiter_sang"] = "tntsang@123",
+                ["waiter_tang"] = "httang@123"
+            };
+            if (!quickAccounts.Any())
+            {
+                quickAccounts = new List<QuanLyQuanBida.ViewModels.QuickLoginAccountItem>
                 {
-                    ["admin_giang"] = "giangcc111",
-                    ["manager_dang"] = "lndang@123",
-                    ["manager_khoa"] = "tdkhoa@123",
-                    ["manager_hung"] = "nqhung@123",
-                    ["cashier_mai"] = "ttmai@123",
-                    ["cashier_linh"] = "ptlinh@123",
-                    ["cashier_nam"] = "vmnam@123",
-                    ["cashier_long"] = "ptblong@123",
-                    ["waiter_tuan"] = "hatuan@123",
-                    ["waiter_huy"] = "tghuy@123",
-                    ["waiter_vy"] = "ltvy@123",
-                    ["waiter_sang"] = "tntsang@123",
-                    ["waiter_khoa"] = "ddkhoa@123",
-                    ["waiter_tang"] = "httang@123"
-                };
-                if (!quickAccounts.Any())
-                {
-                    quickAccounts = new List<QuanLyQuanBida.ViewModels.QuickLoginAccountItem>
-                    {
-                        new() { Username="admin_giang", FullName="Đào Ngọc Giang", RoleName="Admin", IsActive=true },
-                        new() { Username="manager_dang", FullName="Lê Nhật Đăng", RoleName="Manager", IsActive=true },
-                        new() { Username="manager_khoa", FullName="Trương Đăng Khoa", RoleName="Manager", IsActive=true },
-                        new() { Username="manager_hung", FullName="Nguyễn Quốc Hùng", RoleName="Manager", IsActive=false },
-                        new() { Username="cashier_mai", FullName="Trần Thị Mai", RoleName="Cashier", IsActive=true },
-                        new() { Username="cashier_linh", FullName="Phạm Thùy Linh", RoleName="Cashier", IsActive=true },
-                        new() { Username="cashier_nam", FullName="Võ Minh Nam", RoleName="Cashier", IsActive=true },
-                        new() { Username="cashier_long", FullName="Phạm Trần Bạch Long", RoleName="Cashier", IsActive=true },
-                        new() { Username="waiter_tuan", FullName="Hoàng Anh Tuấn", RoleName="Waiter", IsActive=true },
-                        new() { Username="waiter_huy", FullName="Trần Gia Huy", RoleName="Waiter", IsActive=true },
-                        new() { Username="waiter_vy", FullName="Lê Thảo Vy", RoleName="Waiter", IsActive=true },
-                        new() { Username="waiter_sang", FullName="Thân Nguyễn Tấn Sang", RoleName="Waiter", IsActive=true },
-                        new() { Username="waiter_khoa", FullName="Đỗ Đăng Khoa", RoleName="Waiter", IsActive=true },
-                        new() { Username="waiter_tang", FullName="Hoàng Thị Tang", RoleName="Waiter", IsActive=true }
-                    };
-                }
-                var roleGroups = new[]
-                {
-                    ("Admin", "Chủ quán", "var(--bolt-neon)", "bi-shield-fill"),
-                    ("Manager", "Quản lý", "#38bdf8", "bi-star-fill"),
-                    ("Cashier", "Thu ngân", "#facc15", "bi-cash-coin"),
-                    ("Waiter", "Phục vụ", "#c084fc", "bi-person-badge")
+                    new() { Username="admin_giang", FullName="Đào Ngọc Giang", RoleName="Admin", IsActive=true },
+                    new() { Username="manager_dang", FullName="Lê Nhật Đăng", RoleName="Manager", IsActive=true },
+                    new() { Username="manager_hung", FullName="Nguyễn Quốc Hùng", RoleName="Manager", IsActive=true },
+                    new() { Username="cashier_mai", FullName="Trần Thị Mai", RoleName="Cashier", IsActive=true },
+                    new() { Username="cashier_linh", FullName="Phạm Thùy Linh", RoleName="Cashier", IsActive=true },
+                    new() { Username="cashier_nam", FullName="Võ Minh Nam", RoleName="Cashier", IsActive=true },
+                    new() { Username="waiter_tuan", FullName="Hoàng Anh Tuấn", RoleName="Waiter", IsActive=true },
+                    new() { Username="waiter_huy", FullName="Trần Gia Huy", RoleName="Waiter", IsActive=true },
+                    new() { Username="waiter_vy", FullName="Lê Thảo Vy", RoleName="Waiter", IsActive=true },
+                    new() { Username="waiter_khoa", FullName="Đỗ Đăng Khoa", RoleName="Waiter", IsActive=false }
                 };
             }
+            var roleGroups = new[]
+            {
+                ("Admin", "Chủ quán", "var(--bolt-neon)", "bi-shield-fill"),
+                ("Manager", "Quản lý", "#38bdf8", "bi-star-fill"),
+                ("Cashier", "Thu ngân", "#facc15", "bi-cash-coin"),
+                ("Waiter", "Phục vụ", "#c084fc", "bi-person-badge")
+            };
+        }
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-start">
+            <div class="mb-2 text-center" style="color: #94a3b8; font-size: 0.8rem; font-weight: 500;">
+                <i class="bi bi-lightning-charge-fill me-1" style="color: var(--bolt-neon);"></i>Truy cập nhanh toàn bộ @quickAccounts.Count tài khoản phân quyền (tự điền user &amp; mật khẩu):
+            </div>
             <div class="d-flex flex-column gap-2">
                 @foreach (var grp in roleGroups)
                 {

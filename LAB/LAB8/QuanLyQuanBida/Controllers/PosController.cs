@@ -223,6 +223,8 @@ namespace QuanLyQuanBida.Controllers
                     ActiveOpenerName = activeOpenerName,
                     ActiveCustomerTier = displayTier,
                     ActiveCustomerDiscountRate = effectiveRate,
+                    ActiveCustomerBalance = invCust?.AccountBalance ?? 0m,
+                    ActiveCustomerIsOfficial = DropdownSortUtility.IsOfficialMember(invCust),
                     StartTime = inv?.StartTime,
                     SnapshotTableAmount = inv?.TableAmount ?? 0m,
                     AccruedTableAmount = runningFee,
@@ -244,12 +246,22 @@ namespace QuanLyQuanBida.Controllers
                     tableTypeId = t.Id,
                     key,
                     name = t.Name,
+                    fallbackPrice = (int)t.BasePrice,
                     slot1StartMin = (int)(s1?.SlotStartTime.TotalMinutes ?? 480),
                     slot1EndMin = (int)(s1?.SlotEndTime.TotalMinutes ?? 1020),
                     slot1Price = (int)(s1?.SlotPrice ?? t.BasePrice),
                     slot2StartMin = (int)(s2?.SlotStartTime.TotalMinutes ?? 1020),
                     slot2EndMin = (int)(s2?.SlotEndTime.TotalMinutes ?? 480),
-                    slot2Price = (int)(s2?.SlotPrice ?? t.BasePrice)
+                    slot2Price = (int)(s2?.SlotPrice ?? t.BasePrice),
+                    slots = tSlots.Select(s => new
+                    {
+                        id = s.Id,
+                        startMin = (int)s.SlotStartTime.TotalMinutes,
+                        endMin = (int)s.SlotEndTime.TotalMinutes,
+                        startStr = s.SlotStartTime.ToString(@"hh\:mm"),
+                        endStr = s.SlotEndTime.ToString(@"hh\:mm"),
+                        price = (int)s.SlotPrice
+                    }).ToList()
                 };
             }).ToList();
 
@@ -262,9 +274,10 @@ namespace QuanLyQuanBida.Controllers
             var pmDict = payMethods.ToDictionary(p => p.Id, p => p.Name);
 
             bool canSeeRevenue = User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Cashier");
-            decimal todayRev = 0m, todayCash = 0m, todayQr = 0m, todayCard = 0m;
+            decimal todayRev = 0m, todayCash = 0m, todayQr = 0m, todayCard = 0m, todayWallet = 0m;
             if (canSeeRevenue)
             {
+                // Loại trừ phiếu thu hộ NAPVI- khỏi Doanh thu hôm nay để tránh tính trùng khi khách thanh toán bill bằng Ví HV
                 var allPaidTodayInvs = await _context.Invoices.AsNoTracking()
                     .Where(i => i.Status == "Đã thanh toán")
                     .ToListAsync();
@@ -272,16 +285,21 @@ namespace QuanLyQuanBida.Controllers
                 var latestPayByInv = allPays.GroupBy(p => p.InvoiceId)
                     .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.PaymentTime).First());
                 var todayPaidIds = allPaidTodayInvs
-                    .Where(i => (latestPayByInv.TryGetValue(i.Id, out var lp) ? lp.PaymentTime : (i.EndTime ?? i.StartTime)).Date == today)
+                    .Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode)
+                                && (latestPayByInv.TryGetValue(i.Id, out var lp) ? lp.PaymentTime : (i.EndTime ?? i.StartTime)).Date == today)
                     .Select(i => i.Id)
                     .ToHashSet();
                 todayRev = allPaidTodayInvs.Where(i => todayPaidIds.Contains(i.Id)).Sum(i => i.TotalPayment);
                 foreach (var p in allPays.Where(x => todayPaidIds.Contains(x.InvoiceId)))
                 {
                     string m = pmDict.TryGetValue(p.PaymentMethodId, out var n) ? n : "";
-                    if (m.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase)) todayCash += p.Amount;
-                    else if (m.Contains("QR", StringComparison.OrdinalIgnoreCase) || m.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase)) todayQr += p.Amount;
-                    else todayCard += p.Amount;
+                    switch (CustomerCodeUtility.ClassifyPaymentMethodKey(m))
+                    {
+                        case "cash": todayCash += p.Amount; break;
+                        case "qr": todayQr += p.Amount; break;
+                        case "wallet": todayWallet += p.Amount; break;
+                        default: todayCard += p.Amount; break;
+                    }
                 }
             }
 
@@ -392,7 +410,18 @@ namespace QuanLyQuanBida.Controllers
                 TodayCashRevenue = isAdminUser ? todayCash : 0m,
                 TodayQrRevenue = isAdminUser ? todayQr : 0m,
                 TodayCardRevenue = isAdminUser ? todayCard : 0m,
+                TodayWalletRevenue = isAdminUser ? todayWallet : 0m,
                 TimeSlotsJson = JsonSerializer.Serialize(slotConfig),
+                TableTypes = types,
+                TimeSlots = slots.Select(s => new TimeSlotRowViewModel
+                {
+                    Id = s.Id,
+                    TableTypeId = s.TableTypeId,
+                    TableTypeName = typeDict.TryGetValue(s.TableTypeId, out var stType) ? stType.Name : $"Loại #{s.TableTypeId}",
+                    SlotStartTime = s.SlotStartTime,
+                    SlotEndTime = s.SlotEndTime,
+                    SlotPrice = s.SlotPrice
+                }).ToList(),
                 PromotionsJson = JsonSerializer.Serialize(activePromos.Select(p => new
                 {
                     id = p.Id,
@@ -1299,6 +1328,24 @@ namespace QuanLyQuanBida.Controllers
             decimal appliedDeposit = Math.Min(totalBillValue, verifiedDeposit);
             decimal balanceDue = Math.Max(0m, totalBillValue - appliedDeposit);
 
+            int pmId = paymentMethodId > 0 ? paymentMethodId : await _context.PaymentMethods.OrderBy(p => p.Id).Select(p => p.Id).FirstOrDefaultAsync();
+            var selectedPm = await _context.PaymentMethods.AsNoTracking().FirstOrDefaultAsync(p => p.Id == pmId);
+            bool payByWallet = CustomerCodeUtility.IsWalletPaymentMethodName(selectedPm?.Name);
+            if (payByWallet)
+            {
+                if (isWalkIn || cust == null || !DropdownSortUtility.IsOfficialMember(cust))
+                {
+                    TempData["ErrorMessage"] = "Khách vãng lai chưa có Ví thành viên. Vui lòng nâng cấp hội viên hoặc chọn Tiền mặt / VietQR / Quẹt thẻ!";
+                    return RedirectToAction(nameof(Index));
+                }
+                if (cust.AccountBalance < balanceDue)
+                {
+                    TempData["ErrorMessage"] = $"Số dư Ví thành viên của {cust.FullName} hiện có {cust.AccountBalance:N0}đ, không đủ thanh toán {balanceDue:N0}đ!";
+                    return RedirectToAction(nameof(Index));
+                }
+                cust.AccountBalance -= balanceDue;
+            }
+
             int origOpenerUserId = invoice.UserId;
             DateTime origOpenedAt = invoice.StartTime;
             string origOpenerName = await _context.Users.AsNoTracking()
@@ -1318,7 +1365,6 @@ namespace QuanLyQuanBida.Controllers
             invoice.EndTime = now;
             invoice.Status = "Đã thanh toán";
 
-            int pmId = paymentMethodId > 0 ? paymentMethodId : await _context.PaymentMethods.OrderBy(p => p.Id).Select(p => p.Id).FirstOrDefaultAsync();
             InvoicePayment? balancePayment = null;
             InvoicePayment? depositPayment = null;
 
@@ -1369,8 +1415,11 @@ namespace QuanLyQuanBida.Controllers
                 });
             }
 
+            string walletPayNote = payByWallet && cust != null
+                ? $" • Đã trừ Ví HV {balanceDue:N0}đ (còn {cust.AccountBalance:N0}đ)"
+                : "";
             AddLog("PAY_INVOICE", "Invoices", invoice.Id,
-                $"POS thanh toán {invoice.InvoiceCode} ({table?.Name}): Tổng bill {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (Cọc trước {appliedDeposit:N0}đ + Thu thêm {balanceDue:N0}đ)" : "")}");
+                ValidationUtility.Truncate($"POS thanh toán {invoice.InvoiceCode} ({table?.Name}): Tổng bill {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (Cọc trước {appliedDeposit:N0}đ + Thu thêm {balanceDue:N0}đ)" : "")}{walletPayNote}", 250));
             await _context.SaveChangesAsync();
             await BidaPricingUtility.SyncTableStatusesAsync(_context);
 
@@ -1397,7 +1446,7 @@ namespace QuanLyQuanBida.Controllers
                 collectedShiftLabel);
 
             await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_UPDATED", title = "Thanh toán hoàn tất", message = $"{table?.Name} đã thanh toán {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (khách trả thêm {balanceDue:N0}đ)" : "")}." });
-            TempData["SuccessMessage"] = $"Thanh toán thành công {invoice.InvoiceCode} ({table?.Name}): Tổng bill {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (đã trừ cọc {appliedDeposit:N0}đ → thu thêm {balanceDue:N0}đ)" : "")}!{(earnedPts > 0 ? $" Hội viên +{earnedPts} điểm." : "")}";
+            TempData["SuccessMessage"] = $"Thanh toán thành công {invoice.InvoiceCode} ({table?.Name}): Tổng bill {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (đã trừ cọc {appliedDeposit:N0}đ → thu thêm {balanceDue:N0}đ)" : "")}!{(payByWallet && cust != null ? $" Đã trừ Ví thành viên {balanceDue:N0}đ (số dư còn {cust.AccountBalance:N0}đ)." : "")}{(earnedPts > 0 ? $" Hội viên +{earnedPts} điểm." : "")}";
             TempData["PrintInvoiceId"] = invoice.Id;
             return RedirectToAction(nameof(Index));
         }
@@ -1666,6 +1715,7 @@ namespace QuanLyQuanBida.Controllers
             openShift.CashSales = live.CashSales;
             openShift.VietQrSales = live.VietQrSales;
             openShift.CardSales = live.CardSales;
+            openShift.WalletSales = live.WalletSales;
             openShift.OtherCashIn = live.OtherCashIn;
             openShift.OtherCashOut = live.OtherCashOut;
             openShift.ExpectedCash = live.ExpectedCash;
@@ -1745,15 +1795,114 @@ namespace QuanLyQuanBida.Controllers
             return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) && uid > 0 ? uid : 1;
         }
 
+        // =========================================================================
+        // QUẢN LÝ BÀN & KHUNG GIỜ GIÁ NGAY TRÊN POS (CHỈ ADMIN & MANAGER)
+        // =========================================================================
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateTable(string code, string name, int tableAreaId, int tableTypeId)
+        {
+            var (ok, msg, newId) = await BidaPricingUtility.CreateTableAsync(_context, code, name, tableAreaId, tableTypeId);
+            if (ok && newId.HasValue)
+            {
+                AddLog("CREATE_TABLE", "BilliardTables", newId.Value, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Thêm bàn POS", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateTable(int id, string code, string name, int tableAreaId, int tableTypeId)
+        {
+            var (ok, msg) = await BidaPricingUtility.UpdateTableAsync(_context, id, code, name, tableAreaId, tableTypeId);
+            if (ok)
+            {
+                AddLog("UPDATE_TABLE", "BilliardTables", id, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Cập nhật bàn POS", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteTable(int id)
+        {
+            var (ok, msg) = await BidaPricingUtility.DeleteTableAsync(_context, id);
+            if (ok)
+            {
+                AddLog("DELETE_TABLE", "BilliardTables", id, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Xóa bàn POS", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateTimeSlot(int tableTypeId, string startTime, string endTime, decimal slotPrice)
+        {
+            var (ok, msg) = await BidaPricingUtility.CreateTimeSlotAsync(_context, tableTypeId, startTime, endTime, slotPrice);
+            if (ok)
+            {
+                AddLog("CREATE_TIMESLOT", "TimeSlotPrices", tableTypeId, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Thêm khung giờ giá", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateTimeSlot(int id, string startTime, string endTime, decimal slotPrice)
+        {
+            var (ok, msg) = await BidaPricingUtility.UpdateTimeSlotAsync(_context, id, startTime, endTime, slotPrice);
+            if (ok)
+            {
+                AddLog("UPDATE_TIMESLOT", "TimeSlotPrices", id, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Cập nhật khung giờ giá", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOrManager")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteTimeSlot(int id)
+        {
+            var (ok, msg) = await BidaPricingUtility.DeleteTimeSlotAsync(_context, id);
+            if (ok)
+            {
+                AddLog("DELETE_TIMESLOT", "TimeSlotPrices", id, msg);
+                await _context.SaveChangesAsync();
+                await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_STRUCTURE_UPDATED", title = "Xóa khung giờ giá", message = msg });
+            }
+            TempData[ok ? "SuccessMessage" : "ErrorMessage"] = msg;
+            return RedirectToAction(nameof(Index));
+        }
+
         private void AddLog(string action, string tableName, int recordId, string description)
         {
             _context.ActivityLogs.Add(new ActivityLog
             {
                 UserId = GetCurrentUserId(),
-                Action = action,
-                TableName = tableName,
+                Action = ValidationUtility.Truncate(action, 50),
+                TableName = ValidationUtility.Truncate(tableName, 50),
                 RecordId = recordId,
-                Description = description,
+                Description = ValidationUtility.Truncate(description, 250),
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
                 CreatedAt = DateTime.Now
             });

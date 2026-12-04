@@ -46,7 +46,7 @@
             else
             {
                 <span class="badge bg-secondary p-2 d-flex align-items-center gap-1" style="border-radius: 2px !important;" title="Chỉ Admin và Manager mới có quyền thêm/sửa/xóa">
-                    <i class="bi bi-lock-fill text-warning"></i> 👤 Chế độ Thu ngân (Chỉ xem)
+                    <i class="bi bi-lock-fill text-warning"></i> Chế độ Chỉ xem
                 </span>
             }
         </div>
@@ -59,7 +59,7 @@
                 <i class="bi bi-list-ul me-1" style="color: var(--primary-neon);"></i> Danh sách danh mục hiện có (@Model.Count() nhóm)
             </span>
             <div class="badge bg-black border border-secondary text-secondary small" style="border-radius: 2px !important;">
-                Quyền: <span class="text-success">Admin & Quản lý (Toàn quyền)</span> | <span class="text-info">Thu ngân (Chỉ xem)</span>
+                Quyền: <span class="text-success">Admin &amp; Quản lý (Toàn quyền)</span> | <span class="text-muted">Thu ngân &amp; Phục vụ (Bị hạn chế)</span>
             </div>
         </div>
         <div class="table-responsive">
@@ -124,10 +124,10 @@
                                         }
                                         else
                                         {
-                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn-labeled" disabled title="Thu ngân không có quyền Sửa">
+                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn-labeled" disabled title="Chỉ Quản lý / Admin mới có quyền Sửa">
                                                 <i class="bi bi-lock"></i><span>Sửa</span>
                                             </button>
-                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn-labeled" disabled title="Thu ngân không có quyền Xóa">
+                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn-labeled" disabled title="Chỉ Quản lý / Admin mới có quyền Xóa">
                                                 <i class="bi bi-lock"></i><span>Xóa</span>
                                             </button>
                                         }

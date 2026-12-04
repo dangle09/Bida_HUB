@@ -42,7 +42,7 @@ namespace QuanLyQuanBida.Data.Configurations
 
             builder.Property(x => x.Status)
                 .HasColumnName("Status")
-                .HasMaxLength(20)
+                .HasMaxLength(50)
                 .IsRequired();
 
         }
