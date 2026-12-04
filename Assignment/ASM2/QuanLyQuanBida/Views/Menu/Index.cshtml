@@ -8,6 +8,7 @@
     ViewData["Title"] = "Thực đơn & Dịch vụ - BOLT BILLIARDS";
     Layout = "_AdminLayout";
     bool isAdminOrManager = User.IsInRole("Admin") || User.IsInRole("Manager");
+    string viewOnlyRoleLabel = User.IsInRole("Waiter") ? "Phục vụ" : "Thu ngân";
     var categories = ViewBag.Categories as List<QuanLyQuanBida.Models.Category> ?? new List<QuanLyQuanBida.Models.Category>();
     var categoryDict = ViewBag.CategoryDict as Dictionary<int, QuanLyQuanBida.Models.Category> ?? new Dictionary<int, QuanLyQuanBida.Models.Category>();
     var stockDict = ViewBag.StockDict as Dictionary<int, int> ?? new Dictionary<int, int>();
@@ -48,7 +49,7 @@
             else
             {
                 <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 p-2" style="border-radius: 2px;">
-                    <i class="bi bi-lock-fill me-1"></i> Quyền Thu ngân: Chỉ xem & tìm kiếm thực đơn
+                    <i class="bi bi-lock-fill me-1"></i> Quyền @viewOnlyRoleLabel: Chỉ xem &amp; tìm kiếm thực đơn
                 </span>
             }
         </div>
@@ -238,7 +239,7 @@
                                         }
                                         else
                                         {
-                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn" disabled title="Thu ngân chỉ có quyền xem">
+                                            <button type="button" class="btn btn-outline-secondary opacity-50 action-btn" disabled title="Quyền @viewOnlyRoleLabel chỉ có quyền xem">
                                                 <i class="bi bi-lock-fill"></i>
                                             </button>
                                         }
@@ -269,7 +270,7 @@
             <div class="bolt-pagination-bar">
                 <div class="small text-muted">Trang <strong class="text-white">@mCurPage / @mTotPages</strong> • Tổng <strong class="text-white">@mTotFilt</strong> món (30 dòng/trang)</div>
                 <ul class="bolt-pagination">
-                    <li><a class="bolt-page-link @(mCurPage <= 1 ? "disabled" : "")" asp-action="Index" asp-route-page="@(mCurPage - 1)" asp-route-categoryId="@selectedCatId" asp-route-searchString="@searchStr"><i class="bi bi-chevron-left"></i></a></li>
+                    <li><a class="bolt-page-link @(mCurPage <= 1 ? "disabled" : "")" asp-action="Index" asp-route-page="@(Math.Max(1, mCurPage - 1))" asp-route-categoryId="@selectedCatId" asp-route-searchString="@searchStr"><i class="bi bi-chevron-left"></i></a></li>
                     @for (int p = 1; p <= mTotPages; p++)
                     {
                         <li><a class="bolt-page-link @(p == mCurPage ? "active" : "")" asp-action="Index" asp-route-page="@p" asp-route-categoryId="@selectedCatId" asp-route-searchString="@searchStr">@p</a></li>

@@ -1538,9 +1538,10 @@ namespace QuanLyQuanBida.Controllers
         public IActionResult Privacy() => View();
 
         [AllowAnonymous]
-        public IActionResult AccessDenied()
+        public IActionResult AccessDenied(string? returnUrl = null)
         {
             ViewData["Title"] = "Không có quyền truy cập (403)";
+            ViewBag.DenialInfo = PermissionUtility.DescribeAccessDenial(_context, User, returnUrl);
             return View();
         }
 

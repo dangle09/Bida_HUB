@@ -353,7 +353,7 @@
                                     <td class="text-center"><span class="badge @(isWaitQr ? "bg-warning text-dark" : hasDep ? "bg-success text-dark" : "bg-info text-dark") fw-bold">@r.Status</span></td>
                                     <td class="text-end pe-3 text-nowrap">
                                         <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                                            @if (isWaitQr || !hasDep)
+                                            @if (canUseCashierPos && (isWaitQr || !hasDep))
                                             {
                                                 <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 btn-action-verify-dep"
                                                         data-res-id="@r.Id"
@@ -364,7 +364,7 @@
                                                     <i class="bi bi-cash-coin"></i> @(isWaitQr ? "Xác nhận cọc" : "Thu cọc")
                                                 </button>
                                             }
-                                            @if (r.Status == "Chờ xác nhận")
+                                            @if (canUseCashierPos && r.Status == "Chờ xác nhận")
                                             {
                                                 <form asp-action="ConfirmReservation" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
@@ -377,30 +377,37 @@
                                                 <form asp-action="CheckInReservation" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="reservationId" value="@r.Id" />
-                                                    <button type="submit" class="btn btn-bolt-neon btn-sm py-0 px-2 fw-bold"><i class="bi bi-play-fill"></i> Nhận bàn</button>
+                                                    <button type="submit" class="btn btn-bolt-neon btn-sm py-0 px-2 fw-bold @(waiterBlockedNoShift ? "opacity-50" : "")" @(waiterBlockedNoShift ? "disabled" : "")><i class="bi bi-play-fill"></i> Nhận bàn</button>
                                                 </form>
                                             }
-                                            <form asp-action="CancelReservation" method="post" class="d-inline">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="reservationId" value="@r.Id" />
-                                                <input type="hidden" name="mode" value="demo_expire" />
-                                                <input type="hidden" name="reason" value="Demo mô phỏng khách quá giờ giữ bàn (@(r.GraceMinutes) phút)" />
-                                                <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Demo quá giờ @r.GraceMinutes phút (tịch thu cọc nếu có)">
-                                                    <i class="bi bi-fast-forward-fill"></i> Test quá @(r.GraceMinutes)p
+                                            else if (!canUseCashierPos)
+                                            {
+                                                <span class="badge bg-black border border-secondary text-muted">Chờ Thu ngân thu cọc</span>
+                                            }
+                                            @if (canUseCashierPos)
+                                            {
+                                                <form asp-action="CancelReservation" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="reservationId" value="@r.Id" />
+                                                    <input type="hidden" name="mode" value="demo_expire" />
+                                                    <input type="hidden" name="reason" value="Demo mô phỏng khách quá giờ giữ bàn (@(r.GraceMinutes) phút)" />
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Demo quá giờ @r.GraceMinutes phút (tịch thu cọc nếu có)">
+                                                        <i class="bi bi-fast-forward-fill"></i> Test quá @(r.GraceMinutes)p
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-action-cancel-res"
+                                                        data-res-id="@r.Id"
+                                                        data-customer-name="@r.CustomerName"
+                                                        data-table-name="@r.TableName"
+                                                        data-arrival="@r.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")"
+                                                        data-arrival-label="@r.ArrivalTime.ToString("HH:mm dd/MM")"
+                                                        data-deposit="@((long)r.Deposit)"
+                                                        data-verified="@(hasDep ? "true" : "false")"
+                                                        data-bs-toggle="modal" data-bs-target="#modalHuyDatBan"
+                                                        title="Hủy / Dời lịch / Xử lý cọc">
+                                                    <i class="bi bi-x"></i>
                                                 </button>
-                                            </form>
-                                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-action-cancel-res"
-                                                    data-res-id="@r.Id"
-                                                    data-customer-name="@r.CustomerName"
-                                                    data-table-name="@r.TableName"
-                                                    data-arrival="@r.ArrivalTime.ToString("yyyy-MM-ddTHH:mm")"
-                                                    data-arrival-label="@r.ArrivalTime.ToString("HH:mm dd/MM")"
-                                                    data-deposit="@((long)r.Deposit)"
-                                                    data-verified="@(hasDep ? "true" : "false")"
-                                                    data-bs-toggle="modal" data-bs-target="#modalHuyDatBan"
-                                                    title="Hủy / Dời lịch / Xử lý cọc">
-                                                <i class="bi bi-x"></i>
-                                            </button>
+                                            }
                                         </div>
                                     </td>
                                 </tr>

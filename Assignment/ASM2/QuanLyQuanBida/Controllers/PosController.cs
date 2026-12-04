@@ -1899,10 +1899,10 @@ namespace QuanLyQuanBida.Controllers
             _context.ActivityLogs.Add(new ActivityLog
             {
                 UserId = GetCurrentUserId(),
-                Action = action,
-                TableName = tableName,
+                Action = ValidationUtility.Truncate(action, 50),
+                TableName = ValidationUtility.Truncate(tableName, 50),
                 RecordId = recordId,
-                Description = description,
+                Description = ValidationUtility.Truncate(description, 250),
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
                 CreatedAt = DateTime.Now
             });

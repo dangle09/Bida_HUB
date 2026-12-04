@@ -285,7 +285,7 @@
                         <ul class="bolt-pagination">
                             <li>
                                 <a class="bolt-page-link @(Model.MemberPage <= 1 ? "disabled" : "")"
-                                   asp-action="Index" asp-route-page="@(Model.MemberPage - 1)" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId" asp-route-tab="hoivien" asp-route-customerGroup="@Model.CustomerGroup">
+                                   asp-action="Index" asp-route-page="@(Math.Max(1, Model.MemberPage - 1))" asp-route-searchString="@searchStr" asp-route-tierId="@selectedTierId" asp-route-tab="hoivien" asp-route-customerGroup="@Model.CustomerGroup">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -480,7 +480,7 @@
                                 <ul class="bolt-pagination">
                                     <li>
                                         <a class="bolt-page-link @(Model.LockerPage <= 1 ? "disabled" : "")"
-                                           asp-action="Index" asp-route-tab="cogui" asp-route-lockerPage="@(Model.LockerPage - 1)" asp-route-lockerSearch="@lockerSearch" asp-route-lockerStatus="@lockerStatus">
+                                           asp-action="Index" asp-route-tab="cogui" asp-route-lockerPage="@(Math.Max(1, Model.LockerPage - 1))" asp-route-lockerSearch="@lockerSearch" asp-route-lockerStatus="@lockerStatus">
                                             <i class="bi bi-chevron-left"></i>
                                         </a>
                                     </li>

@@ -16,7 +16,14 @@
         <i class="bi bi-geo-alt-fill text-warning me-2"></i>
         <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
         <span class="mx-2 text-muted">/</span>
-        <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <a asp-controller="Categories" asp-action="Index">Quản lý hàng hóa</a>
+        }
+        else
+        {
+            <span class="text-muted">Quản lý hàng hóa</span>
+        }
         <span class="mx-2 text-muted">/</span>
         <span class="text-white fw-semibold">Kho & Nhập hàng</span>
     </div>

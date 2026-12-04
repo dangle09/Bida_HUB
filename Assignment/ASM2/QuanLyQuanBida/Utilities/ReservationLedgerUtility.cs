@@ -603,7 +603,7 @@ namespace QuanLyQuanBida.Utilities
 
             res.Status = verifiedDeposit > 0m
                 ? (isAutoOrDemo ? "Quá giờ (Mất cọc)" : "Đã hủy (Mất cọc)")
-                : (isAutoOrDemo ? "Quá giờ (Hủy tự động)" : "Đã hủy");
+                : (isAutoOrDemo ? "Quá giờ (Hủy)" : "Đã hủy");
 
             string forfeitSummary = "Không có cọc bị tịch thu";
             if (verifiedDeposit > 0m)

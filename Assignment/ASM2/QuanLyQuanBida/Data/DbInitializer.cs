@@ -18,8 +18,10 @@ namespace QuanLyQuanBida.Data
                     ALTER TABLE dbo.AiStates ALTER COLUMN StateValue NVARCHAR(MAX) NOT NULL;
                 IF COL_LENGTH('dbo.AiMessages', 'Content') BETWEEN 1 AND 8000
                     ALTER TABLE dbo.AiMessages ALTER COLUMN Content NVARCHAR(MAX) NOT NULL;
-                IF COL_LENGTH('dbo.LockerRentals', 'Status') BETWEEN 1 AND 48
+                IF COL_LENGTH('dbo.LockerRentals', 'Status') BETWEEN 1 AND 98
                     ALTER TABLE dbo.LockerRentals ALTER COLUMN Status NVARCHAR(50) NOT NULL;
+                IF COL_LENGTH('dbo.Reservations', 'Status') BETWEEN 1 AND 98
+                    ALTER TABLE dbo.Reservations ALTER COLUMN Status NVARCHAR(50) NOT NULL;
                 IF COL_LENGTH('dbo.Categories', 'Image') IS NULL
                     ALTER TABLE dbo.Categories ADD Image NVARCHAR(255) NULL;
                 IF COL_LENGTH('dbo.GoodsReceipts', 'ReceiptImageUrl') IS NULL

@@ -199,7 +199,8 @@
                                                     style="border-radius: 2px;"
                                                     data-id="@t.Id"
                                                     data-label="@t.Code — @t.Name"
-                                                    @(isPlayingRow ? "disabled title=\"Bàn đang chơi, không thể xóa\"" : "")
+                                                    disabled="@(isPlayingRow ? "disabled" : null)"
+                                                    title="@(isPlayingRow ? "Bàn đang chơi, không thể xóa" : "Xóa bàn")"
                                                     onclick="confirmDeleteTableFromBtn(this)">
                                                 <i class="bi bi-trash"></i>
                                             </button>

@@ -1,7 +1,9 @@
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _accessDb
 @* ===================================================================================
    WEB QUẢN LÝ (BIDA POS & ADMIN DASHBOARD) - TRANG THÔNG BÁO TỪ CHỐI TRUY CẬP (403)
    - Tên file: Views/Home/AccessDenied.cshtml
-   - Vai trò: Hiển thị khi tài khoản (ví dụ Cashier) không có quyền truy cập chức năng yêu cầu quyền Admin/Manager
+   - Vai trò: Hiển thị chi tiết lý do từ chối theo vai trò & Ma trận Phân quyền RBAC thực tế
    - Layout khung sườn: Views/Shared/_AdminLayout.cshtml
    - File CSS: wwwroot/css/admin-pos.css
    - URL truy cập: http://localhost:PORT/Home/AccessDenied
@@ -9,55 +11,129 @@
 @{
     ViewData["Title"] = "Từ chối truy cập (403 Access Denied) - BOLT BILLIARDS";
     Layout = "_AdminLayout";
+    var info = ViewBag.DenialInfo as AccessDenialInfo
+        ?? PermissionUtility.DescribeAccessDenial(_accessDb, User, Context.Request.Query["ReturnUrl"].FirstOrDefault());
+
+    string roleBadgeClass = info.RoleKey switch
+    {
+        "Admin" => "bg-danger text-white",
+        "Manager" => "bg-warning text-dark",
+        "Cashier" => "bg-info text-dark",
+        "Waiter" => "bg-success text-dark",
+        _ => "bg-secondary text-white"
+    };
 }
 
 <div class="container-fluid px-0">
     <div class="pos-breadcrumb d-flex align-items-center mb-3">
         <i class="bi bi-geo-alt-fill text-warning me-2"></i>
-        <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        @if (info.CanAccessDashboard)
+        {
+            <a asp-controller="Dashboard" asp-action="Index">Trang chủ</a>
+        }
+        else if (info.CanAccessPos)
+        {
+            <a asp-controller="Pos" asp-action="Index">Sơ đồ bàn (POS)</a>
+        }
+        else
+        {
+            <a asp-controller="Home" asp-action="Index">Trang khách</a>
+        }
         <span class="mx-2 text-muted">/</span>
         <span class="text-white fw-semibold">Từ chối truy cập (403)</span>
     </div>
 
-    <div class="row justify-content-center pt-4">
-        <div class="col-md-8 col-lg-6">
+    <div class="row justify-content-center pt-3">
+        <div class="col-md-9 col-lg-7">
             <div class="card bg-dark text-white border-danger border-opacity-50 p-4 shadow-lg text-center" style="border-radius: 2px !important; background-color: var(--bg-card, #0e131d) !important;">
                 <div class="mb-3">
                     <span class="d-inline-flex p-3 bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="border-radius: 2px !important;">
                         <i class="bi bi-shield-lock-fill fs-1"></i>
                     </span>
                 </div>
-                
-                <h3 class="fw-bold text-danger mb-2 font-heading">403 - TỪ CHỐI TRUY CẬP HỆ THỐNG</h3>
-                <p class="text-secondary small mb-4">
-                    Chức năng bạn đang truy cập yêu cầu quyền cao hơn (<strong>Admin</strong> hoặc <strong>Manager</strong>) theo chính sách phân quyền MVC.
-                    <br />• <strong>Cashier (Thu ngân):</strong> Chỉ được vận hành Sơ đồ bàn POS, Hóa đơn, Hội viên và Xem Danh mục / Thực đơn.
-                    <br />• <strong>Manager (Quản lý):</strong> Không được truy cập Quản trị Nhân sự & Cài đặt hệ thống (Chỉ dành cho Admin).
+
+                <h3 class="fw-bold text-danger mb-2 font-heading">403 - KHÔNG ĐỦ QUYỀN TRUY CẬP</h3>
+                <p class="text-light small mb-3" style="line-height: 1.6;">
+                    @info.Reason
                 </p>
 
                 <div class="bg-black bg-opacity-40 p-3 text-start small mb-4 border border-secondary border-opacity-25" style="border-radius: 2px !important;">
-                    <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
-                        <span class="text-muted">Tài khoản hiện tại:</span>
-                        <span class="fw-semibold text-light">@User.Identity?.Name</span>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 py-1 border-bottom border-secondary border-opacity-25">
+                        <span class="text-muted">Trang / chức năng bị chặn:</span>
+                        <span class="fw-semibold text-warning font-monospace">@info.TargetLabel</span>
                     </div>
-                    <div class="d-flex justify-content-between py-1">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 py-1 border-bottom border-secondary border-opacity-25">
+                        <span class="text-muted">Yêu cầu phân quyền:</span>
+                        <span class="badge bg-black border border-danger text-danger" style="border-radius: 2px !important;">@info.RequirementLabel</span>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 py-1 border-bottom border-secondary border-opacity-25">
+                        <span class="text-muted">Tài khoản hiện tại:</span>
+                        <span class="fw-semibold text-light">@(string.IsNullOrWhiteSpace(User.Identity?.Name) ? "Chưa đăng nhập" : User.Identity.Name)</span>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 py-1 border-bottom border-secondary border-opacity-25">
                         <span class="text-muted">Vai trò hiện tại:</span>
-                        <span class="badge @(User.IsInRole("Admin") ? "bg-danger" : User.IsInRole("Manager") ? "bg-warning text-dark" : "bg-info text-dark")" style="border-radius: 2px !important;">
-                            @(User.IsInRole("Admin") ? "👑 Admin" : User.IsInRole("Manager") ? "⭐ Manager" : "👤 Cashier")
+                        <span class="badge @roleBadgeClass fw-bold" style="border-radius: 2px !important;">
+                            @info.RoleBadgeText
                         </span>
+                    </div>
+                    @if (info.IsAuthenticated)
+                    {
+                        <div class="py-2 border-bottom border-secondary border-opacity-25">
+                            <div class="text-muted mb-1">Quyền RBAC đang bật cho bạn:</div>
+                            @if (info.EffectivePermissions.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var code in info.EffectivePermissions)
+                                    {
+                                        <span class="badge bg-black border border-info text-info font-monospace" style="border-radius: 2px !important;">@code</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-secondary fst-italic">Chưa được bật quyền RBAC mở rộng.</span>
+                            }
+                        </div>
+                    }
+                    <div class="pt-2 text-secondary" style="line-height: 1.5;">
+                        <strong class="text-light">Phạm vi hiện hành:</strong> @info.RoleScopeSummary
                     </div>
                 </div>
 
-                <div class="d-flex gap-2 justify-content-center">
-                    <a asp-controller="Pos" asp-action="Index" class="btn btn-outline-light px-4" style="border-radius: 2px !important;">
-                        <i class="bi bi-arrow-left me-1"></i> Quay Lại Sơ Đồ Bàn (POS)
-                    </a>
-                    <form asp-controller="Login" asp-action="Logout" method="post" class="d-inline">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-danger px-4 fw-bold" style="border-radius: 2px !important;">
-                            <i class="bi bi-box-arrow-right me-1"></i> Đổi Tài Khoản Quản Lý
-                        </button>
-                    </form>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    @if (info.CanAccessDashboard)
+                    {
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-light px-3" style="border-radius: 2px !important;">
+                            <i class="bi bi-speedometer2 me-1"></i> Về Trang Chủ
+                        </a>
+                    }
+                    @if (info.CanAccessPos)
+                    {
+                        <a asp-controller="Pos" asp-action="Index" class="btn btn-outline-info px-3" style="border-radius: 2px !important;">
+                            <i class="bi bi-grid-3x3-gap-fill me-1"></i> Mở Sơ Đồ Bàn (POS)
+                        </a>
+                    }
+                    else if (info.IsAuthenticated)
+                    {
+                        <a href="/MySchedule" class="btn btn-outline-info px-3" style="border-radius: 2px !important;">
+                            <i class="bi bi-calendar2-week me-1"></i> Lịch Trực &amp; Công Cá Nhân
+                        </a>
+                    }
+                    @if (info.IsAuthenticated)
+                    {
+                        <form asp-controller="Login" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger px-4 fw-bold" style="border-radius: 2px !important;">
+                                <i class="bi bi-box-arrow-right me-1"></i> Đăng Nhập Tài Khoản Khác
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Login" asp-action="Login" class="btn btn-bolt-neon px-4 fw-bold" style="border-radius: 2px !important;">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng Nhập Hệ Thống
+                        </a>
+                    }
                 </div>
             </div>
         </div>

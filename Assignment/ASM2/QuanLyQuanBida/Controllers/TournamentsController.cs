@@ -640,7 +640,7 @@ namespace QuanLyQuanBida.Controllers
                     TransactionType = "EARN",
                     Points = 20,
                     CreatedAt = DateTime.Now,
-                    Notes = $"Tự động lên Hội viên {customer.Code} từ {oldCode} khi thanh toán lệ phí giải '{tour.TournamentName}'"
+                    Notes = ValidationUtility.Truncate($"Tự động lên Hội viên {customer.Code} từ {oldCode} khi thanh toán lệ phí giải '{tour.TournamentName}'", 250)
                 });
                 await _context.SaveChangesAsync();
                 upgradeMsg = $" (Đã chuyển {oldCode} -> Hội viên chính thức {customer.Code} +20đ)";

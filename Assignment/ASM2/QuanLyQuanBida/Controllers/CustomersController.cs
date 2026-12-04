@@ -287,7 +287,7 @@ namespace QuanLyQuanBida.Controllers
                 TransactionType = "EARN",
                 Points = initPts,
                 CreatedAt = DateTime.Now,
-                Notes = $"Điểm khởi tạo khi đăng ký {selectedTier?.Name ?? "Hội viên"} ({code})"
+                Notes = Utilities.ValidationUtility.Truncate($"Điểm khởi tạo khi đăng ký {selectedTier?.Name ?? "Hội viên"} ({code})", 250)
             });
             await _context.SaveChangesAsync();
 
@@ -426,7 +426,7 @@ namespace QuanLyQuanBida.Controllers
                         TransactionType = "EARN",
                         Points = retroPts,
                         CreatedAt = DateTime.Now,
-                        Notes = $"Gộp {cust.Code} -> {existingOfficial.Code} (SĐT {cleanPhone}): +{retroPts}đ từ {custInvoices.Count(i => i.Status == "Đã thanh toán")} hóa đơn cũ"
+                        Notes = Utilities.ValidationUtility.Truncate($"Gộp {cust.Code} -> {existingOfficial.Code} (SĐT {cleanPhone}): +{retroPts}đ từ {custInvoices.Count(i => i.Status == "Đã thanh toán")} hóa đơn cũ", 250)
                     });
                 }
 
@@ -603,7 +603,7 @@ namespace QuanLyQuanBida.Controllers
                             TransactionType = "EARN",
                             Points = delta,
                             CreatedAt = DateTime.Now,
-                            Notes = $"Điều chỉnh hạng lên {targetTier.Name} (+{delta} điểm sàn)"
+                            Notes = Utilities.ValidationUtility.Truncate($"Điều chỉnh hạng lên {targetTier.Name} (+{delta} điểm sàn)", 250)
                         });
                     }
                     await Utilities.CustomerCodeUtility.SyncMemberCodeWithTierAsync(_context, cust, tiers);
