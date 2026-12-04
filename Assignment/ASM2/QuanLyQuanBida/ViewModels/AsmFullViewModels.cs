@@ -19,6 +19,8 @@ namespace QuanLyQuanBida.ViewModels
         public int TotalTables { get; set; }
         public int AvailableTables { get; set; }
         public bool IsFeatured { get; set; }
+        public int SlotCount { get; set; }
+        public List<string> ExtraSlots { get; set; } = new();
     }
 
     public class HomeMenuItemViewModel
@@ -160,6 +162,8 @@ namespace QuanLyQuanBida.ViewModels
         public string ActiveOpenerName { get; set; } = "";
         public string? ActiveCustomerTier { get; set; }
         public decimal ActiveCustomerDiscountRate { get; set; }
+        public decimal ActiveCustomerBalance { get; set; }
+        public bool ActiveCustomerIsOfficial { get; set; }
         public DateTime? StartTime { get; set; }
         public decimal SnapshotTableAmount { get; set; }
         public decimal AccruedTableAmount { get; set; }
@@ -177,6 +181,8 @@ namespace QuanLyQuanBida.ViewModels
         public ClubSettingsModel Settings { get; set; } = new();
         public List<PosFullTableCardViewModel> Tables { get; set; } = new();
         public List<TableArea> Areas { get; set; } = new();
+        public List<TableType> TableTypes { get; set; } = new();
+        public List<TimeSlotRowViewModel> TimeSlots { get; set; } = new();
         public List<Customer> Customers { get; set; } = new();
         public Dictionary<int, string> TierNameById { get; set; } = new();
         public Dictionary<int, decimal> TierDiscountById { get; set; } = new();
@@ -200,6 +206,7 @@ namespace QuanLyQuanBida.ViewModels
         public decimal TodayCashRevenue { get; set; }
         public decimal TodayQrRevenue { get; set; }
         public decimal TodayCardRevenue { get; set; }
+        public decimal TodayWalletRevenue { get; set; }
         public string TimeSlotsJson { get; set; } = "[]";
         public string PromotionsJson { get; set; } = "[]";
         public List<ReservationAuditEntry> ReservationAudits { get; set; } = new();

@@ -113,6 +113,7 @@ namespace QuanLyQuanBida.Utilities
         public decimal CashSales { get; set; }
         public decimal VietQrSales { get; set; }
         public decimal CardSales { get; set; }
+        public decimal WalletSales { get; set; }
         public decimal OtherCashIn { get; set; }
         public decimal OtherCashOut { get; set; }
         public decimal ExpectedCash { get; set; }
@@ -154,6 +155,7 @@ namespace QuanLyQuanBida.Utilities
         public decimal CashSales { get; set; }
         public decimal VietQrSales { get; set; }
         public decimal CardSales { get; set; }
+        public decimal WalletSales { get; set; }
         public decimal OtherCashIn { get; set; }
         public decimal OtherCashOut { get; set; }
         public decimal ExpectedCash { get; set; }
@@ -480,7 +482,10 @@ namespace QuanLyQuanBida.Utilities
         {
             var list = await LoadJsonStateAsync<List<PosShiftSessionItem>>(context, PosShiftSessionsKey)
                        ?? new List<PosShiftSessionItem>();
-            return list.OrderByDescending(x => x.OpenedAt).ThenByDescending(x => x.Id).ToList();
+            return list.Where(x => x != null && x.Id > 0)
+                .OrderByDescending(x => x.OpenedAt)
+                .ThenByDescending(x => x.Id)
+                .ToList();
         }
 
         public static async Task SavePosShiftSessionsAsync(QuanLyQuanBidaContext context, List<PosShiftSessionItem> list)
@@ -577,8 +582,12 @@ namespace QuanLyQuanBida.Utilities
                       ?? new Dictionary<int, int>();
 
             var payMethods = await context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
+            var safeOpenedAt = openShift.OpenedAt > DateTime.MinValue.AddMinutes(5)
+                ? openShift.OpenedAt
+                : DateTime.Today;
+            var candidateCutoff = safeOpenedAt.AddMinutes(-1);
             var candidatePayments = await context.InvoicePayments.AsNoTracking()
-                .Where(p => p.PaymentTime >= openShift.OpenedAt.AddMinutes(-1))
+                .Where(p => p.PaymentTime >= candidateCutoff)
                 .ToListAsync();
 
             var mappedPaymentIds = map.Where(kv => kv.Value == openShift.Id).Select(kv => kv.Key).ToHashSet();
@@ -600,12 +609,21 @@ namespace QuanLyQuanBida.Utilities
                 if (!belongs) continue;
 
                 string methodName = payMethods.TryGetValue(p.PaymentMethodId, out var mn) ? mn : "";
-                if (methodName.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase))
-                    sum.CashSales += p.Amount;
-                else if (methodName.Contains("QR", StringComparison.OrdinalIgnoreCase) || methodName.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase))
-                    sum.VietQrSales += p.Amount;
-                else
-                    sum.CardSales += p.Amount;
+                switch (CustomerCodeUtility.ClassifyPaymentMethodKey(methodName))
+                {
+                    case "cash":
+                        sum.CashSales += p.Amount;
+                        break;
+                    case "qr":
+                        sum.VietQrSales += p.Amount;
+                        break;
+                    case "wallet":
+                        sum.WalletSales += p.Amount;
+                        break;
+                    default:
+                        sum.CardSales += p.Amount;
+                        break;
+                }
             }
 
             var txs = openShift.CashTransactions ?? new List<ShiftCashTransactionItem>();

@@ -280,7 +280,7 @@
             <span class="section-badge">BẢNG GIÁ NIÊM YẾT</span>
             <h2 class="section-title">BẢNG GIÁ GIỜ CHƠI &amp; BÀN TRỐNG</h2>
             <p class="section-subtitle">
-                Giá niêm yết theo 2 khung giờ Ngày &amp; Đêm cùng số lượng bàn trống hiện tại của câu lạc bộ.
+                Giá niêm yết theo khung giờ hoạt động cùng số lượng bàn trống hiện tại của câu lạc bộ.
             </p>
         </div>
 
@@ -295,11 +295,20 @@
                         }
                         <h3 class="pricing-name @(card.IsFeatured ? "text-white" : "")">@card.Name.ToUpperInvariant()</h3>
                         <div class="pricing-price">@card.DayPrice.ToString("N0")<small style="font-size: 1.1rem;">đ</small></div>
-                        <div class="pricing-unit">Khung ngày: @card.DaySlotText / Giờ</div>
+                        <div class="pricing-unit">@(card.SlotCount > 0 ? $"Khung chính: {card.DaySlotText} / Giờ" : "Giá chuẩn 24/24 / Giờ")</div>
                         <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-                            <span class="badge @(card.IsFeatured ? "bg-success text-dark fw-bold" : "bg-dark border border-secondary text-warning")">
-                                Tối (@card.NightSlotText): @card.NightPrice.ToString("N0")đ/h
-                            </span>
+                            @if (card.SlotCount >= 2)
+                            {
+                                <span class="badge @(card.IsFeatured ? "bg-success text-dark fw-bold" : "bg-dark border border-secondary text-warning")">
+                                    Tối (@card.NightSlotText): @card.NightPrice.ToString("N0")đ/h
+                                </span>
+                            }
+                            @foreach (var ex in card.ExtraSlots)
+                            {
+                                <span class="badge bg-dark border border-info text-info">
+                                    @ex
+                                </span>
+                            }
                             <span class="badge @(card.AvailableTables > 0 ? "bg-info text-dark fw-bold" : "bg-danger text-light")">
                                 Còn @card.AvailableTables/@card.TotalTables bàn trống
                             </span>

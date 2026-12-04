@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuanLyQuanBida.Data;
@@ -24,10 +26,12 @@ namespace QuanLyQuanBida.Controllers
     public class ReportsController : Controller
     {
         private readonly QuanLyQuanBidaContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public ReportsController(QuanLyQuanBidaContext context)
+        public ReportsController(QuanLyQuanBidaContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
         private static string ClassifyOtherRevenueKind(string? invoiceCode)
@@ -112,7 +116,6 @@ namespace QuanLyQuanBida.Controllers
             var payMethods = await _context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
             var tables = await _context.BilliardTables.AsNoTracking().ToListAsync();
             var tableDict = tables.ToDictionary(t => t.Id, t => t);
-            var customers = await _context.Customers.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.FullName);
             var users = await _context.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.FullName);
             var items = await _context.ServiceItems.AsNoTracking().ToDictionaryAsync(s => s.Id, s => s);
             var orderedCategories = await _context.Categories.AsNoTracking().OrderBy(c => c.Id).ToListAsync();
@@ -137,6 +140,13 @@ namespace QuanLyQuanBida.Controllers
             .OrderByDescending(PaidAt)
             .ToList();
 
+            // Tách phiếu Nạp Ví (NAPVI-) khỏi Doanh thu vận hành (TotalRevenue) để KHÔNG TÍNH TRÙNG khi khách tiêu dùng bằng Ví thành viên
+            var allEarnedPaid = allPaidInvoices.Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode)).ToList();
+            var earnedPaidInvoices = paidInvoices.Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode)).ToList();
+            var walletTopUpInvoices = paidInvoices.Where(i => CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode)).ToList();
+            var customerEntities = await _context.Customers.AsNoTracking().ToListAsync();
+            var customers = customerEntities.ToDictionary(c => c.Id, c => c.FullName);
+
             var nonPaidFiltered = allInvoices.Where(i => i.Status != "Đã thanh toán").AsEnumerable();
             if (filterStart.HasValue)
                 nonPaidFiltered = nonPaidFiltered.Where(i => i.StartTime >= filterStart.Value);
@@ -144,9 +154,9 @@ namespace QuanLyQuanBida.Controllers
                 nonPaidFiltered = nonPaidFiltered.Where(i => i.StartTime <= filterEnd.Value);
             var filteredList = paidInvoices.Concat(nonPaidFiltered).ToList();
 
-            var paidIds = paidInvoices.Select(i => i.Id).ToHashSet();
+            var earnedIds = earnedPaidInvoices.Select(i => i.Id).ToHashSet();
 
-            var invoiceRows = paidInvoices.Select(inv =>
+            var invoiceRows = earnedPaidInvoices.Select(inv =>
             {
                 var tbl = tableDict.ContainsKey(inv.BilliardTableId) ? tableDict[inv.BilliardTableId] : null;
                 string tblDisplay = inv.InvoiceCode.StartsWith("TU-", StringComparison.OrdinalIgnoreCase)
@@ -161,10 +171,7 @@ namespace QuanLyQuanBida.Controllers
                 if (payByInvoice.TryGetValue(inv.Id, out var p) && payMethods.TryGetValue(p.PaymentMethodId, out var name))
                 {
                     pmName = name;
-                    pmKey = name.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase) || name.Contains("Cash", StringComparison.OrdinalIgnoreCase)
-                        ? "cash"
-                        : (name.Contains("QR", StringComparison.OrdinalIgnoreCase) || name.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase))
-                            ? "qr" : "card";
+                    pmKey = CustomerCodeUtility.ClassifyPaymentMethodKey(name);
                 }
                 string dur = inv.EndTime.HasValue
                     ? $"{(int)(inv.EndTime.Value - inv.StartTime).TotalHours}h {(inv.EndTime.Value - inv.StartTime).Minutes:00}p"
@@ -191,7 +198,7 @@ namespace QuanLyQuanBida.Controllers
                 };
             }).ToList();
 
-            var paidDetailLines = allDetails.Where(d => paidIds.Contains(d.InvoiceId)).ToList();
+            var paidDetailLines = allDetails.Where(d => earnedIds.Contains(d.InvoiceId)).ToList();
 
             // =====================================================================
             // BÀI 2A: TOP 5 THỨC UỐNG BÁN CHẠY THEO KHOẢNG THỜI GIAN ĐANG CHỌN
@@ -317,7 +324,7 @@ namespace QuanLyQuanBida.Controllers
                 var discountBuckets = new decimal[9];
                 var countBuckets = new int[9];
 
-                foreach (var inv in paidInvoices)
+                foreach (var inv in earnedPaidInvoices)
                 {
                     int hr = PaidAt(inv).Hour;
                     int bucket = hr < 8 ? 0 : Math.Clamp(1 + (hr - 8) / 2, 1, 8);
@@ -357,7 +364,7 @@ namespace QuanLyQuanBida.Controllers
             }
             else
             {
-                var byDate = paidInvoices
+                var byDate = earnedPaidInvoices
                     .GroupBy(i => PaidAt(i).Date)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
@@ -411,7 +418,7 @@ namespace QuanLyQuanBida.Controllers
                     var endMonth = new DateTime(axisEnd.Year, axisEnd.Month, 1);
                     for (var m = curMonth; m <= endMonth; m = m.AddMonths(1))
                     {
-                        var monthInvs = paidInvoices.Where(i => { var pt = PaidAt(i); return pt.Year == m.Year && pt.Month == m.Month; }).ToList();
+                        var monthInvs = earnedPaidInvoices.Where(i => { var pt = PaidAt(i); return pt.Year == m.Year && pt.Month == m.Month; }).ToList();
                         decimal tot = monthInvs.Sum(x => x.TotalPayment);
                         decimal tbl = 0m, svc = 0m, oth = 0m;
                         foreach (var mi in monthInvs)
@@ -466,7 +473,8 @@ namespace QuanLyQuanBida.Controllers
                 Amount = v.Amount,
                 CreatedAt = v.CreatedAt,
                 Purpose = v.ExpensePurpose,
-                Notes = v.Notes
+                Notes = v.Notes,
+                ReceiptImageUrl = v.ReceiptImageUrl
             }).ToList();
 
             // Đối soát két & xử lý lệch ca POS trong khoảng lọc (Phạt trừ lương không cộng vào Doanh thu)
@@ -485,7 +493,7 @@ namespace QuanLyQuanBida.Controllers
 
             var hourlyToday = new decimal[8];
             var hourlyYesterday = new decimal[8];
-            foreach (var inv in allPaidInvoices)
+            foreach (var inv in allEarnedPaid)
             {
                 var pt = PaidAt(inv);
                 int bucket = Math.Clamp((pt.Hour - 8) / 2, 0, 7);
@@ -499,7 +507,7 @@ namespace QuanLyQuanBida.Controllers
             var topDrinkQuantities = topItems.Select(x => x.TotalQty).ToList();
             var topDrinkRevenues = topItems.Select(x => x.TotalRevenue).ToList();
 
-            decimal cashRevSplit = 0m, qrRevSplit = 0m, cardRevSplit = 0m;
+            decimal cashRevSplit = 0m, qrRevSplit = 0m, cardRevSplit = 0m, walletRevSplit = 0m;
             var paysByInvId = allPayments.GroupBy(p => p.InvoiceId).ToDictionary(g => g.Key, g => g.ToList());
             foreach (var r in invoiceRows)
             {
@@ -508,27 +516,33 @@ namespace QuanLyQuanBida.Controllers
                     foreach (var ip in invPays)
                     {
                         string pmName = payMethods.TryGetValue(ip.PaymentMethodId, out var pn) ? pn : "";
-                        if (pmName.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase) || pmName.Contains("Cash", StringComparison.OrdinalIgnoreCase))
-                            cashRevSplit += ip.Amount;
-                        else if (pmName.Contains("QR", StringComparison.OrdinalIgnoreCase) || pmName.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase))
-                            qrRevSplit += ip.Amount;
-                        else
-                            cardRevSplit += ip.Amount;
+                        switch (CustomerCodeUtility.ClassifyPaymentMethodKey(pmName))
+                        {
+                            case "cash": cashRevSplit += ip.Amount; break;
+                            case "qr": qrRevSplit += ip.Amount; break;
+                            case "wallet": walletRevSplit += ip.Amount; break;
+                            default: cardRevSplit += ip.Amount; break;
+                        }
                     }
                 }
                 else
                 {
-                    if (r.PaymentMethodKey == "cash") cashRevSplit += r.TotalPayment;
-                    else if (r.PaymentMethodKey == "qr") qrRevSplit += r.TotalPayment;
-                    else cardRevSplit += r.TotalPayment;
+                    switch (r.PaymentMethodKey)
+                    {
+                        case "cash": cashRevSplit += r.TotalPayment; break;
+                        case "qr": qrRevSplit += r.TotalPayment; break;
+                        case "wallet": walletRevSplit += r.TotalPayment; break;
+                        default: cardRevSplit += r.TotalPayment; break;
+                    }
                 }
             }
 
             decimal pureTableRev = 0m, pureFnbRev = 0m, otherRev = 0m;
-            decimal tourFeeRev = 0m, lockerRev = 0m, walletTopUpRev = 0m, forfeitRev = 0m;
+            decimal tourFeeRev = 0m, lockerRev = 0m, forfeitRev = 0m;
+            decimal walletTopUpRev = walletTopUpInvoices.Sum(i => i.TotalPayment + i.DiscountAmount);
             int forfeitCount = 0;
 
-            foreach (var inv in paidInvoices)
+            foreach (var inv in earnedPaidInvoices)
             {
                 string kind = ClassifyOtherRevenueKind(inv.InvoiceCode);
                 if (string.IsNullOrEmpty(kind))
@@ -548,9 +562,6 @@ namespace QuanLyQuanBida.Controllers
                         case "LOCKER":
                             lockerRev += grossOther;
                             break;
-                        case "WALLET":
-                            walletTopUpRev += grossOther;
-                            break;
                         case "FORFEIT":
                             forfeitRev += grossOther;
                             forfeitCount++;
@@ -558,6 +569,12 @@ namespace QuanLyQuanBida.Controllers
                     }
                 }
             }
+
+            var heldWalletMembers = customerEntities
+                .Where(c => DropdownSortUtility.IsOfficialMember(c) && c.AccountBalance > 0m)
+                .ToList();
+            decimal heldWalletBalance = heldWalletMembers.Sum(c => c.AccountBalance);
+            int heldWalletMemberCount = heldWalletMembers.Count;
 
             // Quỹ tiền cọc đang giữ hộ (CHƯA tính vào Doanh thu: cọc đặt bàn chờ chơi + cọc tủ đang thuê)
             var heldLockerRentals = await _context.LockerRentals.AsNoTracking()
@@ -618,6 +635,8 @@ namespace QuanLyQuanBida.Controllers
                 HeldBookingDepositCount = heldBookingCount,
                 HeldLockerDeposit = heldLockerDeposit,
                 HeldLockerDepositCount = heldLockerCount,
+                HeldWalletBalance = heldWalletBalance,
+                HeldWalletMemberCount = heldWalletMemberCount,
                 ClosedShiftCount = closedShiftsInRange.Count,
                 TotalShiftVariance = closedShiftsInRange.Sum(s => s.Variance),
                 RecoveredShortagePenalty = shortageShifts
@@ -636,6 +655,7 @@ namespace QuanLyQuanBida.Controllers
                 CashRevenue = cashRevSplit,
                 TransferRevenue = qrRevSplit,
                 CardRevenue = cardRevSplit,
+                WalletRevenue = walletRevSplit,
                 Invoices = invoiceRows,
                 TopItems = topItems,
                 CategoryCharts = categoryCharts,
@@ -669,11 +689,18 @@ namespace QuanLyQuanBida.Controllers
         // POST: /Reports/CreateVoucher — Lập phiếu chi thật lưu vào SQL Server
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateVoucher(int expenseTypeId, decimal amount, string purpose, string? notes)
+        public async Task<IActionResult> CreateVoucher(int expenseTypeId, decimal amount, string purpose, string? notes, IFormFile? receiptImage = null)
         {
             if (amount <= 0 || string.IsNullOrWhiteSpace(purpose))
             {
                 TempData["ErrorMessage"] = "Vui lòng nhập số tiền hợp lệ và nội dung chi.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var vatRes = await BidaPricingUtility.SaveUploadedImageAsync(receiptImage, _env.WebRootPath, "uploads/invoices", "vat_pc", maxSizeMb: 10);
+            if (!vatRes.Ok)
+            {
+                TempData["ErrorMessage"] = vatRes.ErrorMessage;
                 return RedirectToAction(nameof(Index));
             }
 
@@ -688,7 +715,8 @@ namespace QuanLyQuanBida.Controllers
                 Amount = amount,
                 CreatedAt = DateTime.Now,
                 ExpensePurpose = purpose.Trim(),
-                Notes = notes?.Trim()
+                Notes = notes?.Trim(),
+                ReceiptImageUrl = vatRes.RelativePath
             });
             await _context.SaveChangesAsync();
 
@@ -736,9 +764,12 @@ namespace QuanLyQuanBida.Controllers
 
             var tables = await _context.BilliardTables.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name);
             var customers = await _context.Customers.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.FullName);
+            var pmDict = await _context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
+            var allExportPays = await _context.InvoicePayments.AsNoTracking().ToListAsync();
+            var expPayByInv = allExportPays.GroupBy(p => p.InvoiceId).ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.PaymentTime).First());
 
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("MaHoaDon,LoaiDon,BanHangMuc,KhachHang,BatDau,KetThuc,TienBan,TienDichVuKhoanThu,GiamGia,TongThanhToan");
+            sb.AppendLine("MaHoaDon,LoaiDon,BanHangMuc,KhachHang,BatDau,KetThuc,TienBan,TienDichVuKhoanThu,GiamGia,TongThanhToan,PhuongThucTT");
             foreach (var inv in invoices)
             {
                 string codeU = (inv.InvoiceCode ?? "").Trim().ToUpperInvariant();
@@ -749,7 +780,7 @@ namespace QuanLyQuanBida.Controllers
                         : codeU.StartsWith("TU-")
                             ? "Thue / Gia han tu co"
                             : codeU.StartsWith("NAPVI-")
-                                ? "Nap vi hoi vien"
+                                ? "Nap vi hoi vien (Thu ho - khong cong trung DT)"
                                 : "Ban choi POS";
                 string tbl = codeU.StartsWith("LG")
                     ? "Giai dau"
@@ -764,6 +795,7 @@ namespace QuanLyQuanBida.Controllers
                 decimal tblAmt = isSpecial ? 0m : inv.TableAmount;
                 decimal svcOrFeeAmt = isSpecial ? (inv.ServiceAmount > 0 ? inv.ServiceAmount : inv.TotalPayment) : inv.ServiceAmount;
                 string cust = customers.TryGetValue(inv.CustomerId, out var cn) ? cn : "Khach vang lai";
+                string pmLabel = (expPayByInv.TryGetValue(inv.Id, out var ep) && pmDict.TryGetValue(ep.PaymentMethodId, out var epName)) ? epName : "Khac";
                 sb.AppendLine(string.Join(",",
                     Utilities.ValidationUtility.CsvEscape(inv.InvoiceCode),
                     Utilities.ValidationUtility.CsvEscape(loaiDon),
@@ -774,7 +806,8 @@ namespace QuanLyQuanBida.Controllers
                     tblAmt.ToString("0"),
                     svcOrFeeAmt.ToString("0"),
                     inv.DiscountAmount.ToString("0"),
-                    inv.TotalPayment.ToString("0")));
+                    inv.TotalPayment.ToString("0"),
+                    Utilities.ValidationUtility.CsvEscape(pmLabel)));
             }
 
             var preamble = System.Text.Encoding.UTF8.GetPreamble();

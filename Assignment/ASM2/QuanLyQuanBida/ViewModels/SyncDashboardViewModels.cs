@@ -36,6 +36,7 @@ namespace QuanLyQuanBida.ViewModels
         public decimal TotalImportAmount { get; set; }
         public string ItemsSummary { get; set; } = "";
         public int LineCount { get; set; }
+        public string? ReceiptImageUrl { get; set; }
     }
 
     public class InventoryDashboardViewModel
@@ -89,6 +90,8 @@ namespace QuanLyQuanBida.ViewModels
         public decimal TotalPayment { get; set; }
         public string PaymentMethodName { get; set; } = "";
         public string PaymentMethodKey { get; set; } = "";
+        public decimal CustomerWalletBalance { get; set; }
+        public bool CustomerIsOfficial { get; set; }
         public DateTime? PaymentTime { get; set; }
         public string Status { get; set; } = "";
         public string InvoiceKind { get; set; } = "POS";
@@ -109,6 +112,8 @@ namespace QuanLyQuanBida.ViewModels
         public decimal CashTotal { get; set; }
         public decimal TransferTotal { get; set; }
         public decimal CardTotal { get; set; }
+        public decimal WalletTotal { get; set; }
+        public decimal WalletTopUpTotal { get; set; }
 
         public List<BilliardTable> Tables { get; set; } = new();
         public List<Customer> Customers { get; set; } = new();
@@ -180,6 +185,7 @@ namespace QuanLyQuanBida.ViewModels
         public DateTime CreatedAt { get; set; }
         public string Purpose { get; set; } = "";
         public string? Notes { get; set; }
+        public string? ReceiptImageUrl { get; set; }
     }
 
     public class ReportsDashboardViewModel
@@ -204,11 +210,13 @@ namespace QuanLyQuanBida.ViewModels
         public decimal TotalExpenses { get; set; }
         public decimal NetProfit => TotalRevenue - TotalExpenses;
 
-        // Quỹ tiền cọc đang giữ hộ (Nằm NGOÀI Tổng doanh thu)
+        // Quỹ tiền cọc & Quỹ Ví hội viên đang giữ hộ (Nằm NGOÀI Tổng doanh thu để tránh tính trùng)
         public decimal HeldBookingDeposit { get; set; }
         public int HeldBookingDepositCount { get; set; }
         public decimal HeldLockerDeposit { get; set; }
         public int HeldLockerDepositCount { get; set; }
+        public decimal HeldWalletBalance { get; set; }
+        public int HeldWalletMemberCount { get; set; }
         public decimal TotalHeldDeposit => HeldBookingDeposit + HeldLockerDeposit;
 
         // Đối soát két & Xử lý lệch ca POS (theo khoảng lọc, tách khỏi Doanh thu)
@@ -225,6 +233,7 @@ namespace QuanLyQuanBida.ViewModels
         public decimal CashRevenue { get; set; }
         public decimal TransferRevenue { get; set; }
         public decimal CardRevenue { get; set; }
+        public decimal WalletRevenue { get; set; }
         public List<InvoiceRowViewModel> Invoices { get; set; } = new();
         public List<TopItemSalesRow> TopItems { get; set; } = new();
         public List<CategoryTopChartViewModel> CategoryCharts { get; set; } = new();
@@ -331,6 +340,7 @@ namespace QuanLyQuanBida.ViewModels
     public class TimeSlotRowViewModel
     {
         public int Id { get; set; }
+        public int TableTypeId { get; set; }
         public string TableTypeName { get; set; } = "";
         public TimeSpan SlotStartTime { get; set; }
         public TimeSpan SlotEndTime { get; set; }

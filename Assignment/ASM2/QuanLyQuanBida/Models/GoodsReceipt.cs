@@ -10,6 +10,7 @@ namespace QuanLyQuanBida.Models
         public string Code { get; set; } = string.Empty;
         public DateTime ImportDate { get; set; }
         public decimal TotalImportAmount { get; set; }
+        public string? ReceiptImageUrl { get; set; }
 
         // HÀM KHỞI TẠO
         public GoodsReceipt() { }

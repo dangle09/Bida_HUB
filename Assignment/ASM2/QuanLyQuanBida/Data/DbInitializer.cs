@@ -20,6 +20,12 @@ namespace QuanLyQuanBida.Data
                     ALTER TABLE dbo.AiMessages ALTER COLUMN Content NVARCHAR(MAX) NOT NULL;
                 IF COL_LENGTH('dbo.LockerRentals', 'Status') BETWEEN 1 AND 48
                     ALTER TABLE dbo.LockerRentals ALTER COLUMN Status NVARCHAR(50) NOT NULL;
+                IF COL_LENGTH('dbo.Categories', 'Image') IS NULL
+                    ALTER TABLE dbo.Categories ADD Image NVARCHAR(255) NULL;
+                IF COL_LENGTH('dbo.GoodsReceipts', 'ReceiptImageUrl') IS NULL
+                    ALTER TABLE dbo.GoodsReceipts ADD ReceiptImageUrl NVARCHAR(500) NULL;
+                IF COL_LENGTH('dbo.PaymentVouchers', 'ReceiptImageUrl') IS NULL
+                    ALTER TABLE dbo.PaymentVouchers ADD ReceiptImageUrl NVARCHAR(500) NULL;
             ");
 
             // Nếu database đã có bảng nền, vẫn chạy đồng bộ & bổ sung dữ liệu mẫu phong phú (idempotent)
@@ -124,7 +130,8 @@ namespace QuanLyQuanBida.Data
             {
                 new() { Name = "Tiền mặt (Cash)", IsActive = true },
                 new() { Name = "Chuyển khoản VietQR", IsActive = true },
-                new() { Name = "Quẹt thẻ POS", IsActive = true }
+                new() { Name = "Quẹt thẻ POS", IsActive = true },
+                new() { Name = Utilities.CustomerCodeUtility.WalletPaymentMethodName, IsActive = true }
             };
             context.PaymentMethods.AddRange(paymentMethods);
 
@@ -1122,9 +1129,8 @@ namespace QuanLyQuanBida.Data
                 }
                 context.SaveChanges();
 
-                var activeTypeIds = new[] { activeTypes[0].Id, activeTypes[1].Id, activeTypes[2].Id };
                 var currentSlots = context.TimeSlotPrices.ToList();
-                bool needInitSlots = !currentSlots.Any() || activeTypeIds.Any(tid => !currentSlots.Any(s => s.TableTypeId == tid));
+                bool needInitSlots = !currentSlots.Any();
                 if (needInitSlots)
                 {
                     if (currentSlots.Any()) context.TimeSlotPrices.RemoveRange(currentSlots);
@@ -1673,6 +1679,17 @@ namespace QuanLyQuanBida.Data
                     StateKey = realProductImgFlag,
                     StateValue = DateTime.Now.ToString("O"),
                     UpdatedAt = DateTime.Now
+                });
+                context.SaveChanges();
+            }
+
+            // Đảm bảo luôn có phương thức thanh toán thứ 4: Ví thành viên (Wallet) (idempotent cho cả DB cũ)
+            if (!context.PaymentMethods.Any(p => p.Name.Contains("Ví") || p.Name.Contains("Wallet")))
+            {
+                context.PaymentMethods.Add(new PaymentMethod
+                {
+                    Name = Utilities.CustomerCodeUtility.WalletPaymentMethodName,
+                    IsActive = true
                 });
                 context.SaveChanges();
             }

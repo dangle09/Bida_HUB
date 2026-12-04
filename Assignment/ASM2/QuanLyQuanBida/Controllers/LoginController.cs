@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using QuanLyQuanBida.Data;
 using QuanLyQuanBida.Models;
@@ -28,13 +31,23 @@ namespace QuanLyQuanBida.Controllers
 {
     public class LoginController : Controller
     {
+        private sealed record OtpResetEntry(int UserId, string Username, string Email, string OtpCode, DateTime ExpiresAtUtc, int FailedAttempts);
+
         private readonly QuanLyQuanBidaContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IWebHostEnvironment _env;
+        private readonly IMemoryCache _cache;
 
-        public LoginController(QuanLyQuanBidaContext context, IConfiguration configuration)
+        public LoginController(
+            QuanLyQuanBidaContext context,
+            IConfiguration configuration,
+            IWebHostEnvironment env,
+            IMemoryCache cache)
         {
             _context = context;
             _configuration = configuration;
+            _env = env;
+            _cache = cache;
         }
 
         // ==========================================
@@ -121,48 +134,13 @@ namespace QuanLyQuanBida.Controllers
 
                 if (isPasswordValid)
                 {
-                    // Lấy vai trò của người dùng từ Database qua EF Core
-                    var role = await (from ur in _context.UserRoles
-                                      join r in _context.Roles on ur.RoleId equals r.Id
-                                      where ur.UserId == user.Id
-                                      select r.Name).FirstOrDefaultAsync();
+                    await SignInUserAsync(user, model.RememberMe);
 
-                    // Thiết lập danh sách Claim Roles chuẩn:
-                    // Admin: nhận cả Role "Admin" và "Manager"
-                    // Manager: nhận Role "Manager"
-                    // Cashier: nhận Role "Cashier" và "Employee"
-                    var claims = new List<Claim>
-                    {
-                        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                        new Claim(ClaimTypes.Name, string.IsNullOrWhiteSpace(user.FullName) ? user.Username : user.FullName),
-                        new Claim(ClaimTypes.Email, user.Email ?? $"{user.Username}@boltbilliards.vn"),
-                        new Claim("Username", user.Username)
-                    };
-
-                    if (!string.IsNullOrEmpty(role))
-                    {
-                        claims.Add(new Claim(ClaimTypes.Role, role));
-                        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
-                        {
-                            claims.Add(new Claim(ClaimTypes.Role, "Manager"));
-                        }
-                        else if (role.Equals("Cashier", StringComparison.OrdinalIgnoreCase))
-                        {
-                            claims.Add(new Claim(ClaimTypes.Role, "Employee"));
-                        }
-                    }
-
-                    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                    var principal = new ClaimsPrincipal(identity);
-
-                    var authProperties = new AuthenticationProperties
-                    {
-                        IsPersistent = model.RememberMe
-                    };
-
-                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
-
-                    bool isWaiter = string.Equals(role, "Waiter", StringComparison.OrdinalIgnoreCase);
+                    bool isWaiter = User.IsInRole("Waiter")
+                        || await (from ur in _context.UserRoles
+                                  join r in _context.Roles on ur.RoleId equals r.Id
+                                  where ur.UserId == user.Id
+                                  select r.Name).FirstOrDefaultAsync() == "Waiter";
                     if (isWaiter)
                     {
                         if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl)
@@ -199,115 +177,203 @@ namespace QuanLyQuanBida.Controllers
         }
 
         // ==========================================
-        // 4. LAB 5 (BÀI 2): QUÊN MẬT KHẨU & GỬI MẬT KHẨU NGẪU NHIÊN QUA EMAIL
+        // 4. QUÊN MẬT KHẨU 2 BƯỚC BẰNG MÃ OTP 6 SỐ (HIỆU LỰC 5 PHÚT)
         //    GET/POST: /Login/ForgotPassword
         // ==========================================
         [HttpGet]
         [AllowAnonymous]
         public IActionResult ForgotPassword()
         {
-            ViewData["Title"] = "Quên mật khẩu - Cấp lại mật khẩu qua Email";
-            return View(new ForgotPasswordViewModel());
+            ViewData["Title"] = "Quên mật khẩu - Xác thực OTP 6 số";
+            return View(new ForgotPasswordViewModel { Step = 1 });
         }
 
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, string? actionMode = null)
         {
-            ViewData["Title"] = "Quên mật khẩu - Cấp lại mật khẩu qua Email";
+            ViewData["Title"] = "Quên mật khẩu - Xác thực OTP 6 số";
+
+            bool isSendOtpStep = model.Step != 2
+                || string.Equals(actionMode, "sendOtp", StringComparison.OrdinalIgnoreCase);
+
+            var inputEmail = (model.Email ?? string.Empty).Trim().ToLowerInvariant();
+            string cacheKey = $"pwd_otp_{inputEmail}";
+
+            if (isSendOtpStep)
+            {
+                model.Step = 1;
+                if (!ModelState.IsValid)
+                {
+                    return View(model);
+                }
+
+                var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u =>
+                    u.IsActive && u.Email != null && u.Email.ToLower() == inputEmail);
+
+                if (user == null)
+                {
+                    ModelState.AddModelError(nameof(model.Email), "Không tìm thấy tài khoản nhân viên đang hoạt động nào khớp với Email này.");
+                    return View(model);
+                }
+
+                // 1. Sinh mã OTP 6 chữ số an toàn (lưu tạm trong MemoryCache tối đa 5 phút, CHƯA đổi mật khẩu)
+                string otpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+                var otpEntry = new OtpResetEntry(
+                    user.Id,
+                    user.Username,
+                    user.Email!,
+                    otpCode,
+                    DateTime.UtcNow.AddMinutes(5),
+                    0);
+                _cache.Set(cacheKey, otpEntry, TimeSpan.FromMinutes(5));
+
+                // 2. Gửi mã OTP qua Gmail SMTP (hoặc hiển thị Chế độ Demo nếu chưa cấu hình EmailSettings)
+                var smtpServer = _configuration["EmailSettings:SmtpServer"] ?? "smtp.gmail.com";
+                var smtpPort = int.TryParse(_configuration["EmailSettings:SmtpPort"], out var p) ? p : 587;
+                var senderName = _configuration["EmailSettings:SenderName"] ?? "BOLT BILLIARDS POS";
+                var senderEmail = _configuration["EmailSettings:SenderEmail"] ?? "";
+                var senderPassword = _configuration["EmailSettings:SenderPassword"] ?? "";
+
+                bool isSmtpConfigured = !string.IsNullOrWhiteSpace(senderEmail)
+                    && !senderEmail.Contains("YOUR_GMAIL", StringComparison.OrdinalIgnoreCase)
+                    && !string.IsNullOrWhiteSpace(senderPassword)
+                    && !senderPassword.Contains("YOUR_GMAIL_APP_PASSWORD", StringComparison.OrdinalIgnoreCase);
+
+                if (isSmtpConfigured)
+                {
+                    try
+                    {
+                        using var message = new MailMessage
+                        {
+                            From = new MailAddress(senderEmail, senderName),
+                            Subject = "[BOLT BILLIARDS] Mã OTP 6 số xác thực đổi mật khẩu",
+                            IsBodyHtml = true,
+                            Body = $@"
+                                <div style='font-family: Arial, sans-serif; padding: 20px; background: #0d121c; color: #f8fafc;'>
+                                    <h2 style='color: #a6ff00;'>BOLT BILLIARDS — XÁC THỰC ĐỔI MẬT KHẨU</h2>
+                                    <p>Xin chào <strong>{WebUtility.HtmlEncode(user.FullName)}</strong>,</p>
+                                    <p>Mã OTP 6 số để xác nhận đặt lại mật khẩu cho tài khoản <strong>{WebUtility.HtmlEncode(user.Username)}</strong> là:</p>
+                                    <div style='padding: 14px 22px; background: #07090e; border: 1px solid #a6ff00; color: #a6ff00; font-size: 26px; font-weight: bold; letter-spacing: 6px; display: inline-block;'>
+                                        {otpCode}
+                                    </div>
+                                    <p style='margin-top: 16px; color: #cbd5e1; font-size: 13px;'>Mã OTP có hiệu lực trong vòng <strong>5 phút</strong>. Tuyệt đối không chia sẻ mã này cho người khác.</p>
+                                </div>"
+                        };
+                        message.To.Add(user.Email!);
+
+                        using var client = new SmtpClient(smtpServer, smtpPort)
+                        {
+                            Credentials = new NetworkCredential(senderEmail, senderPassword),
+                            EnableSsl = true
+                        };
+                        await client.SendMailAsync(message);
+
+                        ViewBag.SuccessMessage = $"Đã gửi mã OTP 6 số tới Email {user.Email}. Mã có hiệu lực trong 5 phút!";
+                    }
+                    catch (Exception ex)
+                    {
+                        ViewBag.SuccessMessage = $"Đã tạo mã OTP 6 số cho tài khoản '{user.Username}' (hiệu lực 5 phút).";
+                        ViewBag.DemoNote = $"[Chế độ Demo] Gửi SMTP chưa thành công ({ex.Message}) — Mã OTP giả lập gửi về Email ({user.Email}):";
+                        ViewBag.DemoOtp = otpCode;
+                        ViewBag.DemoUsername = user.Username;
+                    }
+                }
+                else
+                {
+                    ViewBag.SuccessMessage = $"Đã tạo mã OTP 6 số (hiệu lực 5 phút) cho tài khoản '{user.Username}' ({user.Email}). Hãy nhập OTP và tự đặt mật khẩu mới ở Bước 2.";
+                    ViewBag.DemoNote = $"[Chế độ Demo] Chưa cấu hình Gmail App Password — Mã OTP giả lập gửi về Email ({user.Email}):";
+                    ViewBag.DemoOtp = otpCode;
+                    ViewBag.DemoUsername = user.Username;
+                }
+
+                ModelState.Clear();
+                return View(new ForgotPasswordViewModel
+                {
+                    Step = 2,
+                    Email = user.Email!
+                });
+            }
+
+            // BƯỚC 2: Xác thực OTP 6 số + Lưu mật khẩu mới do người dùng tự đặt
+            model.Step = 2;
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var inputEmail = model.Email.Trim().ToLower();
-            var user = await _context.Users.FirstOrDefaultAsync(u =>
-                u.IsActive && u.Email != null && u.Email.ToLower() == inputEmail);
-
-            if (user == null)
+            if (!_cache.TryGetValue(cacheKey, out OtpResetEntry? cachedOtp) || cachedOtp == null || cachedOtp.ExpiresAtUtc <= DateTime.UtcNow)
             {
-                ModelState.AddModelError("Email", "Không tìm thấy tài khoản nhân viên đang hoạt động nào khớp với Email này.");
+                _cache.Remove(cacheKey);
+                ModelState.AddModelError(nameof(model.OtpCode), "Mã OTP đã hết hạn (quá 5 phút) hoặc chưa được gửi. Vui lòng bấm 'Gửi lại mã OTP'.");
                 return View(model);
             }
 
-            // 1. Sinh mật khẩu ngẫu nhiên an toàn (8 ký tự chữ hoa + số)
-            var newPassword = GenerateRandomPassword(8);
+            var otpInput = (model.OtpCode ?? string.Empty).Trim();
+            if (otpInput.Length != 6 || !otpInput.All(char.IsDigit))
+            {
+                ModelState.AddModelError(nameof(model.OtpCode), "Mã OTP phải gồm đúng 6 chữ số.");
+                return View(model);
+            }
 
-            // 2. Băm SHA-256 và cập nhật vào SQL Server qua EF Core
-            user.PasswordHash = HashPassword(newPassword);
+            if (!string.Equals(otpInput, cachedOtp.OtpCode, StringComparison.Ordinal))
+            {
+                int attempts = cachedOtp.FailedAttempts + 1;
+                if (attempts >= 5)
+                {
+                    _cache.Remove(cacheKey);
+                    ModelState.AddModelError(nameof(model.OtpCode), "Bạn đã nhập sai OTP quá 5 lần. Vui lòng bấm 'Gửi lại mã OTP' để lấy mã mới.");
+                }
+                else
+                {
+                    var ttl = cachedOtp.ExpiresAtUtc - DateTime.UtcNow;
+                    if (ttl > TimeSpan.Zero)
+                    {
+                        _cache.Set(cacheKey, cachedOtp with { FailedAttempts = attempts }, ttl);
+                    }
+                    ModelState.AddModelError(nameof(model.OtpCode), $"Mã OTP không chính xác (còn {5 - attempts} lần thử).");
+                }
+                return View(model);
+            }
+
+            string newPass = model.NewPassword ?? string.Empty;
+            string confirmPass = model.ConfirmPassword ?? string.Empty;
+            if (newPass.Length < 6)
+            {
+                ModelState.AddModelError(nameof(model.NewPassword), "Mật khẩu mới phải có tối thiểu 6 ký tự.");
+                return View(model);
+            }
+            if (!string.Equals(newPass, confirmPass, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(nameof(model.ConfirmPassword), "Xác nhận mật khẩu mới không khớp.");
+                return View(model);
+            }
+
+            var targetUser = await _context.Users.FindAsync(cachedOtp.UserId);
+            if (targetUser == null || !targetUser.IsActive)
+            {
+                _cache.Remove(cacheKey);
+                ModelState.AddModelError(string.Empty, "Tài khoản không tồn tại hoặc đã bị khóa.");
+                return View(model);
+            }
+
+            targetUser.PasswordHash = HashPassword(newPass);
             await _context.SaveChangesAsync();
+            _cache.Remove(cacheKey);
 
-            // 3. Gửi mật khẩu mới qua SMTP Email (cấu hình trong appsettings.json)
-            var smtpServer = _configuration["EmailSettings:SmtpServer"] ?? "smtp.gmail.com";
-            var smtpPort = int.TryParse(_configuration["EmailSettings:SmtpPort"], out var p) ? p : 587;
-            var senderName = _configuration["EmailSettings:SenderName"] ?? "BOLT BILLIARDS POS";
-            var senderEmail = _configuration["EmailSettings:SenderEmail"] ?? "";
-            var senderPassword = _configuration["EmailSettings:SenderPassword"] ?? "";
-
-            bool isSmtpConfigured = !string.IsNullOrWhiteSpace(senderEmail)
-                && !senderEmail.Contains("YOUR_GMAIL", StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(senderPassword)
-                && !senderPassword.Contains("YOUR_GMAIL_APP_PASSWORD", StringComparison.OrdinalIgnoreCase);
-
-            if (isSmtpConfigured)
-            {
-                try
-                {
-                    using var message = new MailMessage
-                    {
-                        From = new MailAddress(senderEmail, senderName),
-                        Subject = "[BOLT BILLIARDS] Cấp lại mật khẩu đăng nhập hệ thống POS",
-                        IsBodyHtml = true,
-                        Body = $@"
-                            <div style='font-family: Arial, sans-serif; padding: 20px; background: #0d121c; color: #f8fafc;'>
-                                <h2 style='color: #a6ff00;'>BOLT BILLIARDS — CẤP LẠI MẬT KHẨU</h2>
-                                <p>Xin chào <strong>{WebUtility.HtmlEncode(user.FullName)}</strong>,</p>
-                                <p>Hệ thống vừa tiếp nhận yêu cầu cấp lại mật khẩu cho tài khoản <strong>{WebUtility.HtmlEncode(user.Username)}</strong>.</p>
-                                <p>Mật khẩu đăng nhập mới của bạn là:</p>
-                                <div style='padding: 12px 18px; background: #07090e; border: 1px solid #a6ff00; color: #a6ff00; font-size: 20px; font-weight: bold; letter-spacing: 2px; display: inline-block;'>
-                                    {newPassword}
-                                </div>
-                                <p style='margin-top: 16px; color: #94a3b8; font-size: 13px;'>Vui lòng đăng nhập và đổi lại mật khẩu cá nhân ngay sau khi vào hệ thống.</p>
-                            </div>"
-                    };
-                    message.To.Add(user.Email!);
-
-                    using var client = new SmtpClient(smtpServer, smtpPort)
-                    {
-                        Credentials = new NetworkCredential(senderEmail, senderPassword),
-                        EnableSsl = true
-                    };
-                    await client.SendMailAsync(message);
-
-                    ViewBag.SuccessMessage = $"Đã đặt lại mật khẩu mới trong CSDL và gửi thành công tới email {user.Email}. Vui lòng kiểm tra hộp thư đến (hoặc Spam) để đăng nhập!";
-                }
-                catch (Exception ex)
-                {
-                    ViewBag.SuccessMessage = $"Đã cập nhật mật khẩu mới vào CSDL SQL Server cho tài khoản '{user.Username}'. (Gửi SMTP chưa thành công: {ex.Message})";
-                    ViewBag.DemoPassword = newPassword;
-                    ViewBag.DemoUsername = user.Username;
-                }
-            }
-            else
-            {
-                // Chế độ thử nghiệm nội bộ khi chưa điền Gmail App Password vào appsettings.json
-                ViewBag.SuccessMessage = $"Đã cập nhật mật khẩu ngẫu nhiên mới vào CSDL SQL Server cho tài khoản '{user.Username}' ({user.Email}).";
-                ViewBag.DemoNote = "Chưa cấu hình Gmail App Password trong appsettings.json (EmailSettings) nên hệ thống hiển thị mật khẩu vừa cấp để bạn test đăng nhập ngay:";
-                ViewBag.DemoPassword = newPassword;
-                ViewBag.DemoUsername = user.Username;
-            }
-
-            return View(new ForgotPasswordViewModel());
+            ViewBag.PasswordResetDone = true;
+            ViewBag.SuccessMessage = $"Xác thực OTP thành công! Đã cập nhật mật khẩu mới cho tài khoản '{targetUser.Username}'. Bạn có thể đăng nhập ngay bây giờ.";
+            return View(new ForgotPasswordViewModel { Step = 2, Email = targetUser.Email ?? model.Email ?? string.Empty });
         }
 
         // ==========================================
-        // 5. POST: /Login/UpdateProfile (Cập nhật thông tin cá nhân thật vào SQL Server)
+        // 5. POST: /Login/UpdateProfile (Cập nhật thông tin cá nhân + Avatar vào SQL Server)
         // ==========================================
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateProfile(string fullName, string email, string? phoneNumber, string? returnUrl = null)
+        public async Task<IActionResult> UpdateProfile(string fullName, string email, string? phoneNumber, IFormFile? avatarFile, string? returnUrl = null)
         {
             var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!int.TryParse(idClaim, out int userId)) return RedirectToAction("Login");
@@ -315,19 +381,98 @@ namespace QuanLyQuanBida.Controllers
             var user = await _context.Users.FindAsync(userId);
             if (user == null) return RedirectToAction("Login");
 
+            string backUrl = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/Dashboard";
+
             if (string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(email))
             {
                 TempData["ErrorMessage"] = "Họ tên và Email không được để trống.";
-                return Redirect(returnUrl ?? "/Dashboard");
+                return Redirect(backUrl);
             }
 
-            user.FullName = fullName.Trim();
-            user.Email = email.Trim();
-            user.PhoneNumber = phoneNumber?.Trim();
+            var cleanEmail = email.Trim();
+            if (!ValidationUtility.IsValidEmail(cleanEmail))
+            {
+                TempData["ErrorMessage"] = "Địa chỉ Email không đúng định dạng.";
+                return Redirect(backUrl);
+            }
+
+            bool duplicateEmail = await _context.Users.AnyAsync(u =>
+                u.Id != userId && u.Email != null && u.Email.ToLower() == cleanEmail.ToLower());
+            if (duplicateEmail)
+            {
+                TempData["ErrorMessage"] = $"Email '{cleanEmail}' đã được đăng ký cho tài khoản khác! Vui lòng dùng Email riêng để đồng bộ khôi phục mật khẩu OTP.";
+                return Redirect(backUrl);
+            }
+
+            var imgRes = await BidaPricingUtility.SaveUploadedImageAsync(avatarFile, _env.WebRootPath, "images/staff", "staff", maxSizeMb: 5);
+            if (!imgRes.Ok)
+            {
+                TempData["ErrorMessage"] = imgRes.ErrorMessage;
+                return Redirect(backUrl);
+            }
+
+            user.FullName = ValidationUtility.Truncate(fullName.Trim(), 100);
+            user.Email = ValidationUtility.Truncate(cleanEmail, 100);
+            user.PhoneNumber = ValidationUtility.Truncate(phoneNumber?.Trim(), 20);
+            if (!string.IsNullOrWhiteSpace(imgRes.RelativePath))
+            {
+                user.Avatar = imgRes.RelativePath;
+            }
+            _context.ActivityLogs.Add(new ActivityLog
+            {
+                UserId = user.Id,
+                Action = "UPDATE_PROFILE",
+                TableName = "Users",
+                RecordId = user.Id,
+                Description = ValidationUtility.Truncate($"Cập nhật hồ sơ cá nhân ({user.FullName}, {user.Email}){(!string.IsNullOrWhiteSpace(imgRes.RelativePath) ? " + Avatar mới" : "")}", 250),
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1",
+                CreatedAt = DateTime.Now
+            });
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Đã cập nhật thông tin cá nhân thành công!";
-            return Redirect(!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/Dashboard");
+            var authRes = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await SignInUserAsync(user, authRes.Properties?.IsPersistent ?? false);
+
+            TempData["SuccessMessage"] = !string.IsNullOrWhiteSpace(imgRes.RelativePath)
+                ? "Đã cập nhật thông tin cá nhân và ảnh đại diện mới thành công!"
+                : "Đã cập nhật thông tin cá nhân thành công!";
+            return Redirect(backUrl);
+        }
+
+        private async Task SignInUserAsync(User user, bool isPersistent)
+        {
+            var role = await (from ur in _context.UserRoles
+                              join r in _context.Roles on ur.RoleId equals r.Id
+                              where ur.UserId == user.Id
+                              select r.Name).FirstOrDefaultAsync();
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, string.IsNullOrWhiteSpace(user.FullName) ? user.Username : user.FullName),
+                new Claim(ClaimTypes.Email, user.Email ?? $"{user.Username}@boltbilliards.vn"),
+                new Claim("Username", user.Username)
+            };
+
+            if (!string.IsNullOrEmpty(role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+                if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, "Manager"));
+                }
+                else if (role.Equals("Cashier", StringComparison.OrdinalIgnoreCase))
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, "Employee"));
+                }
+            }
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal,
+                new AuthenticationProperties { IsPersistent = isPersistent });
         }
 
         // ==========================================
@@ -632,18 +777,6 @@ namespace QuanLyQuanBida.Controllers
                                                IsActive = u.IsActive,
                                                RoleName = r != null ? r.Name : "Staff"
                                            }).ToListAsync();
-        }
-
-        private static string GenerateRandomPassword(int length)
-        {
-            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-            var result = new char[length];
-            var randomBytes = RandomNumberGenerator.GetBytes(length);
-            for (int i = 0; i < length; i++)
-            {
-                result[i] = chars[randomBytes[i] % chars.Length];
-            }
-            return new string(result);
         }
 
         // ==========================================

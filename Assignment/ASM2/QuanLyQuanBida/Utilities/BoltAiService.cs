@@ -221,9 +221,7 @@ namespace QuanLyQuanBida.Utilities
             foreach (var tt in types.Where(t => tables.Any(b => b.TableTypeId == t.Id)))
             {
                 var ts = slots.Where(s => s.TableTypeId == tt.Id).ToList();
-                decimal p1 = ts.Count >= 1 ? ts[0].SlotPrice : tt.BasePrice;
-                decimal p2 = ts.Count >= 2 ? ts[1].SlotPrice : p1;
-                sb.AppendLine($"  - {tt.Name}: Ngày {p1:N0}đ/h | Tối {p2:N0}đ/h");
+                sb.AppendLine($"  - {tt.Name}: {BidaPricingUtility.FormatTimeSlotsSummary(ts, tt.BasePrice)}");
             }
             sb.AppendLine("QUY ĐỊNH ĐẶT BÀN: Ngày thường ban ngày giữ bàn miễn phí (tối đa 15 phút); Khung cao điểm (17h-23h) hoặc Thứ 7 - Chủ nhật yêu cầu cọc trước 50,000đ VietQR (trừ thẳng vào hóa đơn lúc thanh toán).");
 
@@ -291,11 +289,16 @@ namespace QuanLyQuanBida.Utilities
 
             var sb = new StringBuilder();
             sb.AppendLine($"<ADMIN_SQL_DATA timestamp=\"{now:dd/MM/yyyy HH:mm}\" role=\"{roleTag}\">");
+            var typesList = await context.TableTypes.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+            var allSlots = await context.TimeSlotPrices.AsNoTracking().OrderBy(s => s.TableTypeId).ThenBy(s => s.Id).ToListAsync();
             sb.AppendLine($"BÀN BIDA: {tables.Count(t => t.Status == "Đang chơi")} đang chơi, {tables.Count(t => t.Status == "Trống")} trống, {tables.Count(t => t.Status == "Đặt trước" || t.Status == "Đã đặt trước")} đặt trước, {tables.Count(t => t.Status == "Bảo trì")} bảo trì (Tổng {tables.Count} bàn).");
             foreach (var grp in tables.GroupBy(t => areas.GetValueOrDefault(t.TableAreaId, "Khu vực")))
             {
                 sb.AppendLine($"  - {grp.Key}: {grp.Count(t => t.Status == "Trống")}/{grp.Count()} trống, {grp.Count(t => t.Status == "Đang chơi")} đang chơi");
             }
+            sb.AppendLine("BẢNG GIÁ KHUNG GIỜ HIỆN TẠI: " + string.Join("; ",
+                typesList.Where(tt => tables.Any(b => b.TableTypeId == tt.Id))
+                    .Select(tt => $"{tt.Name}: {BidaPricingUtility.FormatTimeSlotsSummary(allSlots.Where(s => s.TableTypeId == tt.Id).ToList(), tt.BasePrice, ", ")}")));
             if (isWaiter)
             {
                 string freeCodes = string.Join(", ", tables.Where(t => t.Status == "Trống").Take(12).Select(t => t.Code));
@@ -310,7 +313,9 @@ namespace QuanLyQuanBida.Utilities
             if (canViewReports)
             {
                 var monthStart = new DateTime(today.Year, today.Month, 1);
-                var paidAll = await context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán").ToListAsync();
+                var paidAll = (await context.Invoices.AsNoTracking().Where(i => i.Status == "Đã thanh toán").ToListAsync())
+                    .Where(i => !CustomerCodeUtility.IsWalletTopUpInvoice(i.InvoiceCode))
+                    .ToList();
                 var todayPaid = paidAll.Where(i => i.StartTime >= today).ToList();
                 var monthPaid = paidAll.Where(i => i.StartTime >= monthStart).ToList();
                 decimal vouchersAll = await context.PaymentVouchers.AsNoTracking().Where(v => !v.Code.StartsWith("PC-HC-")).SumAsync(v => (decimal?)v.Amount) ?? 0m;

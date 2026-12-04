@@ -36,6 +36,11 @@ namespace QuanLyQuanBida.Data.Configurations
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
+            builder.Property(x => x.ReceiptImageUrl)
+                .HasColumnName("ReceiptImageUrl")
+                .HasMaxLength(500)
+                .IsRequired(false);
+
         }
     }
 }

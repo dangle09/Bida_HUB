@@ -15,12 +15,14 @@
     string fnbPctText = fnbPctVal.ToString("0.#", CultureInfo.InvariantCulture);
     string otherPctText = otherPctVal.ToString("0.#", CultureInfo.InvariantCulture);
 
-    decimal payBase = Model.CashRevenue + Model.TransferRevenue + Model.CardRevenue;
+    decimal payBase = Model.CashRevenue + Model.TransferRevenue + Model.CardRevenue + Model.WalletRevenue;
     decimal qrPctVal = payBase > 0 ? Math.Round(Model.TransferRevenue * 100m / payBase, 1) : 0m;
     decimal cashPctVal = payBase > 0 ? Math.Round(Model.CashRevenue * 100m / payBase, 1) : 0m;
-    decimal cardPctVal = payBase > 0 ? Math.Max(0m, Math.Round(100m - qrPctVal - cashPctVal, 1)) : 0m;
+    decimal walletPctVal = payBase > 0 ? Math.Round(Model.WalletRevenue * 100m / payBase, 1) : 0m;
+    decimal cardPctVal = payBase > 0 ? Math.Max(0m, Math.Round(100m - qrPctVal - cashPctVal - walletPctVal, 1)) : 0m;
     string qrPctText = qrPctVal.ToString("0.#", CultureInfo.InvariantCulture);
     string cashPctText = cashPctVal.ToString("0.#", CultureInfo.InvariantCulture);
+    string walletPctText = walletPctVal.ToString("0.#", CultureInfo.InvariantCulture);
     string cardPctText = cardPctVal.ToString("0.#", CultureInfo.InvariantCulture);
 
     int maxDrinkQty = Model.TopItems.Any() ? Math.Max(1, Model.TopItems.Max(x => x.TotalQty)) : 1;
@@ -145,11 +147,11 @@
                 </div>
                 <div class="h3 fw-bold text-white mb-1 font-heading text-nowrap">@Model.TotalRevenue.ToString("N0")&nbsp;<small class="fs-6 text-muted fw-normal">đ</small></div>
                 <div class="small" style="color: var(--primary-neon);">Chi phí phiếu chi: @Model.TotalExpenses.ToString("N0")&nbsp;đ</div>
-                @if (Model.OtherRevenue > 0)
+                @if (Model.OtherRevenue > 0 || Model.WalletTopUpRevenue > 0)
                 {
                     <div class="small text-warning mt-1">Doanh thu khác (Giải đấu, Tủ đồ, Tịch thu cọc): +@Model.OtherRevenue.ToString("N0")&nbsp;đ</div>
                     <div class="text-muted mt-1" style="font-size: 0.7rem;">
-                        Giải đấu: @Model.TournamentFeeRevenue.ToString("N0")đ • Tủ đồ: @Model.LockerRevenue.ToString("N0")đ@(Model.WalletTopUpRevenue > 0 ? $" • Nạp ví: {Model.WalletTopUpRevenue.ToString("N0")}đ" : "") • Phí hủy / Tịch thu cọc (@Model.ForfeitDepositCount đơn): +@Model.ForfeitDepositRevenue.ToString("N0")đ
+                        Giải đấu: @Model.TournamentFeeRevenue.ToString("N0")đ • Tủ đồ: @Model.LockerRevenue.ToString("N0")đ • Phí hủy / Tịch thu cọc (@Model.ForfeitDepositCount đơn): +@Model.ForfeitDepositRevenue.ToString("N0")đ@(Model.WalletTopUpRevenue > 0 ? $" • Nạp ví thu hộ (không cộng trùng): {Model.WalletTopUpRevenue.ToString("N0")}đ" : "")
                     </div>
                 }
             </div>
@@ -241,6 +243,9 @@
                         <div class="d-flex justify-content-between small mb-1"><span class="text-warning fw-semibold">Tiền mặt tại két</span><strong class="text-nowrap">@Model.CashRevenue.ToString("N0")&nbsp;đ (@cashPctText%)</strong></div>
                         <div class="progress bg-black mb-3" style="height: 8px;"><div class="progress-bar bg-warning" style="width:@cashPctText%"></div></div>
 
+                        <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold" style="color: #c084fc;">Ví thành viên (Wallet)</span><strong class="text-nowrap">@Model.WalletRevenue.ToString("N0")&nbsp;đ (@walletPctText%)</strong></div>
+                        <div class="progress bg-black mb-3" style="height: 8px;"><div class="progress-bar" style="width:@walletPctText%; background-color: #a855f7;"></div></div>
+
                         <div class="d-flex justify-content-between small mb-1"><span class="text-light fw-semibold">Quẹt thẻ POS</span><strong class="text-nowrap">@Model.CardRevenue.ToString("N0")&nbsp;đ (@cardPctText%)</strong></div>
                         <div class="progress bg-black" style="height: 8px;"><div class="progress-bar bg-success" style="width:@cardPctText%"></div></div>
                     </div>
@@ -307,11 +312,11 @@
 
                         <div class="mt-2 p-2 bg-black border border-warning border-opacity-50 small" style="border-radius: 2px;">
                             <div class="d-flex justify-content-between align-items-center gap-2">
-                                <span class="text-warning fw-semibold"><i class="bi bi-wallet2 me-1"></i>Quỹ tiền cọc đang giữ hộ (Chưa tính doanh thu):</span>
-                                <strong class="font-monospace text-warning text-nowrap">@Model.TotalHeldDeposit.ToString("N0")&nbsp;đ</strong>
+                                <span class="text-warning fw-semibold"><i class="bi bi-wallet2 me-1"></i>Quỹ cọc &amp; Số dư Ví HV đang giữ hộ (Chưa tính DT):</span>
+                                <strong class="font-monospace text-warning text-nowrap">@((Model.TotalHeldDeposit + Model.HeldWalletBalance).ToString("N0"))&nbsp;đ</strong>
                             </div>
                             <div class="text-muted mt-1" style="font-size: 0.71rem;">
-                                Gồm cọc đặt bàn chờ chơi (@Model.HeldBookingDepositCount đơn: @Model.HeldBookingDeposit.ToString("N0")&nbsp;đ) &amp; cọc tủ đang thuê (@Model.HeldLockerDepositCount tủ: @Model.HeldLockerDeposit.ToString("N0")&nbsp;đ)
+                                Cọc đặt bàn (@Model.HeldBookingDepositCount đơn: @Model.HeldBookingDeposit.ToString("N0")&nbsp;đ) • Cọc tủ (@Model.HeldLockerDepositCount tủ: @Model.HeldLockerDeposit.ToString("N0")&nbsp;đ) • Quỹ Ví HV (@Model.HeldWalletMemberCount HV: <span style="color:#c084fc;">@Model.HeldWalletBalance.ToString("N0")&nbsp;đ</span>)
                             </div>
                         </div>
                     </div>
@@ -533,6 +538,7 @@
                             <tr>
                                 <th class="ps-3 text-nowrap" style="width: 100px;">MÃ CHI</th>
                                 <th>NỘI DUNG CHI</th>
+                                <th class="text-center text-nowrap" style="width: 115px;">CHỨNG TỪ</th>
                                 <th class="text-end pe-3 text-nowrap" style="width: 115px;">SỐ TIỀN</th>
                             </tr>
                         </thead>
@@ -547,13 +553,32 @@
                                             <div class="text-white fw-semibold">@v.Purpose</div>
                                             <div class="text-muted" style="font-size: 0.72rem;">@v.ExpenseTypeName • @v.CreatedAt.ToString("dd/MM/yyyy")</div>
                                         </td>
+                                        <td class="text-center text-nowrap">
+                                            @if (!string.IsNullOrWhiteSpace(v.ReceiptImageUrl))
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-info btn-sm py-0 px-2 text-nowrap no-print"
+                                                        style="border-radius: 2px;"
+                                                        data-url="/@v.ReceiptImageUrl.TrimStart('/')"
+                                                        data-code="@v.Code"
+                                                        data-subtitle="@v.Purpose (@v.CreatedAt.ToString("dd/MM/yyyy HH:mm"))"
+                                                        onclick="window.showVatReceiptModal(this)">
+                                                    <i class="bi bi-file-earmark-image me-1"></i>Xem chứng từ
+                                                </button>
+                                                <span class="d-none d-print-inline small text-muted">Có VAT</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">—</span>
+                                            }
+                                        </td>
                                         <td class="text-end pe-3 fw-bold text-danger text-nowrap">-@v.Amount.ToString("N0")&nbsp;đ</td>
                                     </tr>
                                 }
                             }
                             else
                             {
-                                <tr><td colspan="3" class="text-center text-muted py-4">Không có phiếu chi trong khoảng thời gian đã chọn.</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4">Không có phiếu chi trong khoảng thời gian đã chọn.</td></tr>
                             }
                         </tbody>
                     </table>
@@ -606,7 +631,7 @@
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <form asp-action="CreateVoucher" method="post">
+            <form asp-action="CreateVoucher" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <div class="modal-body">
                     <div class="form-section-title"><i class="bi bi-wallet2 text-danger"></i> Chi tiết khoản chi</div>
@@ -627,9 +652,16 @@
                         <label class="form-label small fw-bold text-uppercase text-muted">Nội dung / Mục đích chi <span class="text-danger">*</span></label>
                         <input type="text" name="purpose" class="form-control form-control-bolt" placeholder="VD: Mua đá viên, bảo trì đèn bàn..." required />
                     </div>
-                    <div class="mb-0">
+                    <div class="mb-3">
                         <label class="form-label small fw-bold text-uppercase text-muted">Ghi chú thêm</label>
                         <input type="text" name="notes" class="form-control form-control-bolt" placeholder="Tùy chọn..." />
+                    </div>
+                    <div class="mb-0 p-2 px-3 bg-black bg-opacity-50 border border-secondary border-opacity-50" style="border-radius: 2px;">
+                        <label class="form-label small fw-bold text-uppercase text-info mb-1">
+                            <i class="bi bi-file-earmark-image me-1"></i>Ảnh hóa đơn VAT / Chứng từ đính kèm
+                        </label>
+                        <input type="file" name="receiptImage" accept="image/*" class="form-control form-control-sm form-control-bolt" />
+                        <div class="form-text text-muted mb-0" style="font-size: 0.72rem;">Đính kèm ảnh hóa đơn điện, nước, sửa chữa... (JPG, PNG, WEBP — tối đa 10MB).</div>
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -176,11 +176,37 @@ namespace QuanLyQuanBida.Utilities
                 .ToList();
         }
 
+        public const string WalletPaymentMethodName = "Ví thành viên (Wallet)";
+        public const decimal PointsToWalletVndRate = 500m; // Quy chuẩn: 10 điểm = 5,000đ (1 điểm = 500đ)
+
+        public static string ClassifyPaymentMethodKey(string? paymentMethodName)
+        {
+            if (string.IsNullOrWhiteSpace(paymentMethodName)) return "card";
+            if (paymentMethodName.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase)
+                || paymentMethodName.Contains("Cash", StringComparison.OrdinalIgnoreCase))
+                return "cash";
+            if (paymentMethodName.Contains("QR", StringComparison.OrdinalIgnoreCase)
+                || paymentMethodName.Contains("Chuyển khoản", StringComparison.OrdinalIgnoreCase))
+                return "qr";
+            if (paymentMethodName.Contains("Ví", StringComparison.OrdinalIgnoreCase)
+                || paymentMethodName.Contains("Wallet", StringComparison.OrdinalIgnoreCase))
+                return "wallet";
+            return "card";
+        }
+
+        public static bool IsWalletPaymentMethodName(string? paymentMethodName)
+            => ClassifyPaymentMethodKey(paymentMethodName) == "wallet";
+
+        public static bool IsWalletTopUpInvoice(string? invoiceCode)
+            => !string.IsNullOrWhiteSpace(invoiceCode)
+               && invoiceCode.Trim().StartsWith("NAPVI-", StringComparison.OrdinalIgnoreCase);
+
         public static string ResolvePaymentMethodLabel(string? paymentMethodKey)
         {
             return (paymentMethodKey ?? "cash").Trim().ToLowerInvariant() switch
             {
                 "qr" or "vietqr" or "paid_qr" => "Chuyển khoản VietQR",
+                "wallet" or "vi" => WalletPaymentMethodName,
                 "card" or "pos" => "Quẹt thẻ POS",
                 _ => "Tiền mặt (Cash)"
             };

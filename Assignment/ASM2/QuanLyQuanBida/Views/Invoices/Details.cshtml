@@ -236,19 +236,66 @@
                                         </select>
                                     </div>
                                     <div class="mb-3">
-                                        <label class="form-label small fw-bold text-uppercase text-muted">Phương thức thanh toán</label>
-                                        <select name="paymentMethodId" class="form-select form-select-bolt form-select-sm">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label small fw-bold text-uppercase text-muted mb-0">Phương thức thanh toán</label>
+                                            <span class="small font-monospace" style="color: @(inv.CustomerIsOfficial ? "#c084fc" : "#94a3b8");">
+                                                @(inv.CustomerIsOfficial ? $"Ví HV: {inv.CustomerWalletBalance:N0}đ" : "Khách vãng lai")
+                                            </span>
+                                        </div>
+                                        <select name="paymentMethodId" id="detailPayMethodSelect" class="form-select form-select-bolt form-select-sm" onchange="validateDetailWalletOption()">
                                             @foreach (var pm in Model.PaymentMethods)
                                             {
                                                 bool isCurrentPm = pm.Name == inv.PaymentMethodName;
-                                                <option value="@pm.Id" selected="@(isCurrentPm ? "selected" : null)">@pm.Name</option>
+                                                bool isWalletPm = CustomerCodeUtility.IsWalletPaymentMethodName(pm.Name);
+                                                bool blockWallet = isWalletPm && (!inv.CustomerIsOfficial || CustomerCodeUtility.IsWalletTopUpInvoice(inv.InvoiceCode));
+                                                <option value="@pm.Id"
+                                                        data-is-wallet="@(isWalletPm ? "true" : "false")"
+                                                        selected="@(isCurrentPm ? "selected" : null)"
+                                                        disabled="@(blockWallet ? "disabled" : null)">
+                                                    @pm.Name@(isWalletPm && inv.CustomerIsOfficial ? $" (Ví còn {inv.CustomerWalletBalance:N0}đ)" : "")
+                                                </option>
                                             }
                                         </select>
+                                        <div id="detailWalletWarn" class="alert alert-danger py-1 px-2 small mt-2 mb-0 d-none" style="font-size: 0.74rem;"></div>
                                     </div>
-                                    <button type="submit" class="btn btn-bolt-neon btn-sm w-100 fw-bold">
+                                    <button type="submit" id="btnCompleteDetailPayment" class="btn btn-bolt-neon btn-sm w-100 fw-bold">
                                         <i class="bi bi-check-circle-fill me-1"></i>@(inv.Status == "Đang chơi" ? "Hoàn tất Thanh toán & Chốt Bill" : "Lưu điều chỉnh Thanh toán")
                                     </button>
                                 </form>
+                                <script>
+                                    function validateDetailWalletOption() {
+                                        const sel = document.getElementById('detailPayMethodSelect');
+                                        const warn = document.getElementById('detailWalletWarn');
+                                        const btn = document.getElementById('btnCompleteDetailPayment');
+                                        if (!sel) return;
+                                        const opt = sel.options[sel.selectedIndex];
+                                        const isWallet = opt?.dataset?.isWallet === 'true';
+                                        const isOfficial = @(inv.CustomerIsOfficial ? "true" : "false");
+                                        const curBal = @inv.CustomerWalletBalance.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                                        const oldRefund = @((inv.Status == "Đã thanh toán" && inv.PaymentMethodKey == "wallet" ? inv.TotalPayment : 0m).ToString("0", System.Globalization.CultureInfo.InvariantCulture));
+                                        const avail = curBal + oldRefund;
+                                        const tblInp = document.querySelector('input[name="tableAmount"]');
+                                        const discInp = document.querySelector('input[name="discountAmount"]');
+                                        const svcAmt = @inv.ServiceAmount.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                                        const due = Math.max(0, Number(tblInp?.value || 0) + Number(svcAmt) - Number(discInp?.value || 0));
+
+                                        if (isWallet && (!isOfficial || avail < due)) {
+                                            if (warn) {
+                                                warn.textContent = !isOfficial
+                                                    ? 'Khách vãng lai chưa có Ví thành viên!'
+                                                    : `Số dư Ví khả dụng (${avail.toLocaleString('vi-VN')}đ) không đủ thanh toán ${due.toLocaleString('vi-VN')}đ!`;
+                                                warn.classList.remove('d-none');
+                                            }
+                                            if (btn) btn.disabled = true;
+                                        } else {
+                                            if (warn) warn.classList.add('d-none');
+                                            if (btn) btn.disabled = false;
+                                        }
+                                    }
+                                    document.querySelector('input[name="tableAmount"]')?.addEventListener('input', validateDetailWalletOption);
+                                    document.querySelector('input[name="discountAmount"]')?.addEventListener('input', validateDetailWalletOption);
+                                    document.addEventListener('DOMContentLoaded', validateDetailWalletOption);
+                                </script>
                             </div>
                         </div>
                     </div>

@@ -15,8 +15,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<QuanLyQuanBidaContext>(options =>
     options.UseSqlServer(connectionString));
 
-// Đăng ký dịch vụ MVC (Controllers with Views), SignalR thời gian thực & HttpClient cho Gemini AI RAG
+// Đăng ký dịch vụ MVC (Controllers with Views), MemoryCache (OTP 5 phút), SignalR & HttpClient cho Gemini AI RAG
 builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
 

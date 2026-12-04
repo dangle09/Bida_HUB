@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using QuanLyQuanBida.Data;
 using QuanLyQuanBida.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -104,15 +106,39 @@ namespace QuanLyQuanBida.Utilities
             return minOfDay >= startMin || minOfDay < endMin;
         }
 
+        public static int GetSlotDurationMinutes(int startMin, int endMin)
+        {
+            if (startMin == endMin) return 1440;
+            return endMin > startMin ? endMin - startMin : 1440 - (startMin - endMin);
+        }
+
         public static decimal GetRateForMinute(int minOfDay, List<TimeSlotPrice> typeSlots, decimal fallbackRate)
         {
             if (typeSlots == null || typeSlots.Count == 0) return fallbackRate > 0 ? fallbackRate : 59000m;
-            var s1 = typeSlots[0];
-            var s2 = typeSlots.Count >= 2 ? typeSlots[1] : s1;
+            var bestMatch = typeSlots
+                .Where(slot => IsMinuteInRange(minOfDay, (int)slot.SlotStartTime.TotalMinutes, (int)slot.SlotEndTime.TotalMinutes))
+                .OrderBy(slot => GetSlotDurationMinutes((int)slot.SlotStartTime.TotalMinutes, (int)slot.SlotEndTime.TotalMinutes))
+                .ThenByDescending(slot => slot.Id)
+                .FirstOrDefault();
 
-            int s1Start = (int)s1.SlotStartTime.TotalMinutes;
-            int s1End = (int)s1.SlotEndTime.TotalMinutes;
-            return IsMinuteInRange(minOfDay, s1Start, s1End) ? s1.SlotPrice : s2.SlotPrice;
+            return bestMatch?.SlotPrice ?? typeSlots[0].SlotPrice;
+        }
+
+        /// <summary>
+        /// Định dạng danh sách mọi khung giờ (0..N) của một loại bàn để đồng bộ cho Trang chủ Web & Chatbot AI.
+        /// </summary>
+        public static string FormatTimeSlotsSummary(List<TimeSlotPrice>? typeSlots, decimal fallbackBasePrice, string separator = " | ")
+        {
+            if (typeSlots == null || typeSlots.Count == 0)
+            {
+                decimal rate = fallbackBasePrice > 0m ? fallbackBasePrice : 59000m;
+                return $"{rate:N0}đ/h (Giá chuẩn 24/24)";
+            }
+
+            return string.Join(separator, typeSlots
+                .OrderBy(s => s.SlotStartTime)
+                .ThenBy(s => s.Id)
+                .Select(s => $"{s.SlotPrice:N0}đ/h ({s.SlotStartTime:hh\\:mm}-{s.SlotEndTime:hh\\:mm})"));
         }
 
         /// <summary>
@@ -248,6 +274,289 @@ namespace QuanLyQuanBida.Utilities
             {
                 await context.SaveChangesAsync();
             }
+        }
+
+        /// <summary>
+        /// Lưu file ảnh tải lên vào thư mục wwwroot/{relativeFolder} (chấp nhận jpg/jpeg/png/webp/gif) và trả về đường dẫn tương đối.
+        /// </summary>
+        public static async Task<(bool Ok, string? RelativePath, string ErrorMessage)> SaveUploadedImageAsync(
+            IFormFile? file,
+            string webRootPath,
+            string relativeFolder,
+            string filePrefix,
+            int maxSizeMb = 10)
+        {
+            if (file == null || file.Length == 0) return (true, null, "");
+
+            var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant() ?? "";
+            var allowedExts = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            if (!allowedExts.Contains(ext))
+            {
+                return (false, null, "Chỉ chấp nhận định dạng ảnh .jpg, .jpeg, .png, .webp hoặc .gif.");
+            }
+
+            if (file.Length > maxSizeMb * 1024L * 1024L)
+            {
+                return (false, null, $"Dung lượng ảnh không được vượt quá {maxSizeMb}MB.");
+            }
+
+            var cleanFolder = relativeFolder.Trim('/', '\\').Replace('\\', '/');
+            var folderPhysical = Path.Combine(webRootPath, cleanFolder.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(folderPhysical);
+
+            var safePrefix = string.IsNullOrWhiteSpace(filePrefix) ? "img" : filePrefix.Trim('_');
+            var fileName = $"{safePrefix}_{Guid.NewGuid():N}{ext}";
+            var physicalPath = Path.Combine(folderPhysical, fileName);
+
+            await using (var stream = new FileStream(physicalPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return (true, $"{cleanFolder}/{fileName}", "");
+        }
+
+        /// <summary>
+        /// Thêm mới bàn Bida cùng thiết bị mặc định, trả về (Ok, Message, CreatedTableId).
+        /// </summary>
+        public static async Task<(bool Ok, string Message, int? TableId)> CreateTableAsync(
+            QuanLyQuanBidaContext context,
+            string code,
+            string name,
+            int tableAreaId,
+            int tableTypeId)
+        {
+            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
+            {
+                return (false, "Vui lòng nhập đầy đủ mã bàn và tên bàn.", null);
+            }
+
+            var normCode = code.Trim().ToUpperInvariant();
+            if (normCode.Length > 20)
+            {
+                return (false, "Mã bàn tối đa 20 ký tự.", null);
+            }
+
+            if (await context.BilliardTables.AnyAsync(t => t.Code == normCode))
+            {
+                return (false, $"Mã bàn '{normCode}' đã tồn tại.", null);
+            }
+
+            var areaExists = await context.TableAreas.AnyAsync(a => a.Id == tableAreaId);
+            var typeExists = await context.TableTypes.AnyAsync(t => t.Id == tableTypeId);
+            if (!areaExists || !typeExists)
+            {
+                return (false, "Khu vực hoặc loại bàn không hợp lệ.", null);
+            }
+
+            var newTable = new BilliardTable
+            {
+                Code = normCode,
+                Name = ValidationUtility.Truncate(name.Trim(), 100),
+                TableAreaId = tableAreaId,
+                TableTypeId = tableTypeId,
+                Status = "Trống"
+            };
+            context.BilliardTables.Add(newTable);
+            await context.SaveChangesAsync();
+
+            context.TableEquipments.Add(new TableEquipment
+            {
+                BilliardTableId = newTable.Id,
+                Name = "Bộ bi Aramith Pro Cup + Đèn LED 3 chao + Cơ CLB tiêu chuẩn",
+                Quantity = 1,
+                Status = "Hoạt động tốt"
+            });
+            await context.SaveChangesAsync();
+
+            return (true, $"Đã thêm bàn mới '{newTable.Name}' ({normCode}) và thiết bị đi kèm.", newTable.Id);
+        }
+
+        /// <summary>
+        /// Cập nhật thông tin bàn Bida (mã, tên, khu vực, loại bàn).
+        /// </summary>
+        public static async Task<(bool Ok, string Message)> UpdateTableAsync(
+            QuanLyQuanBidaContext context,
+            int id,
+            string code,
+            string name,
+            int tableAreaId,
+            int tableTypeId)
+        {
+            var table = await context.BilliardTables.FindAsync(id);
+            if (table == null) return (false, "Không tìm thấy bàn cần cập nhật.");
+
+            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
+            {
+                return (false, "Mã bàn và tên bàn không được để trống.");
+            }
+
+            var normCode = code.Trim().ToUpperInvariant();
+            if (normCode.Length > 20)
+            {
+                return (false, "Mã bàn tối đa 20 ký tự.");
+            }
+
+            if (await context.BilliardTables.AnyAsync(t => t.Code == normCode && t.Id != id))
+            {
+                return (false, $"Mã bàn '{normCode}' đã được sử dụng cho bàn khác.");
+            }
+
+            var areaExists = await context.TableAreas.AnyAsync(a => a.Id == tableAreaId);
+            var typeExists = await context.TableTypes.AnyAsync(t => t.Id == tableTypeId);
+            if (!areaExists || !typeExists)
+            {
+                return (false, "Khu vực hoặc loại bàn không hợp lệ.");
+            }
+
+            if (string.Equals(table.Status, "Đang chơi", StringComparison.OrdinalIgnoreCase) && table.TableTypeId != tableTypeId)
+            {
+                return (false, $"Bàn '{table.Name}' ({table.Code}) đang có khách chơi, không thể đổi Loại bàn giữa chừng! Hãy thanh toán hoặc chuyển bàn trước.");
+            }
+
+            table.Code = normCode;
+            table.Name = ValidationUtility.Truncate(name.Trim(), 100);
+            table.TableAreaId = tableAreaId;
+            table.TableTypeId = tableTypeId;
+
+            await context.SaveChangesAsync();
+            return (true, $"Đã cập nhật bàn '{table.Name}' ({table.Code}) thành công!");
+        }
+
+        /// <summary>
+        /// Xóa bàn Bida an toàn — chỉ cho phép xóa bàn chưa phát sinh lịch sử hóa đơn/đặt bàn/chuyển bàn/bảo trì/trận đấu và không Đang chơi.
+        /// </summary>
+        public static async Task<(bool Ok, string Message)> DeleteTableAsync(QuanLyQuanBidaContext context, int id)
+        {
+            var table = await context.BilliardTables.FindAsync(id);
+            if (table == null) return (false, "Không tìm thấy bàn cần xóa.");
+
+            if (string.Equals(table.Status, "Đang chơi", StringComparison.OrdinalIgnoreCase))
+            {
+                return (false, $"Bàn '{table.Name}' ({table.Code}) đang có khách chơi, không thể xóa!");
+            }
+
+            bool hasRefs = await context.Invoices.AnyAsync(i => i.BilliardTableId == id)
+                || await context.Reservations.AnyAsync(r => r.BilliardTableId == id)
+                || await context.Matches.AnyAsync(m => m.BilliardTableId == id)
+                || await context.TableTransfers.AnyAsync(tr => tr.FromTableId == id || tr.ToTableId == id)
+                || await context.TableMaintenances.AnyAsync(m => m.BilliardTableId == id);
+
+            if (hasRefs)
+            {
+                return (false, $"Bàn '{table.Name}' ({table.Code}) đã có lịch sử hóa đơn/đặt bàn/bảo trì nên không thể xóa khỏi CSDL. Vui lòng dùng tính năng Bảo trì thay thế!");
+            }
+
+            var eqs = await context.TableEquipments.Where(e => e.BilliardTableId == id).ToListAsync();
+            if (eqs.Count > 0) context.TableEquipments.RemoveRange(eqs);
+
+            string label = $"{table.Name} ({table.Code})";
+            context.BilliardTables.Remove(table);
+            await context.SaveChangesAsync();
+
+            return (true, $"Đã xóa bàn '{label}' khỏi hệ thống!");
+        }
+
+        private static async Task SyncTableTypeBasePriceAsync(QuanLyQuanBidaContext context, int tableTypeId)
+        {
+            var firstSlot = await context.TimeSlotPrices
+                .Where(s => s.TableTypeId == tableTypeId)
+                .OrderBy(s => s.Id)
+                .FirstOrDefaultAsync();
+            if (firstSlot != null)
+            {
+                var tt = await context.TableTypes.FindAsync(tableTypeId);
+                if (tt != null) tt.BasePrice = firstSlot.SlotPrice;
+            }
+        }
+
+        /// <summary>
+        /// Thêm mới khung giờ tính giá cho loại bàn và đồng bộ ngay sang POS.
+        /// </summary>
+        public static async Task<(bool Ok, string Message)> CreateTimeSlotAsync(
+            QuanLyQuanBidaContext context,
+            int tableTypeId,
+            string startTime,
+            string endTime,
+            decimal slotPrice)
+        {
+            var tType = await context.TableTypes.FindAsync(tableTypeId);
+            if (tType == null) return (false, "Loại bàn không hợp lệ.");
+
+            if (!TimeSpan.TryParse(startTime, out var tsStart) || !TimeSpan.TryParse(endTime, out var tsEnd) || slotPrice < 0)
+            {
+                return (false, "Giờ bắt đầu, giờ kết thúc hoặc đơn giá không hợp lệ.");
+            }
+
+            bool dup = await context.TimeSlotPrices.AnyAsync(s =>
+                s.TableTypeId == tableTypeId && s.SlotStartTime == tsStart && s.SlotEndTime == tsEnd);
+            if (dup)
+            {
+                return (false, $"Khung giờ {tsStart:hh\\:mm} – {tsEnd:hh\\:mm} cho {tType.Name} đã tồn tại.");
+            }
+
+            context.TimeSlotPrices.Add(new TimeSlotPrice
+            {
+                TableTypeId = tableTypeId,
+                SlotStartTime = tsStart,
+                SlotEndTime = tsEnd,
+                SlotPrice = slotPrice
+            });
+            await context.SaveChangesAsync();
+            await SyncTableTypeBasePriceAsync(context, tableTypeId);
+            await context.SaveChangesAsync();
+
+            return (true, $"Đã thêm khung giờ {tsStart:hh\\:mm} – {tsEnd:hh\\:mm} ({slotPrice:N0} đ/giờ) cho {tType.Name}. Sơ đồ bàn POS đã áp dụng ngay!");
+        }
+
+        /// <summary>
+        /// Cập nhật giờ bắt đầu, giờ kết thúc và đơn giá cho một khung giờ.
+        /// </summary>
+        public static async Task<(bool Ok, string Message)> UpdateTimeSlotAsync(
+            QuanLyQuanBidaContext context,
+            int id,
+            string startTime,
+            string endTime,
+            decimal slotPrice)
+        {
+            var slot = await context.TimeSlotPrices.FindAsync(id);
+            if (slot == null) return (false, "Không tìm thấy khung giờ cần cập nhật.");
+
+            if (!TimeSpan.TryParse(startTime, out var tsStart) || !TimeSpan.TryParse(endTime, out var tsEnd) || slotPrice < 0)
+            {
+                return (false, "Giờ bắt đầu, giờ kết thúc hoặc đơn giá không hợp lệ.");
+            }
+
+            slot.SlotStartTime = tsStart;
+            slot.SlotEndTime = tsEnd;
+            slot.SlotPrice = slotPrice;
+
+            await context.SaveChangesAsync();
+            await SyncTableTypeBasePriceAsync(context, slot.TableTypeId);
+            await context.SaveChangesAsync();
+
+            var tType = await context.TableTypes.FindAsync(slot.TableTypeId);
+            return (true, $"Đã cập nhật khung giờ {tsStart:hh\\:mm} – {tsEnd:hh\\:mm} ({slotPrice:N0} đ/giờ) cho {tType?.Name}. Sơ đồ bàn POS đã tự động áp dụng biểu phí mới!");
+        }
+
+        /// <summary>
+        /// Xóa khung giờ tính giá. Nếu loại bàn không còn khung nào, hệ thống tự fallback về BasePrice của loại bàn.
+        /// </summary>
+        public static async Task<(bool Ok, string Message)> DeleteTimeSlotAsync(QuanLyQuanBidaContext context, int id)
+        {
+            var slot = await context.TimeSlotPrices.FindAsync(id);
+            if (slot == null) return (false, "Không tìm thấy khung giờ cần xóa.");
+
+            int typeId = slot.TableTypeId;
+            var tType = await context.TableTypes.FindAsync(typeId);
+            string desc = $"{slot.SlotStartTime:hh\\:mm} – {slot.SlotEndTime:hh\\:mm}";
+
+            context.TimeSlotPrices.Remove(slot);
+            await context.SaveChangesAsync();
+            await SyncTableTypeBasePriceAsync(context, typeId);
+            await context.SaveChangesAsync();
+
+            return (true, $"Đã xóa khung giờ {desc} của {tType?.Name ?? $"Loại #{typeId}"}.");
         }
     }
 }

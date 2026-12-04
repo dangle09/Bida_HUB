@@ -31,7 +31,7 @@
                 <i class="bi bi-gear-wide-connected" style="color: #c084fc;"></i>
                 QUẢN LÝ @allTables.Count BÀN BIDA &amp; BIỂU PHÍ THEO KHUNG GIỜ
             </h2>
-            <div class="text-muted small">Cấu hình danh sách bàn thi đấu, biểu phí 2 khung giờ và trạng thái đồng bộ trực tiếp theo Sơ đồ bàn POS</div>
+            <div class="text-muted small">Cấu hình danh sách bàn thi đấu, biểu phí theo khung giờ và trạng thái đồng bộ trực tiếp theo Sơ đồ bàn POS</div>
         </div>
         <div class="d-flex align-items-center gap-2">
             <a asp-controller="Pos" asp-action="Index" class="btn btn-dark btn-sm border-secondary text-light action-btn-labeled">
@@ -91,7 +91,7 @@
         </li>
         <li class="nav-item">
             <button class="nav-link @(activeTab == "banggia" ? "active" : "")" data-bs-toggle="pill" data-bs-target="#tab-banggia" type="button">
-                <i class="bi bi-clock-history me-1"></i> Biểu Phí 2 Khung Giờ (@Model.TimeSlots.Count)
+                <i class="bi bi-clock-history me-1"></i> Biểu Phí Theo Khung Giờ (@Model.TimeSlots.Count)
             </button>
         </li>
         <li class="nav-item">
@@ -138,7 +138,8 @@
                                 <th>LOẠI BÀN</th>
                                 <th class="text-end text-nowrap">GIÁ NGÀY</th>
                                 <th class="text-end text-nowrap">GIÁ TỐI</th>
-                                <th class="text-center pe-2 text-nowrap">TRẠNG THÁI</th>
+                                <th class="text-center text-nowrap">TRẠNG THÁI</th>
+                                <th class="text-end pe-2 text-nowrap">THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -151,7 +152,8 @@
                                     : new List<QuanLyQuanBida.Models.TimeSlotPrice>();
                                 decimal p1 = tSlots.Count >= 1 ? tSlots[0].SlotPrice : t.HourlyRate;
                                 decimal p2 = tSlots.Count >= 2 ? tSlots[1].SlotPrice : p1;
-                                string stCls = t.Status == "Đang chơi"
+                                bool isPlayingRow = t.Status == "Đang chơi";
+                                string stCls = isPlayingRow
                                     ? "bg-warning text-dark"
                                     : t.Status == "Trống"
                                         ? "bg-success text-dark"
@@ -165,9 +167,43 @@
                                     <td class="text-nowrap">@t.AreaName</td>
                                     <td class="text-nowrap">@t.TableTypeName</td>
                                     <td class="text-end fw-bold text-success text-nowrap">@p1.ToString("N0")&nbsp;đ/h</td>
-                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">@p2.ToString("N0")&nbsp;đ/h</td>
-                                    <td class="text-center pe-3 text-nowrap">
+                                    <td class="text-end fw-bold text-nowrap" style="color: var(--primary-neon);">
+                                        @p2.ToString("N0")&nbsp;đ/h
+                                        @if (tSlots.Count > 2)
+                                        {
+                                            <span class="badge bg-black border border-info text-info ms-1" title="Có thêm @(tSlots.Count - 2) khung giờ khác trong Bảng giá">+@(tSlots.Count - 2) khung</span>
+                                        }
+                                        else if (tSlots.Count == 0)
+                                        {
+                                            <span class="badge bg-black border border-secondary text-muted ms-1" title="Áp dụng giá mặc định theo Loại bàn">Giá chuẩn</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-nowrap">
                                         <span class="badge @stCls fw-bold">@t.Status</span>
+                                    </td>
+                                    <td class="text-end pe-2 text-nowrap">
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button"
+                                                    class="btn btn-outline-info btn-sm py-0 px-2"
+                                                    style="border-radius: 2px;"
+                                                    data-id="@t.Id"
+                                                    data-code="@t.Code"
+                                                    data-name="@t.Name"
+                                                    data-area-id="@(tblEntity?.TableAreaId ?? t.AreaId)"
+                                                    data-type-id="@(tblEntity?.TableTypeId ?? 1)"
+                                                    onclick="openEditTableFromBtn(this)">
+                                                <i class="bi bi-pencil-square"></i> Sửa
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-outline-danger btn-sm py-0 px-2"
+                                                    style="border-radius: 2px;"
+                                                    data-id="@t.Id"
+                                                    data-label="@t.Code — @t.Name"
+                                                    @(isPlayingRow ? "disabled title=\"Bàn đang chơi, không thể xóa\"" : "")
+                                                    onclick="confirmDeleteTableFromBtn(this)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -180,11 +216,14 @@
         <!-- TAB 2: BIỂU PHÍ 2 KHUNG GIỜ CHO MỖI LOẠI BÀN + NÚT SỬA GIÁ & GIỜ -->
         <div class="tab-pane fade @(activeTab == "banggia" ? "show active" : "")" id="tab-banggia">
             <div class="card bg-dark border-secondary border-opacity-50 overflow-hidden">
-                <div class="card-header bg-black bg-opacity-40 py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-black bg-opacity-40 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
-                        <span class="fw-bold text-white small text-uppercase font-heading"><i class="bi bi-clock-history text-warning me-2"></i>CẤU HÌNH 2 KHUNG GIỜ GIÁ CHO TỪNG LOẠI BÀN</span>
-                        <div class="text-muted small">Mỗi loại bàn có Khung Ngày và Khung Tối. Khi khách đang chơi bước sang khung giờ mới, Sơ đồ bàn POS sẽ tự động tính lại tiền giờ theo từng phút.</div>
+                        <span class="fw-bold text-white small text-uppercase font-heading"><i class="bi bi-clock-history text-warning me-2"></i>CẤU HÌNH KHUNG GIỜ GIÁ CHO TỪNG LOẠI BÀN</span>
+                        <div class="text-muted small">Mỗi loại bàn có thể cấu hình nhiều khung giờ (Sáng, Trưa, Tối, Đêm...). Khi khách đang chơi bước sang khung mới, POS tự động tính lại theo từng phút.</div>
                     </div>
+                    <button type="button" class="btn btn-bolt-neon btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddSlot">
+                        <i class="bi bi-plus-circle-fill me-1"></i>Thêm khung giờ mới
+                    </button>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-dark table-hover align-middle mb-0 small">
@@ -207,22 +246,31 @@
                             {
                                 int idxInType = seenByType.ContainsKey(s.TableTypeName) ? seenByType[s.TableTypeName] + 1 : 1;
                                 seenByType[s.TableTypeName] = idxInType;
-                                bool isDay = idxInType == 1;
+                                string slotBadgeCls = idxInType == 1 ? "bg-info text-dark" : idxInType == 2 ? "bg-warning text-dark" : "bg-success text-dark";
+                                string slotLabelText = idxInType == 1 ? "☀️ Khung 1 (Ban ngày)" : idxInType == 2 ? "🌙 Khung 2 (Buổi tối / Đêm)" : $"⏱ Khung {idxInType}";
+                                string slotLabelPlain = idxInType == 1 ? "Khung 1 (Ban ngày)" : idxInType == 2 ? "Khung 2 (Buổi tối / Đêm)" : $"Khung {idxInType}";
                                 <tr>
                                     <td class="ps-3 text-secondary font-monospace fw-bold">@(slotStt++)</td>
                                     <td class="fw-bold text-white text-nowrap">@s.TableTypeName</td>
                                     <td class="text-nowrap">
-                                        <span class="badge @(isDay ? "bg-info text-dark" : "bg-warning text-dark") fw-bold">
-                                            @(isDay ? "☀️ Khung 1 (Ban ngày)" : "🌙 Khung 2 (Buổi tối / Đêm)")
-                                        </span>
+                                        <span class="badge @slotBadgeCls fw-bold">@slotLabelText</span>
                                     </td>
                                     <td class="font-monospace text-info fw-semibold text-nowrap">@s.SlotStartTime.ToString(@"hh\:mm") — @s.SlotEndTime.ToString(@"hh\:mm")</td>
                                     <td class="text-end fw-bold fs-6 text-nowrap" style="color: var(--primary-neon);">@s.SlotPrice.ToString("N0")&nbsp;đ/giờ</td>
                                     <td class="text-end pe-3 text-nowrap">
-                                        <button type="button" class="btn btn-outline-warning action-btn-labeled"
-                                                onclick="openEditSlotModal(@s.Id, '@s.TableTypeName', '@(isDay ? "Khung 1 (Ban ngày)" : "Khung 2 (Buổi tối / Đêm)")', '@s.SlotStartTime.ToString(@"hh\:mm")', '@s.SlotEndTime.ToString(@"hh\:mm")', @((int)s.SlotPrice))">
-                                            <i class="bi bi-pencil-square"></i><span>Sửa giá &amp; giờ</span>
-                                        </button>
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button" class="btn btn-outline-warning action-btn-labeled"
+                                                    onclick="openEditSlotModal(@s.Id, '@s.TableTypeName', '@slotLabelPlain', '@s.SlotStartTime.ToString(@"hh\:mm")', '@s.SlotEndTime.ToString(@"hh\:mm")', @((int)s.SlotPrice))">
+                                                <i class="bi bi-pencil-square"></i><span>Sửa giá &amp; giờ</span>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm px-2"
+                                                    data-id="@s.Id"
+                                                    data-label="@s.TableTypeName (@s.SlotStartTime.ToString(@"hh\:mm")–@s.SlotEndTime.ToString(@"hh\:mm"))"
+                                                    onclick="confirmDeleteSlotFromBtn(this)"
+                                                    title="Xóa khung giờ này">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -613,6 +661,109 @@
     </div>
 </div>
 
+<!-- MODAL SỬA BÀN -->
+<div class="modal fade" id="modalSuaBan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary text-light">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title font-heading fw-bold"><i class="bi bi-pencil-square text-info me-2"></i>CHỈNH SỬA THÔNG TIN BÀN</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateTable" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editTableId" />
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-5">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Mã bàn</label>
+                            <input type="text" name="code" id="editTableCode" class="form-control form-control-bolt font-monospace text-uppercase" maxlength="20" required />
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Tên hiển thị</label>
+                            <input type="text" name="name" id="editTableName" class="form-control form-control-bolt" maxlength="100" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Khu vực đặt bàn</label>
+                        <select name="tableAreaId" id="editTableAreaId" class="form-select form-select-bolt" required>
+                            @foreach (var a in Model.Areas)
+                            {
+                                <option value="@a.Id">@a.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Loại bàn</label>
+                        <select name="tableTypeId" id="editTableTypeId" class="form-select form-select-bolt" required>
+                            @foreach (var t in Model.TableTypes)
+                            {
+                                <option value="@t.Id">@t.Name (@t.BasePrice.ToString("N0") đ/giờ)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-info text-dark fw-bold btn-sm"><i class="bi bi-check-lg me-1"></i>Cập nhật bàn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM KHUNG GIỜ MỚI -->
+<div class="modal fade" id="modalAddSlot" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary text-light">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title font-heading fw-bold"><i class="bi bi-plus-circle-fill text-warning me-2"></i>THÊM KHUNG GIỜ &amp; ĐƠN GIÁ MỚI</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="CreateTimeSlot" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Áp dụng cho loại bàn</label>
+                        <select name="tableTypeId" class="form-select form-select-bolt" required>
+                            @foreach (var t in Model.TableTypes)
+                            {
+                                <option value="@t.Id">@t.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Giờ bắt đầu</label>
+                            <input type="time" name="startTime" value="12:00" class="form-control form-control-bolt" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Giờ kết thúc</label>
+                            <input type="time" name="endTime" value="15:00" class="form-control form-control-bolt" required />
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Đơn giá mỗi giờ (VNĐ)</label>
+                        <input type="number" name="slotPrice" value="65000" class="form-control form-control-bolt fw-bold" min="0" step="1" required />
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-bolt-neon btn-sm fw-bold"><i class="bi bi-check-lg me-1"></i>Thêm Khung Giờ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form id="deleteTableForm" asp-action="DeleteTable" method="post" class="d-none">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteTableId" />
+</form>
+<form id="deleteSlotForm" asp-action="DeleteTimeSlot" method="post" class="d-none">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteSlotId" />
+</form>
+
 @section Scripts {
     <script>
         function openEditSlotModal(id, typeName, groupLabel, start, end, price) {
@@ -623,6 +774,58 @@
             document.getElementById('editSlotEnd').value = end;
             document.getElementById('editSlotPrice').value = price;
             new bootstrap.Modal(document.getElementById('modalEditSlot')).show();
+        }
+
+        function openEditTableFromBtn(btn) {
+            if (!btn) return;
+            document.getElementById('editTableId').value = btn.dataset.id || '';
+            document.getElementById('editTableCode').value = btn.dataset.code || '';
+            document.getElementById('editTableName').value = btn.dataset.name || '';
+            document.getElementById('editTableAreaId').value = btn.dataset.areaId || '';
+            document.getElementById('editTableTypeId').value = btn.dataset.typeId || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaBan')).show();
+        }
+
+        function confirmDeleteTableFromBtn(btn) {
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const label = btn.dataset.label || '';
+            const submitDel = () => {
+                document.getElementById('deleteTableId').value = id;
+                document.getElementById('deleteTableForm').submit();
+            };
+            if (typeof window.showBoltConfirmModal === 'function') {
+                window.showBoltConfirmModal({
+                    title: 'XÁC NHẬN XÓA BÀN',
+                    message: `Bạn có chắc muốn xóa ${label}? (Hệ thống chỉ cho phép xóa bàn chưa phát sinh hóa đơn/đặt bàn/bảo trì)`,
+                    confirmText: 'Xóa bàn',
+                    confirmClass: 'btn-danger',
+                    onConfirm: submitDel
+                });
+            } else {
+                submitDel();
+            }
+        }
+
+        function confirmDeleteSlotFromBtn(btn) {
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const label = btn.dataset.label || '';
+            const submitDel = () => {
+                document.getElementById('deleteSlotId').value = id;
+                document.getElementById('deleteSlotForm').submit();
+            };
+            if (typeof window.showBoltConfirmModal === 'function') {
+                window.showBoltConfirmModal({
+                    title: 'XÁC NHẬN XÓA KHUNG GIỜ',
+                    message: `Bạn có chắc muốn xóa khung giờ ${label}? Biểu phí POS sẽ tự động cập nhật theo các khung giờ còn lại.`,
+                    confirmText: 'Xóa khung giờ',
+                    confirmClass: 'btn-danger',
+                    onConfirm: submitDel
+                });
+            } else {
+                submitDel();
+            }
         }
     </script>
 }
