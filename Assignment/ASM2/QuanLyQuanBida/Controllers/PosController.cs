@@ -1093,6 +1093,8 @@ namespace QuanLyQuanBida.Controllers
             var settings = BidaPricingUtility.GetSettings(_context);
             var now = DateTime.Now;
 
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
             if (fromTable != null)
             {
                 var fromSlots = await _context.TimeSlotPrices.AsNoTracking()
@@ -1131,6 +1133,7 @@ namespace QuanLyQuanBida.Controllers
                 ValidationUtility.Truncate($"Chuyển {invoice.InvoiceCode}: {fromTable?.Name} -> {toTable.Name}", 250));
             await _context.SaveChangesAsync();
             await BidaPricingUtility.SyncTableStatusesAsync(_context);
+            await tx.CommitAsync();
 
             await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_UPDATED", title = "Chuyển bàn POS", message = $"{fromTable?.Name} đã chuyển sang {toTable.Name}." });
             TempData["SuccessMessage"] = $"Đã chuyển hóa đơn {invoice.InvoiceCode} từ {fromTable?.Name} sang {toTable.Name} và lưu lịch sử TableTransfers!";
@@ -1169,6 +1172,8 @@ namespace QuanLyQuanBida.Controllers
             var dstTable = await _context.BilliardTables.FindAsync(dstInv.BilliardTableId);
             var settings = BidaPricingUtility.GetSettings(_context);
             var now = DateTime.Now;
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
 
             decimal srcRunningFee = srcInv.TableAmount;
             if (srcTable != null)
@@ -1224,6 +1229,7 @@ namespace QuanLyQuanBida.Controllers
             await _context.SaveChangesAsync();
             await ReservationLedgerUtility.RelinkInvoiceMetaAsync(_context, srcInv.Id, dstInv.Id);
             await BidaPricingUtility.SyncTableStatusesAsync(_context);
+            await tx.CommitAsync();
 
             await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_UPDATED", title = "Gộp bàn POS", message = $"Đã gộp {srcTable?.Name} vào {dstTable?.Name}." });
             TempData["SuccessMessage"] = $"Đã gộp tiền giờ & món từ {srcTable?.Name} ({srcInv.InvoiceCode}) sang {dstTable?.Name} ({dstInv.InvoiceCode})!";
@@ -1343,6 +1349,12 @@ namespace QuanLyQuanBida.Controllers
                     TempData["ErrorMessage"] = $"Số dư Ví thành viên của {cust.FullName} hiện có {cust.AccountBalance:N0}đ, không đủ thanh toán {balanceDue:N0}đ!";
                     return RedirectToAction(nameof(Index));
                 }
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            if (payByWallet && cust != null)
+            {
                 cust.AccountBalance -= balanceDue;
             }
 
@@ -1444,6 +1456,7 @@ namespace QuanLyQuanBida.Controllers
                 collectorName,
                 now,
                 collectedShiftLabel);
+            await tx.CommitAsync();
 
             await _hub.Clients.All.SendAsync("ReceiveBidaEvent", new { eventType = "TABLE_UPDATED", title = "Thanh toán hoàn tất", message = $"{table?.Name} đã thanh toán {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (khách trả thêm {balanceDue:N0}đ)" : "")}." });
             TempData["SuccessMessage"] = $"Thanh toán thành công {invoice.InvoiceCode} ({table?.Name}): Tổng bill {totalBillValue:N0}đ{(appliedDeposit > 0 ? $" (đã trừ cọc {appliedDeposit:N0}đ → thu thêm {balanceDue:N0}đ)" : "")}!{(payByWallet && cust != null ? $" Đã trừ Ví thành viên {balanceDue:N0}đ (số dư còn {cust.AccountBalance:N0}đ)." : "")}{(earnedPts > 0 ? $" Hội viên +{earnedPts} điểm." : "")}";

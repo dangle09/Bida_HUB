@@ -369,6 +369,8 @@ namespace QuanLyQuanBida.Controllers
                 }
             }
 
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
             var invoice = new Invoice
             {
                 BilliardTableId = billiardTableId,
@@ -440,6 +442,7 @@ namespace QuanLyQuanBida.Controllers
             {
                 await StaffOperationsUtility.LinkPaymentToActiveShiftAsync(_context, createdPayment.Id);
             }
+            await tx.CommitAsync();
 
             TempData["SuccessMessage"] = $"Đã tạo hóa đơn {invoice.InvoiceCode} ({invoice.Status}) thành công!{(payByWallet && payCust != null ? $" Đã trừ Ví HV {totalPayment:N0}đ (số dư còn {payCust.AccountBalance:N0}đ)." : "")} Dữ liệu thống kê & tồn kho đã tự động đồng bộ.";
             return RedirectToAction(nameof(Details), new { id = invoice.Id });
@@ -693,6 +696,12 @@ namespace QuanLyQuanBida.Controllers
                     TempData["ErrorMessage"] = $"Số dư Ví thành viên khả dụng của {cust.FullName} là {availableWallet:N0}đ, không đủ thanh toán {newTotalPay:N0}đ!";
                     return RedirectToAction(nameof(Details), new { id = invoiceId });
                 }
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            if (isNewWallet && cust != null)
+            {
                 cust.AccountBalance = availableWallet - newTotalPay;
                 walletAdjNote = $" • Ví HV còn {cust.AccountBalance:N0}đ";
             }
@@ -766,6 +775,7 @@ namespace QuanLyQuanBida.Controllers
                 collectorName,
                 now,
                 activeShiftForTrace?.ShiftName ?? StaffOperationsUtility.ResolveShiftNameAt(now));
+            await tx.CommitAsync();
 
             TempData["SuccessMessage"] = $"Đã hoàn tất thanh toán hóa đơn {invoice.InvoiceCode} ({invoice.TotalPayment:N0} đ)!{walletAdjNote} Báo cáo doanh thu đã tự động cập nhật.";
             return RedirectToAction(nameof(Details), new { id = invoice.Id });
@@ -798,18 +808,22 @@ namespace QuanLyQuanBida.Controllers
             var payments = await _context.InvoicePayments.Where(p => p.InvoiceId == invoice.Id).ToListAsync();
             var pmNameDict = await _context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
 
-            // Nếu hủy hóa đơn Nạp ví (NAPVI-), kiểm tra và thu hồi số dư Ví tương ứng để chống âm quỹ
-            string walletCancelNote = "";
-            if (CustomerCodeUtility.IsWalletTopUpInvoice(invoice.InvoiceCode) && invoice.Status == "Đã thanh toán")
+            // Nếu hủy hóa đơn Nạp ví (NAPVI-), kiểm tra trước số dư Ví tương ứng để chống âm quỹ
+            bool isPaidWalletTopUp = CustomerCodeUtility.IsWalletTopUpInvoice(invoice.InvoiceCode) && invoice.Status == "Đã thanh toán";
+            var topUpCust = isPaidWalletTopUp ? await _context.Customers.FindAsync(invoice.CustomerId) : null;
+            if (isPaidWalletTopUp && topUpCust != null && topUpCust.AccountBalance < invoice.TotalPayment)
             {
-                var topUpCust = await _context.Customers.FindAsync(invoice.CustomerId);
+                TempData["ErrorMessage"] = $"Hội viên {topUpCust.FullName} đã sử dụng tiền từ hóa đơn nạp ví này (số dư hiện còn {topUpCust.AccountBalance:N0}đ < {invoice.TotalPayment:N0}đ), không thể hủy!";
+                return returnTo == "index" ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Details), new { id });
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            string walletCancelNote = "";
+            if (isPaidWalletTopUp)
+            {
                 if (topUpCust != null)
                 {
-                    if (topUpCust.AccountBalance < invoice.TotalPayment)
-                    {
-                        TempData["ErrorMessage"] = $"Hội viên {topUpCust.FullName} đã sử dụng tiền từ hóa đơn nạp ví này (số dư hiện còn {topUpCust.AccountBalance:N0}đ < {invoice.TotalPayment:N0}đ), không thể hủy!";
-                        return returnTo == "index" ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Details), new { id });
-                    }
                     topUpCust.AccountBalance -= invoice.TotalPayment;
                     walletCancelNote = $" • Thu hồi {invoice.TotalPayment:N0}đ từ Ví HV {topUpCust.FullName} (còn {topUpCust.AccountBalance:N0}đ)";
                 }
@@ -884,6 +898,7 @@ namespace QuanLyQuanBida.Controllers
             AddLog("CANCEL_INVOICE", "Invoices", invoice.Id,
                 ValidationUtility.Truncate($"Hủy hóa đơn {invoice.InvoiceCode} và hoàn trả tồn kho ({details.Count} dòng hàng){walletCancelNote}", 250));
             await _context.SaveChangesAsync();
+            await tx.CommitAsync();
 
             TempData["SuccessMessage"] = $"Đã hủy hóa đơn {invoice.InvoiceCode}, hoàn tồn kho{walletCancelNote} và đồng bộ lại số liệu doanh thu.";
             return returnTo == "index" ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Details), new { id });
