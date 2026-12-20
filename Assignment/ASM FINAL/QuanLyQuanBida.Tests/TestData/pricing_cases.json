@@ -1,0 +1,62 @@
+[
+  {
+    "CaseName": "Single_Morning_2Hours",
+    "Start": "2026-12-19T10:00:00",
+    "End": "2026-12-19T12:00:00",
+    "RoundingBlockMinutes": 1,
+    "SurchargePercent": 0,
+    "FallbackRate": 59000,
+    "UseSlots": true,
+    "ExpectedFee": 90000
+  },
+  {
+    "CaseName": "Cross_Morning_To_Evening_90Min",
+    "Start": "2026-12-19T16:30:00",
+    "End": "2026-12-19T18:00:00",
+    "RoundingBlockMinutes": 1,
+    "SurchargePercent": 0,
+    "FallbackRate": 59000,
+    "UseSlots": true,
+    "ExpectedFee": 83000
+  },
+  {
+    "CaseName": "Cross_Midnight_Overnight_1Hour",
+    "Start": "2026-12-19T23:30:00",
+    "End": "2026-12-20T00:30:00",
+    "RoundingBlockMinutes": 1,
+    "SurchargePercent": 0,
+    "FallbackRate": 59000,
+    "UseSlots": true,
+    "ExpectedFee": 70000
+  },
+  {
+    "CaseName": "RoundingBlock_15Min_18MinPlayed",
+    "Start": "2026-12-19T10:00:00",
+    "End": "2026-12-19T10:18:00",
+    "RoundingBlockMinutes": 15,
+    "SurchargePercent": 0,
+    "FallbackRate": 59000,
+    "UseSlots": true,
+    "ExpectedFee": 23000
+  },
+  {
+    "CaseName": "Weekend_Surcharge_10Percent",
+    "Start": "2026-12-19T10:00:00",
+    "End": "2026-12-19T12:00:00",
+    "RoundingBlockMinutes": 1,
+    "SurchargePercent": 10,
+    "FallbackRate": 59000,
+    "UseSlots": true,
+    "ExpectedFee": 99000
+  },
+  {
+    "CaseName": "No_Slots_Fallback_1Hour",
+    "Start": "2026-12-19T10:00:00",
+    "End": "2026-12-19T11:00:00",
+    "RoundingBlockMinutes": 1,
+    "SurchargePercent": 0,
+    "FallbackRate": 59000,
+    "UseSlots": false,
+    "ExpectedFee": 59000
+  }
+]

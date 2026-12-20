@@ -1,0 +1,3404 @@
+/* ===================================================================================
+   BOLT BILLIARDS - CUSTOMER THEME (FILE CSS CỦA WEB VÃNG LAI / KHÁCH HÀNG)
+   - Sử dụng cho: Web Vãng Lai (Trang chủ khách hàng, Bảng giá, Menu đồ uống, Đặt bàn online)
+   - Layout đi kèm: Views/Shared/_CustomerLayout.cshtml
+   - View chính: Views/Home/Index.cshtml
+   - Bản sắc: Đen than obsidian (#07090e), Xám Slate (#101522), Neon Lime (#a6ff00)
+   - Phong cách: Tối giản (Minimalism), Viền mỏng sắc nét, Chuyên nghiệp
+   =================================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bolt-bg: #07090e;
+    --bolt-bg-soft: #0b0f17;
+    --bolt-card: #101522;
+    --bolt-card-hover: #151c2e;
+    --bolt-border: #1a2233;
+    --bolt-border-subtle: rgba(255, 255, 255, 0.08);
+    
+    --bolt-neon: #a6ff00;        /* Neon Lime từ Logo Bolt */
+    --bolt-neon-glow: rgba(166, 255, 0, 0.3);
+    
+    --bolt-text: #f1f5f9;
+    --bolt-text-muted: #8896ab;
+    --bolt-text-dim: #55657e;
+    
+    --font-heading: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+    --font-body: 'Be Vietnam Pro', 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.customer-body {
+    background-color: #04060a;
+    background-image:
+        radial-gradient(ellipse 65% 42% at 84% 8%, rgba(166, 255, 0, 0.032) 0%, transparent 65%),
+        radial-gradient(ellipse 58% 44% at 12% 76%, rgba(56, 189, 248, 0.028) 0%, transparent 68%),
+        linear-gradient(165deg, #0b111e 0%, #05080f 48%, #020306 100%);
+    background-attachment: fixed;
+    color: var(--bolt-text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+/* 1. NAVBAR - NẰM NGANG 1 HÀNG KHÔNG XUỐNG DÒNG */
+.bolt-navbar {
+    background-color: rgba(9, 12, 18, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--bolt-border);
+    padding: 10px 0;
+    z-index: 1060 !important;
+    transition: all 0.25s ease;
+}
+
+.bolt-navbar .container-fluid {
+    position: relative;
+    z-index: 1065;
+}
+
+/* Chấm xanh lá ẩn ở góc trên trái header dẫn tới cổng đăng nhập nội bộ */
+.bolt-hidden-staff-dot {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    opacity: 0.45;
+    z-index: 1050;
+    display: block;
+    transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bolt-hidden-staff-dot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+}
+
+.bolt-hidden-staff-dot:hover,
+.bolt-hidden-staff-dot:focus-visible {
+    opacity: 1;
+    transform: scale(1.25);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.bolt-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    margin-right: 15px;
+}
+
+.bolt-logo-img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+.bolt-brand-text {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    letter-spacing: 1px;
+}
+
+.bolt-brand-text .neon {
+    color: var(--bolt-neon);
+}
+
+.bolt-brand-sub {
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    color: var(--bolt-text-muted);
+    display: block;
+    margin-top: 2px;
+}
+
+.navbar-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.navbar-nav .nav-item {
+    white-space: nowrap;
+}
+
+.navbar-nav .nav-link {
+    color: #94a3b8 !important;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    padding: 8px 9px !important;
+    white-space: nowrap !important;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link.show {
+    color: var(--bolt-neon) !important;
+}
+
+.navbar-nav .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 9px;
+    right: 9px;
+    height: 2px;
+    background-color: var(--bolt-neon);
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+}
+
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-link.active::after,
+.navbar-nav .nav-link.show::after {
+    transform: scaleX(1);
+}
+
+/* Dropdown menu gọn sắc trên Navbar — luôn nổi lớp trên cùng & chuyển động mượt */
+.bolt-nav-dropdown {
+    position: relative;
+    z-index: 1080;
+}
+
+.bolt-nav-dropdown .dropdown-toggle::before {
+    display: none;
+}
+
+.bolt-dropdown-menu {
+    background: rgba(11, 16, 26, 0.98) !important;
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(166, 255, 0, 0.34) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82), 0 0 22px rgba(166, 255, 0, 0.12);
+    padding: 6px !important;
+    min-width: 240px;
+    margin-top: 8px !important;
+    z-index: 1090 !important;
+}
+
+.bolt-dropdown-menu .dropdown-item {
+    color: #cbd5e1 !important;
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 8px 12px !important;
+    border-radius: 2px !important;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.bolt-dropdown-menu .dropdown-item i {
+    color: var(--bolt-neon);
+    font-size: 0.9rem;
+    transition: transform 0.18s ease;
+}
+
+.bolt-dropdown-menu .dropdown-item:hover,
+.bolt-dropdown-menu .dropdown-item:focus {
+    background: rgba(166, 255, 0, 0.14) !important;
+    color: var(--bolt-neon) !important;
+    transform: translateX(4px);
+}
+
+.bolt-dropdown-menu .dropdown-item:hover i {
+    transform: scale(1.12);
+}
+
+/* Mở/đóng dropdown mượt trên desktop (cả hover lẫn click) */
+@media (min-width: 1200px) {
+    .bolt-nav-dropdown {
+        padding-bottom: 8px;
+        margin-bottom: -8px;
+    }
+    .bolt-nav-dropdown > .bolt-dropdown-menu {
+        display: block;
+        top: calc(100% - 2px);
+        left: 0;
+        margin-top: 0 !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform-origin: top center;
+        transform: translate3d(0, 10px, 0) scale(0.96);
+        transition:
+            opacity 0.22s ease,
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0.22s;
+    }
+    .bolt-nav-dropdown > .bolt-dropdown-menu .dropdown-item {
+        opacity: 0;
+        transform: translate3d(-6px, 0, 0);
+    }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu,
+    .bolt-nav-dropdown:focus-within > .bolt-dropdown-menu,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+            opacity 0.22s ease,
+            transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0s;
+    }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu .dropdown-item,
+    .bolt-nav-dropdown:focus-within > .bolt-dropdown-menu .dropdown-item,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show .dropdown-item {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu li:nth-child(1) .dropdown-item,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show li:nth-child(1) .dropdown-item { transition-delay: 0.03s; }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu li:nth-child(2) .dropdown-item,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show li:nth-child(2) .dropdown-item { transition-delay: 0.07s; }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu li:nth-child(3) .dropdown-item,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show li:nth-child(3) .dropdown-item { transition-delay: 0.11s; }
+    .bolt-nav-dropdown:hover > .bolt-dropdown-menu li:nth-child(4) .dropdown-item,
+    .bolt-nav-dropdown > .bolt-dropdown-menu.show li:nth-child(4) .dropdown-item { transition-delay: 0.15s; }
+}
+
+/* Chống bị navbar che mất tiêu đề khi cuộn neo #id */
+section[id],
+footer[id],
+#about-academy,
+#about-vision,
+#about-team,
+#promotions,
+#vip-tiers {
+    scroll-margin-top: 84px;
+}
+
+/* Nút Header */
+.btn-bolt-neon-sm {
+    --bs-btn-bg: var(--bolt-neon);
+    --bs-btn-color: #05080c;
+    --bs-btn-border-color: var(--bolt-neon);
+    --bs-btn-hover-bg: #bbf83a;
+    --bs-btn-hover-color: #000000;
+    --bs-btn-hover-border-color: #bbf83a;
+    --bs-btn-active-bg: #9ae600;
+    --bs-btn-active-color: #000000;
+    --bs-btn-active-border-color: #bbf83a;
+    background-color: var(--bolt-neon) !important;
+    color: #05080c !important;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 7px 15px;
+    border-radius: 2px !important;
+    border: 1px solid var(--bolt-neon) !important;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-bolt-neon-sm:hover,
+.btn-bolt-neon-sm:focus,
+.btn-bolt-neon-sm:focus-visible,
+.btn-bolt-neon-sm:active,
+.btn-bolt-neon-sm.active {
+    background-color: #bbf83a !important;
+    color: #000000 !important;
+    border-color: #bbf83a !important;
+    box-shadow: 0 0 14px var(--bolt-neon-glow) !important;
+}
+
+.btn-bolt-outline-sm {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--bolt-neon);
+    --bs-btn-border-color: var(--bolt-neon);
+    --bs-btn-hover-bg: rgba(166, 255, 0, 0.12);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-border-color: var(--bolt-neon);
+    --bs-btn-active-bg: rgba(166, 255, 0, 0.2);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-border-color: var(--bolt-neon);
+    background-color: transparent !important;
+    color: var(--bolt-neon) !important;
+    border: 1px solid var(--bolt-neon) !important;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 14px;
+    border-radius: 2px !important;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-bolt-outline-sm:hover,
+.btn-bolt-outline-sm:focus,
+.btn-bolt-outline-sm:focus-visible,
+.btn-bolt-outline-sm:active,
+.btn-bolt-outline-sm.active {
+    background-color: rgba(166, 255, 0, 0.15) !important;
+    color: #ffffff !important;
+    border-color: var(--bolt-neon) !important;
+}
+
+/* Nút chuẩn chung: Cả .btn-bolt và .btn-bolt-neon đều mang sắc xanh neon thương hiệu */
+.btn-bolt,
+.btn-bolt-neon {
+    --bs-btn-bg: var(--bolt-neon);
+    --bs-btn-color: #05080c;
+    --bs-btn-border-color: var(--bolt-neon);
+    --bs-btn-hover-bg: #bbf83a;
+    --bs-btn-hover-color: #000000;
+    --bs-btn-hover-border-color: #bbf83a;
+    --bs-btn-active-bg: #9ae600;
+    --bs-btn-active-color: #000000;
+    --bs-btn-active-border-color: #bbf83a;
+    background-color: var(--bolt-neon) !important;
+    color: #05080c !important;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 2px !important;
+    border: 1px solid var(--bolt-neon) !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(166, 255, 0, 0.25);
+}
+
+.btn-bolt:hover,
+.btn-bolt-neon:hover,
+.btn-bolt:focus,
+.btn-bolt-neon:focus,
+.btn-bolt:focus-visible,
+.btn-bolt-neon:focus-visible,
+.btn-bolt:active,
+.btn-bolt-neon:active,
+.btn-bolt.active,
+.btn-bolt-neon.active {
+    background-color: #bbf83a !important;
+    color: #000000 !important;
+    border-color: #bbf83a !important;
+    box-shadow: 0 6px 20px var(--bolt-neon-glow) !important;
+}
+
+.btn-bolt:hover,
+.btn-bolt-neon:hover {
+    transform: translateY(-2px);
+}
+
+.btn-bolt-outline {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--bolt-neon);
+    --bs-btn-border-color: var(--bolt-neon);
+    --bs-btn-hover-bg: rgba(166, 255, 0, 0.14);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-border-color: var(--bolt-neon);
+    --bs-btn-active-bg: rgba(166, 255, 0, 0.2);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-border-color: var(--bolt-neon);
+    background-color: transparent !important;
+    color: var(--bolt-neon) !important;
+    border: 1px solid var(--bolt-neon) !important;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    padding: 9px 22px;
+    border-radius: 2px !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-bolt-outline:hover,
+.btn-bolt-outline:focus,
+.btn-bolt-outline:focus-visible,
+.btn-bolt-outline:active,
+.btn-bolt-outline.active {
+    background-color: rgba(166, 255, 0, 0.15) !important;
+    color: #ffffff !important;
+    border-color: var(--bolt-neon) !important;
+}
+
+/* 2. HERO SECTION */
+.bolt-hero {
+    position: relative;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(7, 10, 16, 0.52) 0%, rgba(7, 10, 16, 0.0) 20%, rgba(7, 10, 16, 0.0) 76%, rgba(7, 10, 16, 0.88) 100%),
+                linear-gradient(90deg, rgba(7, 10, 16, 0.90) 0%, rgba(7, 10, 16, 0.68) 42%, rgba(7, 10, 16, 0.22) 76%, rgba(7, 10, 16, 0.40) 100%),
+                url('/images/hero-bg.jpg?v=3') center/cover no-repeat;
+    padding: 80px 0 50px;
+    border-bottom: 1px solid var(--bolt-border);
+}
+
+.hero-tagline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 2px !important;
+    background: rgba(166, 255, 0, 0.08);
+    border: 1px solid rgba(166, 255, 0, 0.2);
+    color: var(--bolt-neon);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.hero-tagline i {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.hero-tagline-text {
+    display: inline;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-tagline-text strong {
+    font-weight: 800;
+    line-height: inherit;
+    vertical-align: baseline;
+    margin: 0 2px;
+}
+
+.hero-title {
+    font-size: clamp(2.15rem, 3.45vw, 2.75rem);
+    line-height: 1.32;
+    padding-top: 0.18em;
+    font-weight: 800;
+    margin-bottom: 18px;
+    text-shadow: 0 0 22px rgba(255, 255, 255, 0.22), 0 0 44px rgba(166, 255, 0, 0.16);
+}
+
+.hero-title .neon {
+    color: var(--bolt-neon);
+    text-shadow: 0 0 22px rgba(166, 255, 0, 0.56), 0 0 46px rgba(166, 255, 0, 0.26);
+}
+
+.hero-desc {
+    color: var(--bolt-text-muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin-bottom: 30px;
+    font-weight: 300;
+}
+
+.hero-stats-row {
+    margin-top: 40px;
+    padding-top: 25px;
+    border-top: 1px solid var(--bolt-border);
+}
+
+.stat-box {
+    text-align: center;
+    padding: 12px 6px;
+    background: rgba(10, 15, 22, 0.56);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.stat-box:hover {
+    border-color: rgba(166, 255, 0, 0.3);
+    background: rgba(166, 255, 0, 0.03);
+}
+
+.stat-number {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    color: var(--bolt-neon);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.stat-label {
+    font-family: var(--font-heading);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--bolt-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 5px;
+}
+
+/* 3. SECTION CHUNG */
+.section-pad {
+    padding: 75px 0;
+    background: transparent;
+}
+
+.section-pad-alt {
+    padding: 75px 0;
+    background: rgba(2, 4, 8, 0.44);
+    border-top: 1px solid rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+}
+
+/* Căn giữa chuẩn cho thông báo lỗi validation toàn web */
+.validation-summary-errors {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.validation-summary-errors ul {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+}
+.validation-summary-errors li {
+    margin: 0 !important;
+    line-height: 1.45;
+}
+
+.section-badge {
+    color: var(--bolt-neon);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 14px rgba(166, 255, 0, 0.58), 0 0 28px rgba(166, 255, 0, 0.28);
+    filter: drop-shadow(0 0 10px rgba(166, 255, 0, 0.24));
+}
+
+.section-badge::after {
+    content: "";
+    display: inline-block;
+    width: 44px;
+    height: 2px;
+    background-color: var(--bolt-neon);
+    box-shadow: 0 0 12px rgba(166, 255, 0, 0.72);
+    flex-shrink: 0;
+}
+
+.section-title {
+    font-size: clamp(1.75rem, 2.7vw, 2.2rem);
+    line-height: 1.28;
+    padding-top: 0.08em;
+    margin-bottom: 12px;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.22), 0 0 36px rgba(166, 255, 0, 0.15);
+}
+
+#tourMainTitle,
+#member-lookup h3 {
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.18), 0 0 32px rgba(166, 255, 0, 0.13);
+}
+
+.section-subtitle {
+    color: var(--bolt-text-muted);
+    max-width: 600px;
+    margin: 0 auto 45px;
+    font-size: 0.98rem;
+    font-weight: 300;
+}
+
+.section-subtitle.bolt-subtitle-one-line {
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: clamp(0.42rem, 1.48vw, 0.96rem);
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+}
+
+/* 4. CARDS */
+.bolt-card {
+    background: linear-gradient(160deg, #111726 0%, #0c101a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 28px 24px;
+    height: 100%;
+    transition: all 0.28s ease;
+    box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.6);
+}
+
+.bolt-card:hover {
+    border-color: rgba(166, 255, 0, 0.45);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 18px rgba(166, 255, 0, 0.1);
+}
+
+.bolt-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: rgba(166, 255, 0, 0.06);
+    color: var(--bolt-neon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 18px;
+    border: 1px solid rgba(166, 255, 0, 0.18);
+}
+
+/* 5. PRICING CARDS */
+.pricing-card {
+    background: linear-gradient(160deg, #111726 0%, #0c101a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 34px 26px;
+    text-align: center;
+    transition: all 0.28s ease;
+    height: 100%;
+    box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.6);
+}
+
+.pricing-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(166, 255, 0, 0.35);
+}
+
+.pricing-card.featured {
+    border: 1.5px solid var(--bolt-neon);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(166, 255, 0, 0.16);
+    background: linear-gradient(170deg, #162032 0%, #0e1422 100%);
+}
+
+.featured-ribbon {
+    display: inline-block;
+    background: var(--bolt-neon);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+}
+
+.pricing-name {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+}
+
+.pricing-price {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    color: var(--bolt-neon);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.pricing-unit {
+    color: var(--bolt-text-muted);
+    font-size: 0.82rem;
+    margin-bottom: 20px;
+}
+
+.pricing-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 25px;
+    text-align: left;
+}
+
+.pricing-features li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bolt-border-subtle);
+    color: #cbd5e1;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pricing-features li i {
+    color: var(--bolt-neon);
+    font-size: 1rem;
+}
+
+/* 6. TAB BUTTONS (FIX NÚT ĐEN XÌ) */
+.bolt-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.bolt-tab-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: 1px solid var(--bolt-border);
+    border-radius: 2px !important;
+    padding: 9px 20px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bolt-tab-btn:hover {
+    color: #ffffff;
+    border-color: rgba(166, 255, 0, 0.4);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.bolt-tab-btn.active {
+    background-color: var(--bolt-neon) !important;
+    color: #080c12 !important;
+    font-weight: 700;
+    border-color: var(--bolt-neon) !important;
+    box-shadow: 0 0 14px var(--bolt-neon-glow);
+}
+
+.bolt-tab-btn.active i {
+    color: #080c12 !important;
+}
+
+/* 7. SLIDER SẢN PHẨM CÓ 2 MŨI TÊN ĐIỀU HƯỚNG (ẢNH 1) */
+.slider-control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.slider-nav-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.slider-arrow-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 2px !important;
+    background: var(--bolt-card);
+    border: 1px solid var(--bolt-border);
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1.1rem;
+}
+
+.slider-arrow-btn:hover {
+    background: var(--bolt-neon);
+    color: #000000;
+    border-color: var(--bolt-neon);
+    box-shadow: 0 0 10px var(--bolt-neon-glow);
+}
+
+.product-slider {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none; /* Firefox */
+    padding: 6px 2px 14px;
+}
+
+.product-slider::-webkit-scrollbar {
+    display: none; /* Chrome, Edge, Safari */
+}
+
+.product-slider .item-card {
+    min-width: 268px;
+    max-width: 268px;
+    flex-shrink: 0;
+    background: linear-gradient(165deg, #101624 0%, #090d16 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 2px !important;
+    overflow: hidden;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.78);
+}
+
+.product-slider .item-card:hover {
+    border-color: rgba(166, 255, 0, 0.55);
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(166, 255, 0, 0.14);
+}
+
+.item-img-wrap {
+    height: 170px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #161d2b 0%, #070a10 100%);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    overflow: hidden;
+}
+
+/* Lớp phủ xám khói nhẹ lên tất cả ảnh sản phẩm để hợp tông tối tổng thể web */
+.item-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(12, 16, 24, 0.22) 0%, rgba(16, 20, 28, 0.14) 55%, rgba(6, 9, 14, 0.62) 100%);
+    backdrop-filter: saturate(0.88);
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.product-slider .item-card:hover .item-img-wrap::after {
+    opacity: 0.72;
+}
+
+.product-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.86) contrast(1.04) saturate(0.88);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+
+.product-slider .item-card:hover .product-thumb-img {
+    transform: scale(1.07);
+    filter: brightness(0.95) contrast(1.06) saturate(0.98);
+}
+
+.item-cat-pill {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    z-index: 3;
+    padding: 3px 8px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--bolt-neon);
+    background: rgba(6, 9, 14, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(166, 255, 0, 0.35);
+    border-radius: 2px;
+}
+
+.item-stock-pill {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 3;
+    padding: 3px 8px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    background: rgba(6, 9, 14, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 2px;
+}
+
+.item-body {
+    padding: 14px 15px 15px;
+}
+
+.item-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 4px;
+    color: #f8fafc;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.5em;
+}
+
+.item-desc {
+    color: var(--bolt-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.69rem;
+    color: #94a3b8;
+    padding: 6px 0;
+    border-top: 1px dashed rgba(148, 163, 184, 0.16);
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+}
+
+.item-meta-row i {
+    color: var(--bolt-neon);
+}
+
+.item-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.item-price {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    color: var(--bolt-neon);
+    font-size: 1.08rem;
+    letter-spacing: 0.2px;
+}
+
+.item-price-unit {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 500;
+    margin-left: 2px;
+}
+
+.item-order-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.1);
+    border: 1px solid rgba(166, 255, 0, 0.35);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.item-order-chip:hover {
+    background: var(--bolt-neon);
+    color: #05080c;
+    transform: scale(1.06);
+}
+
+/* OUR TEAM: lớp phủ blur đen mịn dưới đáy + tông xám khói nhẹ hợp nền tối */
+.bolt-team-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgba(10, 14, 22, 0.16);
+    z-index: 1;
+}
+
+.bolt-team-img {
+    filter: brightness(0.9) saturate(0.9);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.bolt-team-card:hover .bolt-team-img {
+    transform: scale(1.04);
+    filter: brightness(0.96) saturate(0.96);
+}
+
+.bolt-team-blur-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40%;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(4, 6, 10, 0) 0%, rgba(4, 6, 10, 0.72) 48%, rgba(2, 4, 8, 0.96) 100%);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.75) 38%, #000 72%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.75) 38%, #000 72%, #000 100%);
+}
+
+.bolt-team-overlay {
+    z-index: 3;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.bolt-team-role {
+    color: #cbd5e1;
+    font-size: 0.8rem;
+}
+
+/* Phủ tông xám khói nhẹ lên ảnh giới thiệu ABOUT US để hợp nền đen */
+#about .border.shadow-lg > img {
+    filter: brightness(0.9) saturate(0.92);
+    transition: filter 0.35s ease;
+}
+#about .border.shadow-lg:hover > img {
+    filter: brightness(0.96) saturate(0.98);
+}
+
+/* 8. GIẢI ĐẤU */
+.tournament-box {
+    background: linear-gradient(135deg, rgba(16, 21, 33, 0.98) 0%, rgba(7, 9, 14, 0.99) 100%);
+    border: 1px solid rgba(166, 255, 0, 0.4);
+    border-radius: 2px !important;
+    padding: 40px 35px;
+    box-shadow: 0 0 25px rgba(166, 255, 0, 0.08);
+}
+
+.prize-badge {
+    background: rgba(166, 255, 0, 0.08);
+    border: 1px solid rgba(166, 255, 0, 0.3);
+    color: var(--bolt-neon);
+    padding: 6px 16px;
+    border-radius: 2px !important;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 16px;
+}
+
+.tour-info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+}
+
+.tour-info-item i {
+    color: var(--bolt-neon);
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 9. BỐ CỤC ĐẶT BÀN: 1/3 ẢNH DỌC + 2/3 FORM (ẢNH 3) */
+.booking-poster-slot {
+    background: var(--bolt-card);
+    border: 1px solid var(--bolt-border);
+    border-radius: 2px !important;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+}
+
+.poster-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    background: linear-gradient(180deg, rgba(9, 12, 18, 0.15) 0%, rgba(9, 12, 18, 0.9) 85%),
+                url('/images/booking-poster.webp') center/cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 30px 24px;
+    border-radius: 2px !important;
+}
+
+.poster-overlay {
+    position: relative;
+    z-index: 2;
+}
+
+.booking-card {
+    background: linear-gradient(160deg, #111726 0%, #0c101a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 2px !important;
+    padding: 36px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.form-control-bolt, .form-select-bolt {
+    background-color: #090c12;
+    border: 1px solid var(--bolt-border);
+    color: #ffffff;
+    border-radius: 2px !important;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+}
+
+.form-select-bolt {
+    padding-right: 2.25rem !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
+
+.form-select::picker-icon,
+.form-select-bolt::picker-icon {
+    display: none !important;
+}
+
+.form-control-bolt:focus, .form-select-bolt:focus {
+    background-color: #0d121a;
+    border-color: var(--bolt-neon);
+    box-shadow: 0 0 8px rgba(166, 255, 0, 0.25);
+    color: #ffffff;
+}
+
+.form-label-bolt {
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* 10. MODAL FORM POPUP (ẢNH 2) */
+.modal-content-bolt {
+    background: #101520;
+    border: 1px solid var(--bolt-border);
+    border-radius: 12px;
+    color: var(--bolt-text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(166, 255, 0, 0.15);
+}
+
+.modal-header-bolt {
+    background: #141b27;
+    border-bottom: 1px solid var(--bolt-border);
+    padding: 18px 24px;
+}
+
+.modal-body-bolt {
+    padding: 24px;
+}
+
+/* 11. FOOTER */
+.bolt-footer {
+    position: relative;
+    background:
+        radial-gradient(ellipse 55% 45% at 88% 0%, rgba(166, 255, 0, 0.035) 0%, transparent 60%),
+        linear-gradient(180deg, #060a12 0%, #030408 100%);
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 46px 0 24px;
+    color: var(--bolt-text-muted);
+    overflow: hidden;
+}
+
+.bolt-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 5%, rgba(166, 255, 0, 0.55) 45%, rgba(56, 189, 248, 0.4) 68%, transparent 95%);
+}
+
+.footer-cta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+    background: linear-gradient(90deg, rgba(166, 255, 0, 0.06) 0%, rgba(11, 16, 26, 0.92) 55%, rgba(56, 189, 248, 0.05) 100%);
+    border: 1px solid rgba(166, 255, 0, 0.2);
+    border-radius: 2px;
+}
+
+.footer-open-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.1);
+    border: 1px solid rgba(166, 255, 0, 0.3);
+    border-radius: 2px;
+}
+
+.footer-contact-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(166, 255, 0, 0.08);
+    border: 1px solid rgba(166, 255, 0, 0.24);
+    border-radius: 2px;
+    color: var(--bolt-neon);
+    font-size: 0.85rem;
+}
+
+.footer-pay-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 2px;
+}
+
+.footer-heading {
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.footer-brand-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.footer-logo-box {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b101b;
+    border: 1px solid rgba(166, 255, 0, 0.28);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.footer-logo-img {
+    width: 132%;
+    height: 132%;
+    object-fit: contain;
+    display: block;
+    margin-top: 2px;
+}
+
+.footer-brand-title {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+}
+
+.footer-link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-link-list li {
+    margin-bottom: 8px;
+}
+
+.footer-link-list a {
+    color: var(--bolt-text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-link-list a:hover {
+    color: var(--bolt-neon);
+}
+
+.social-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--bolt-border);
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.social-icon-btn:hover {
+    background: var(--bolt-neon);
+    color: #000;
+}
+
+/* 12. FLOATING WIDGETS */
+.floating-hotline {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.hotline-circle {
+    width: 48px;
+    height: 48px;
+    background-color: var(--bolt-neon);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #070a0f;
+    font-size: 1.3rem;
+    box-shadow: 0 0 18px var(--bolt-neon-glow);
+    animation: pulseHotline 2s infinite;
+}
+
+.hotline-label {
+    background: rgba(9, 12, 18, 0.94);
+    border: 1px solid var(--bolt-border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+@keyframes pulseHotline {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(166, 255, 0, 0.65); }
+    70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(166, 255, 0, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(166, 255, 0, 0); }
+}
+
+/* Zalo Hotline nổi — đồng bộ tông xanh neon của web */
+.floating-zalo:hover .zalo-circle {
+    transform: scale(1.08);
+}
+
+.floating-zalo:hover .zalo-label {
+    border-color: var(--bolt-neon);
+    box-shadow: 0 6px 20px rgba(166, 255, 0, 0.28);
+}
+
+.zalo-circle {
+    background: linear-gradient(135deg, #c2ff4d 0%, var(--bolt-neon) 100%);
+    color: #060a0e;
+    box-shadow: 0 0 18px rgba(166, 255, 0, 0.48);
+    animation: pulseZalo 2s infinite;
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.zalo-badge-text {
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1;
+}
+
+.zalo-label {
+    border-color: rgba(166, 255, 0, 0.45);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zalo-label-top {
+    color: var(--bolt-neon);
+    font-size: 0.68rem;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+}
+
+@keyframes pulseZalo {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(166, 255, 0, 0.62); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 13px rgba(166, 255, 0, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(166, 255, 0, 0); }
+}
+
+.floating-chat {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 1050;
+}
+
+.chat-toggle-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--bolt-neon);
+    color: #080c12;
+    border: none;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px var(--bolt-neon-glow);
+    cursor: pointer;
+    animation: boltChatFabPulse 2.4s infinite ease-out;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.chat-toggle-btn:hover {
+    transform: scale(1.09) rotate(-6deg);
+    box-shadow: 0 0 26px rgba(166, 255, 0, 0.62);
+}
+
+.chat-toggle-btn:active {
+    transform: scale(0.94);
+}
+
+.chat-toggle-btn i {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chat-toggle-btn.is-open i {
+    transform: rotate(90deg);
+}
+
+@keyframes boltChatFabPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(166, 255, 0, 0.52), 0 0 18px rgba(166, 255, 0, 0.32); }
+    70%  { box-shadow: 0 0 0 14px rgba(166, 255, 0, 0), 0 0 22px rgba(166, 255, 0, 0.22); }
+    100% { box-shadow: 0 0 0 0 rgba(166, 255, 0, 0), 0 0 18px rgba(166, 255, 0, 0.32); }
+}
+
+.chat-popup {
+    display: flex;
+    position: absolute;
+    bottom: 65px;
+    right: 0;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    height: 520px;
+    background: #101520;
+    border: 1px solid rgba(166, 255, 0, 0.35);
+    border-radius: 10px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 22px rgba(166, 255, 0, 0.12);
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: bottom right;
+    transform: translate3d(0, 22px, 0) scale(0.93);
+    clip-path: polygon(0 100%, 100% 82%, 100% 100%, 0 100%);
+    transition:
+        opacity 0.28s ease,
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 0.38s cubic-bezier(0.2, 0.88, 0.25, 1),
+        visibility 0s linear 0.34s;
+}
+
+.chat-popup::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(166, 255, 0, 0.95), #f8ffe0, rgba(166, 255, 0, 0.95), transparent);
+    box-shadow: 0 0 14px rgba(166, 255, 0, 0.85), 0 0 4px rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+}
+
+.chat-popup > .bolt-chat-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    overflow: hidden;
+    filter: blur(6px);
+    opacity: 0;
+}
+
+.chat-popup > .bolt-chat-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(235, 255, 200, 0.20) 0%,
+        rgba(166, 255, 0, 0.07) 24%,
+        transparent 62%
+    );
+    transform: translate3d(0, 100%, 0);
+}
+
+.chat-popup.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transition:
+        opacity 0.26s ease,
+        transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1),
+        clip-path 0.68s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0s linear 0s;
+}
+
+.chat-popup.active::after {
+    animation: boltChatSlashUp 0.68s cubic-bezier(0.4, 0, 0.2, 1) 0.06s both;
+}
+
+.chat-popup.active > .bolt-chat-sheen {
+    animation: boltMirrorFade 0.68s linear 0.06s both;
+}
+
+.chat-popup.active > .bolt-chat-sheen::before {
+    animation: boltChatMirrorUp 0.68s cubic-bezier(0.4, 0, 0.2, 1) 0.06s both;
+}
+
+@keyframes boltChatSlashUp {
+    0%   { top: 100%; opacity: 0;    transform: rotate(0deg); }
+    10%  { top: 92%;  opacity: 0.95; transform: rotate(0deg); }
+    82%  { top: 10%;  opacity: 0.85; transform: rotate(0deg); }
+    100% { top: 0%;   opacity: 0;    transform: rotate(0deg); }
+}
+
+@keyframes boltChatMirrorUp {
+    0%   { transform: translate3d(0, 100%, 0); }
+    100% { transform: translate3d(0, 0%, 0); }
+}
+
+.chat-header {
+    background: linear-gradient(90deg, #161f2e 0%, #101622 100%);
+    border-bottom: 1px solid rgba(166, 255, 0, 0.22);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-body {
+    flex-grow: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-msg {
+    max-width: 90%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.chat-msg.bot {
+    background: #192130;
+    color: #e2e8f0;
+    align-self: flex-start;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    animation: boltChatMsgInLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-popup.active .chat-body > .chat-msg:nth-child(1) {
+    animation: boltChatMsgInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.chat-popup.active .chat-body > .chat-msg:nth-child(2) {
+    animation: boltChatMsgInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.chat-popup.active .quick-ask {
+    animation: boltChipPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.chat-popup.active .quick-ask:nth-child(1) { animation-delay: 0.28s; }
+.chat-popup.active .quick-ask:nth-child(2) { animation-delay: 0.32s; }
+.chat-popup.active .quick-ask:nth-child(3) { animation-delay: 0.36s; }
+.chat-popup.active .quick-ask:nth-child(4) { animation-delay: 0.40s; }
+.chat-popup.active .quick-ask:nth-child(5) { animation-delay: 0.44s; }
+.chat-popup.active .quick-ask:nth-child(6) { animation-delay: 0.48s; }
+
+.chat-msg.bot .quick-ask {
+    font-size: 0.77rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.chat-msg.bot .quick-ask:hover {
+    border-color: var(--bolt-neon) !important;
+    color: var(--bolt-neon) !important;
+    background-color: rgba(166, 255, 0, 0.08) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(166, 255, 0, 0.16);
+}
+
+.chat-msg.bot .quick-ask:active {
+    transform: scale(0.95);
+}
+
+.chat-msg.bot a.chat-cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 3px 9px;
+    background: rgba(166, 255, 0, 0.12);
+    border: 1px solid rgba(166, 255, 0, 0.35);
+    border-radius: 2px;
+    color: var(--bolt-neon);
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.chat-msg.bot a.chat-cta-link:hover {
+    background: var(--bolt-neon);
+    color: #05080c;
+}
+
+.chat-msg.user {
+    background: var(--bolt-neon);
+    color: #000000;
+    font-weight: 500;
+    align-self: flex-end;
+    animation: boltChatMsgInRight 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes boltChatMsgInLeft {
+    from { opacity: 0; transform: translate3d(-12px, 10px, 0) scale(0.97); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes boltChatMsgInRight {
+    from { opacity: 0; transform: translate3d(12px, 10px, 0) scale(0.97); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes boltChipPop {
+    from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.95); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.chat-footer {
+    padding: 10px 14px;
+    background: #0d121a;
+    border-top: 1px solid var(--bolt-border);
+    display: flex;
+    gap: 8px;
+}
+
+
+/* ============================================================== */
+/* PHẦN GIỚI THIỆU MỞ RỘNG (ABOUT US SHOWCASE & CƠ THỦ VIỆT NAM)   */
+/* ============================================================== */
+.about-vertical-pill {
+    position: absolute;
+    right: 0px;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    transform: none;
+    background: var(--bolt-neon, #a6ff00);
+    color: #000000;
+    padding: 2rem 0.65rem;
+    border-radius: 2px !important;
+    box-shadow: 0 0 25px rgba(166, 255, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+}
+
+.about-vertical-pill .vertical-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1.4px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+    font-feature-settings: normal;
+}
+
+.about-vertical-pill .vertical-hotline {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    opacity: 0.95;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+}
+
+.hover-lift {
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 20px var(--bolt-neon-glow) !important;
+    border-color: var(--bolt-neon) !important;
+}
+
+/* ============================================================== */
+/* QUY TẮC VUÔNG VỨC TOÀN TRANG (BORDER-RADIUS: 2PX CHUẨN MINIMALISM) */
+/* ============================================================== */
+.bolt-card,
+.pricing-card,
+.service-card,
+.tournament-box,
+.booking-form-card,
+.booking-card,
+.booking-poster-slot,
+.poster-inner,
+.product-slider .item-card,
+.item-card,
+.item-img-wrap,
+.bolt-tab-btn,
+.slider-arrow-btn,
+.testimonial-card,
+.card,
+.stat-box,
+.prize-badge,
+.pricing-badge,
+.hero-tagline,
+.modal-content,
+.modal-content-bolt,
+.about-feature-box,
+.about-img-box,
+.team-card,
+.promo-banner,
+.form-control,
+.form-select,
+.form-control-bolt,
+.form-select-bolt,
+.dropdown-menu,
+.alert,
+.badge,
+.btn,
+.btn-lg,
+.btn-sm,
+.btn-bolt,
+.btn-bolt-neon,
+.btn-bolt-neon-sm,
+.btn-bolt-outline,
+.btn-bolt-outline-sm {
+    border-radius: 2px !important;
+}
+
+.badge,
+.prize-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.3rem;
+    line-height: 1.25 !important;
+    vertical-align: middle;
+}
+
+.bolt-typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8 !important;
+    font-style: italic;
+}
+
+.bolt-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.bolt-typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--bolt-neon, #a6ff00);
+    animation: boltTypingBounce 1.2s infinite ease-in-out;
+}
+
+.bolt-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.bolt-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes boltTypingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Căn sát trái toàn bộ danh mục & nút hành động khi menu thu gọn trên điện thoại / màn hình nhỏ */
+@media (max-width: 1199.98px) {
+    .bolt-navbar .navbar-collapse {
+        padding-top: 8px;
+        text-align: left;
+    }
+
+    .bolt-navbar .navbar-nav {
+        align-items: flex-start !important;
+        width: 100%;
+    }
+
+    .bolt-navbar .navbar-nav .nav-link {
+        padding: 8px 4px !important;
+        display: inline-block;
+    }
+
+    .bolt-navbar .navbar-nav .nav-link::after {
+        left: 4px;
+        right: 4px;
+    }
+
+    .bolt-navbar .bolt-nav-actions {
+        width: 100%;
+        justify-content: flex-start !important;
+        margin-top: 8px;
+        padding-left: 4px;
+    }
+}
+
+/* ===================================================================================
+   BOLT MOTION SYSTEM — WEB VÃNG LAI (HIỆU ỨNG MẠNH MẼ + XÉ HÌNH THEO HƯỚNG CUỘN)
+   =================================================================================== */
+
+/* 1. Thanh tiến trình cuộn neon ở đáy Navbar */
+.bolt-scroll-progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(166, 255, 0, 0.35), #a6ff00 65%, #eaff9a 100%);
+    box-shadow: 0 0 10px rgba(166, 255, 0, 0.75);
+    pointer-events: none;
+    z-index: 1020;
+    transition: width 0.08s linear;
+}
+
+/* 2. Live pulsing dot cho Hero */
+.bolt-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #a6ff00;
+    box-shadow: 0 0 0 0 rgba(166, 255, 0, 0.75);
+    display: inline-block;
+    flex-shrink: 0;
+    animation: boltLivePulse 1.8s infinite ease-out;
+}
+
+@keyframes boltLivePulse {
+    0% { box-shadow: 0 0 0 0 rgba(166, 255, 0, 0.75); }
+    70% { box-shadow: 0 0 0 8px rgba(166, 255, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(166, 255, 0, 0); }
+}
+
+/* Hero entrance mạnh mẽ ngay khi load (không ẩn nội dung lúc đầu) */
+.bolt-hero .hero-tagline {
+    animation: boltHeroSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bolt-hero .hero-title {
+    animation: boltHeroTearIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.bolt-hero .hero-desc {
+    animation: boltHeroSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+.bolt-hero .hero-stats-row {
+    animation: boltHeroSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+.bolt-hero .col-lg-5 img {
+    animation: boltLogoFloat 5.2s ease-in-out infinite;
+    transition: transform 0.35s ease, filter 0.35s ease;
+}
+.bolt-hero .col-lg-5 img:hover {
+    transform: scale(1.045) rotate(-1.5deg);
+    filter: drop-shadow(0 0 38px rgba(166, 255, 0, 0.6)) !important;
+}
+
+@keyframes boltHeroSlideIn {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes boltHeroTearIn {
+    from {
+        opacity: 0;
+        clip-path: polygon(0 100%, 100% 72%, 100% 100%, 0 100%);
+        transform: translate3d(0, 28px, 0);
+    }
+    to {
+        opacity: 1;
+        clip-path: polygon(0 -22%, 100% -22%, 100% 114%, 0 114%);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes boltLogoFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -10px, 0); }
+}
+
+/* 3. Nút bấm: diagonal energy sheen + lift + tactile press */
+.btn-bolt-neon,
+.btn-bolt-neon-sm,
+.btn-bolt-outline,
+.btn-bolt-outline-sm,
+.customer-body .btn-outline-info,
+.customer-body .btn-outline-light {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}
+
+.btn-bolt-neon::before,
+.btn-bolt-neon-sm::before,
+.btn-bolt-outline::before,
+.btn-bolt-outline-sm::before,
+.customer-body .btn-outline-info::before,
+.customer-body .btn-outline-light::before,
+.bolt-tab-btn.active::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -130%;
+    width: 65%;
+    height: 120%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+    transform: skewX(-24deg);
+    transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Nút nền xanh lá / chữ đen dùng vệt lướt tráng gương TRẮNG NEON */
+.btn-bolt-neon::before,
+.btn-bolt-neon-sm::before,
+.bolt-tab-btn.active::before {
+    background: linear-gradient(110deg, transparent 0%, rgba(166, 255, 0, 0.28) 38%, rgba(255, 255, 255, 0.72) 50%, rgba(166, 255, 0, 0.28) 62%, transparent 100%);
+}
+
+/* Nút nền chìm / chữ trắng (Ảnh 2: CHỌN ĐẶT LOẠI BÀN NÀY) dùng vệt lướt MÀU ĐEN */
+.customer-body .btn-outline-light::before {
+    background: linear-gradient(110deg, transparent 0%, rgba(0, 0, 0, 0.34) 44%, rgba(2, 4, 8, 0.56) 52%, transparent 100%);
+}
+
+.btn-bolt-neon:hover::before,
+.btn-bolt-neon-sm:hover::before,
+.btn-bolt-outline:hover::before,
+.btn-bolt-outline-sm:hover::before,
+.customer-body .btn-outline-info:hover::before,
+.customer-body .btn-outline-light:hover::before,
+.bolt-tab-btn.active:hover::before {
+    left: 165%;
+}
+
+.btn-bolt-neon:hover,
+.btn-bolt-neon-sm:hover,
+.btn-bolt-outline:hover,
+.btn-bolt-outline-sm:hover,
+.customer-body .btn-outline-info:hover,
+.customer-body .btn-outline-light:hover {
+    transform: translateY(-2px);
+}
+
+.btn-bolt-neon:active,
+.btn-bolt-neon-sm:active,
+.btn-bolt-outline:active,
+.btn-bolt-outline-sm:active,
+.customer-body .btn-outline-info:active,
+.customer-body .btn-outline-light:active {
+    transform: translateY(1px) scale(0.97) !important;
+}
+
+/* 4. Tab buttons & chuyển tab sắc nét */
+.bolt-tab-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease !important;
+}
+
+.bolt-tab-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--bolt-neon) !important;
+    color: var(--bolt-neon) !important;
+}
+
+.bolt-tab-btn.active {
+    box-shadow: 0 0 18px rgba(166, 255, 0, 0.32) !important;
+}
+
+.customer-body .tab-pane.active.show {
+    animation: boltTabReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes boltTabReveal {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+}
+
+/* 5. Top laser accent sweep trên card */
+.bolt-card,
+.pricing-card,
+.item-card,
+.bolt-step-card,
+.bolt-tier-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease !important;
+}
+
+.bolt-card::before,
+.pricing-card::before,
+.bolt-step-card::before,
+.bolt-tier-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--bolt-neon), transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.bolt-card:hover::before,
+.pricing-card:hover::before,
+.bolt-step-card:hover::before,
+.bolt-tier-card:hover::before {
+    transform: scaleX(1);
+}
+
+.bolt-card:hover,
+.bolt-step-card:hover,
+.bolt-tier-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(166, 255, 0, 0.6) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 18px rgba(166, 255, 0, 0.14);
+}
+
+.bolt-card:hover .bolt-card-icon {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 0 0 18px rgba(166, 255, 0, 0.35);
+}
+
+.bolt-card-icon {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 6. HIỆU ỨNG XÉ HÌNH KHI CUỘN (DIAGONAL TEAR REVEAL — LƯỚT XUỐNG TRỒI LÊN / LƯỚT LÊN TRỒI XUỐNG) */
+.bolt-tear {
+    position: relative;
+    will-change: clip-path, transform, opacity;
+    transition:
+        clip-path 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms),
+        transform 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms),
+        opacity 0.46s ease var(--tear-delay, 0ms);
+}
+
+.bolt-tear.is-dir-down {
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    transform: translate3d(0, 32px, 0) scale(0.99);
+    opacity: 0.08;
+}
+
+.bolt-tear.is-dir-up {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    transform: translate3d(0, -32px, 0) scale(0.99);
+    opacity: 0.08;
+}
+
+.bolt-tear.is-torn-in {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+}
+
+.bolt-tear.bolt-glass-frame.is-torn-in {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(166, 255, 0, 0.10);
+}
+
+.bolt-tear.is-torn-in::after {
+    content: '';
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    height: 2px;
+    pointer-events: none;
+    z-index: 6;
+    background: linear-gradient(90deg, transparent 0%, rgba(166, 255, 0, 0.22) 15%, rgba(166, 255, 0, 0.90) 40%, #f8ffe0 50%, rgba(166, 255, 0, 0.90) 60%, rgba(166, 255, 0, 0.22) 85%, transparent 100%);
+    box-shadow: 0 0 16px rgba(166, 255, 0, 0.75), 0 0 6px rgba(255, 255, 255, 0.7);
+    filter: blur(0.6px);
+    opacity: 0;
+}
+
+/* 1 lớp ánh sáng phản chiếu chéo mờ viền (không bị cợm khối, kết thúc đúng cùng thanh trượt) */
+.bolt-mirror-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+    border-radius: inherit;
+    filter: blur(8px);
+    -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 42%, rgba(0, 0, 0, 0.48) 76%, transparent 100%);
+    mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 42%, rgba(0, 0, 0, 0.48) 76%, transparent 100%);
+    opacity: 0;
+}
+
+.bolt-mirror-sheen::before {
+    content: '';
+    position: absolute;
+    inset: -50% -60%;
+    background: linear-gradient(
+        122deg,
+        transparent 22%,
+        rgba(235, 255, 200, 0.14) 44%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(190, 255, 90, 0.12) 56%,
+        transparent 78%
+    );
+    transform: translate3d(-32%, 44%, 0);
+}
+
+.bolt-tear.is-torn-in.from-down > .bolt-mirror-sheen {
+    opacity: 1;
+    animation: boltMirrorFade 0.68s linear var(--tear-delay, 0ms) both;
+}
+
+.bolt-tear.is-torn-in.from-down > .bolt-mirror-sheen::before {
+    animation: boltMirrorSweepUp 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms) both;
+}
+
+.bolt-tear.is-torn-in.from-up > .bolt-mirror-sheen {
+    opacity: 1;
+    animation: boltMirrorFade 0.68s linear var(--tear-delay, 0ms) both;
+}
+
+.bolt-tear.is-torn-in.from-up > .bolt-mirror-sheen::before {
+    background: linear-gradient(
+        122deg,
+        transparent 22%,
+        rgba(235, 255, 200, 0.14) 44%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(190, 255, 90, 0.12) 56%,
+        transparent 78%
+    );
+    animation: boltMirrorSweepDown 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms) both;
+}
+
+/* Chế độ khung lớn bao ngoài (Ảnh 3, 4): thanh trượt chạy NHANH HƠN để làm nổi bật các khung lẻ bên trong */
+.bolt-tear.bolt-tear-fast-outer {
+    transition:
+        clip-path 0.36s cubic-bezier(0.32, 0.72, 0.25, 1) 0ms,
+        transform 0.36s cubic-bezier(0.32, 0.72, 0.25, 1) 0ms,
+        opacity 0.28s ease 0ms;
+}
+
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-down::after {
+    animation: boltTearSlashUp 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0ms both;
+}
+
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-up::after {
+    animation: boltTearSlashDown 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0ms both;
+}
+
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-down > .bolt-mirror-sheen,
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-up > .bolt-mirror-sheen {
+    animation: boltMirrorFade 0.36s linear 0ms both;
+}
+
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-down > .bolt-mirror-sheen::before {
+    animation: boltMirrorSweepUp 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0ms both;
+}
+
+.bolt-tear.bolt-tear-fast-outer.is-torn-in.from-up > .bolt-mirror-sheen::before {
+    animation: boltMirrorSweepDown 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0ms both;
+}
+
+/* Chế độ mềm không viền cứng (cho text, tiêu đề, checklist, thanh tiến độ không bọc khung) */
+.bolt-tear.bolt-tear-soft.is-torn-in {
+    clip-path: polygon(-8% -14%, 108% -14%, 108% 114%, -8% 114%);
+}
+
+.bolt-tear.bolt-tear-soft > .bolt-mirror-sheen {
+    inset: -10px -18px;
+    border-radius: 999px;
+    filter: blur(12px);
+    -webkit-mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 18%, rgba(0, 0, 0, 0.55) 48%, transparent 88%);
+    mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 18%, rgba(0, 0, 0, 0.55) 48%, transparent 88%);
+}
+
+.bolt-tear.bolt-tear-soft.from-down > .bolt-mirror-sheen::before,
+.bolt-tear.bolt-tear-soft.from-up > .bolt-mirror-sheen::before {
+    background: linear-gradient(
+        122deg,
+        transparent 36%,
+        rgba(230, 255, 195, 0.18) 50%,
+        transparent 64%
+    );
+}
+
+.bolt-tear.bolt-tear-soft.is-torn-in::after {
+    left: 4%;
+    right: 4%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(166, 255, 0, 0.18) 18%, rgba(166, 255, 0, 0.78) 42%, #f8ffe0 50%, rgba(166, 255, 0, 0.78) 58%, rgba(166, 255, 0, 0.18) 82%, transparent 100%);
+    box-shadow: 0 0 14px rgba(166, 255, 0, 0.55);
+    filter: blur(0.6px);
+}
+
+/* Chế độ chỉ thanh trượt (không tráng gương) — dùng cho 2 khung lớn Khuyến mãi & VIP */
+.bolt-tear.bolt-tear-bar-only > .bolt-mirror-sheen {
+    display: none !important;
+}
+
+/* Chế độ thanh trượt & phản chiếu TRẮNG NEON cho nút nền xanh lá chữ đen (Ảnh 1) */
+.bolt-tear.bolt-tear-white-neon.is-torn-in::after {
+    height: 3px;
+    left: -6%;
+    right: -6%;
+    background: linear-gradient(90deg, transparent, rgba(166, 255, 0, 0.92), #ffffff, rgba(166, 255, 0, 0.92), transparent);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 22px rgba(166, 255, 0, 0.9);
+}
+
+.bolt-tear.bolt-tear-white-neon.from-down > .bolt-mirror-sheen::before,
+.bolt-tear.bolt-tear-white-neon.from-up > .bolt-mirror-sheen::before {
+    background: linear-gradient(
+        122deg,
+        transparent 36%,
+        rgba(255, 255, 255, 0.52) 50%,
+        transparent 64%
+    );
+}
+
+/* Chế độ thanh trượt & phản chiếu MÀU ĐEN cho nút nền chìm chữ trắng (Ảnh 2) */
+.bolt-tear.bolt-tear-dark.is-torn-in::after {
+    height: 4px;
+    left: -6%;
+    right: -6%;
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.92), #020408, rgba(0, 0, 0, 0.92), transparent);
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.85), 0 0 4px rgba(0, 0, 0, 0.98);
+}
+
+.bolt-tear.bolt-tear-dark.from-down > .bolt-mirror-sheen::before,
+.bolt-tear.bolt-tear-dark.from-up > .bolt-mirror-sheen::before {
+    background: linear-gradient(
+        122deg,
+        transparent 36%,
+        rgba(0, 0, 0, 0.56) 50%,
+        transparent 64%
+    );
+}
+
+/* Giữ 2 thanh mảnh trên/dưới cho dải sản phẩm Dịch vụ (không gộp hiệu ứng thẻ) */
+#services .tab-content {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(166, 255, 0, 0.14);
+    padding: 8px 0 6px;
+}
+
+/* Thanh phần trăm động ở mục ABOUT US */
+.bolt-skills-block .progress-bar {
+    transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+    box-shadow: 0 0 10px rgba(166, 255, 0, 0.42);
+}
+
+.bolt-tear.bolt-glass-frame.is-torn-in:hover > .bolt-mirror-sheen {
+    opacity: 1;
+}
+
+.bolt-tear.bolt-glass-frame.is-torn-in:hover > .bolt-mirror-sheen::before {
+    animation: boltMirrorGlintHover 0.68s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* 1 lớp phản chiếu chéo mượt 1 mạch, kết thúc trùng khít thanh trượt (0.68s) */
+@keyframes boltMirrorFade {
+    0%   { opacity: 0; }
+    10%  { opacity: 0.94; }
+    82%  { opacity: 0.78; }
+    100% { opacity: 0; }
+}
+
+@keyframes boltMirrorSweepUp {
+    0%   { transform: translate3d(-32%, 44%, 0); }
+    100% { transform: translate3d(32%, -44%, 0); }
+}
+
+@keyframes boltMirrorSweepDown {
+    0%   { transform: translate3d(32%, -44%, 0); }
+    100% { transform: translate3d(-32%, 44%, 0); }
+}
+
+@keyframes boltMirrorGlintHover {
+    0%   { transform: translate3d(-32%, 44%, 0); opacity: 0.78; }
+    100% { transform: translate3d(32%, -44%, 0); opacity: 0; }
+}
+
+.bolt-tear.is-torn-in.from-down::after {
+    animation: boltTearSlashUp 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms) both;
+}
+
+.bolt-tear.is-torn-in.from-up::after {
+    animation: boltTearSlashDown 0.68s cubic-bezier(0.4, 0, 0.2, 1) var(--tear-delay, 0ms) both;
+}
+
+/* Thanh trượt đi theo hướng chéo nhẹ đồng bộ với ánh sáng gương chéo */
+@keyframes boltTearSlashUp {
+    0%   { top: 102%; opacity: 0;    transform: rotate(-3.5deg); }
+    10%  { top: 92%;  opacity: 0.94; transform: rotate(-3.2deg); }
+    82%  { top: 10%;  opacity: 0.82; transform: rotate(-1.6deg); }
+    100% { top: -2%;  opacity: 0;    transform: rotate(-0.8deg); }
+}
+
+@keyframes boltTearSlashDown {
+    0%   { top: -2%;  opacity: 0;    transform: rotate(3.5deg); }
+    10%  { top: 8%;   opacity: 0.94; transform: rotate(3.2deg); }
+    82%  { top: 90%;  opacity: 0.82; transform: rotate(1.6deg); }
+    100% { top: 102%; opacity: 0;    transform: rotate(0.8deg); }
+}
+
+/* 7. Các khối nội dung mới dày dặn hơn trên Web Vãng Lai */
+.bolt-assurance-strip {
+    background: linear-gradient(90deg, #0b101b 0%, #101828 50%, #0b101b 100%);
+    padding: 18px 0;
+}
+
+.bolt-assurance-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    min-height: 70px;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 2px;
+    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.bolt-assurance-item:hover {
+    background: rgba(166, 255, 0, 0.06);
+    border-color: rgba(166, 255, 0, 0.35);
+    transform: translateY(-2px);
+}
+
+.bolt-assurance-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(166, 255, 0, 0.12);
+    border: 1px solid rgba(166, 255, 0, 0.35);
+    color: var(--bolt-neon);
+    font-size: 1.15rem;
+    border-radius: 2px;
+}
+
+.bolt-step-card {
+    background: #0d1320;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 2px;
+    padding: 20px;
+    height: 100%;
+}
+
+.bolt-step-num {
+    font-family: var(--font-heading);
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: rgba(166, 255, 0, 0.22);
+    line-height: 1;
+    letter-spacing: 1px;
+    transition: color 0.25s ease;
+}
+
+.bolt-step-card:hover .bolt-step-num {
+    color: var(--bolt-neon);
+}
+
+.bolt-tier-card {
+    background: linear-gradient(160deg, #101726 0%, #090d16 100%);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 2px;
+    padding: 18px;
+    height: 100%;
+}
+
+.bolt-tier-card.tier-top {
+    border-color: rgba(166, 255, 0, 0.55);
+    box-shadow: 0 0 20px rgba(166, 255, 0, 0.08);
+}
+
+.bolt-faq-accordion .accordion-item {
+    background: #0c121e;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 2px !important;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.bolt-faq-accordion .accordion-item:hover {
+    border-color: rgba(166, 255, 0, 0.45);
+}
+
+.bolt-faq-accordion .accordion-button {
+    background: #0c121e;
+    color: #f8fafc;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: none !important;
+    padding: 15px 18px;
+}
+
+.bolt-faq-accordion .accordion-button:not(.collapsed) {
+    background: linear-gradient(90deg, rgba(166, 255, 0, 0.12) 0%, #0c121e 100%);
+    color: var(--bolt-neon);
+    border-bottom: 1px solid rgba(166, 255, 0, 0.2);
+}
+
+.bolt-faq-accordion .accordion-button::after {
+    filter: invert(1) brightness(1.4);
+}
+
+.bolt-faq-accordion .accordion-body {
+    background: #080c14;
+    color: #cbd5e1;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    padding: 14px 18px;
+}
+
+/* Tôn trọng người dùng bật giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .bolt-tear,
+    .bolt-tear.is-dir-down,
+    .bolt-tear.is-dir-up,
+    .bolt-tear.is-torn-in {
+        transition: none !important;
+        clip-path: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+    .bolt-tear.is-torn-in::after,
+    .bolt-tear > .bolt-mirror-sheen,
+    .bolt-tear > .bolt-mirror-sheen::before,
+    .bolt-hero .col-lg-5 img,
+    .bolt-live-dot,
+    .tour-live-dot,
+    .hero-ring-outer,
+    .hero-ring-inner,
+    .hero-scroll-link i {
+        animation: none !important;
+    }
+}
+
+/* ===================================================================================
+   NÂNG CẤP CHI TIẾT & ĐỘ DÀY DẶN TOÀN TRANG WEB VÃNG LAI (ASM FINAL)
+   =================================================================================== */
+
+/* Subtle hairline divider between alternating sections */
+.section-pad-alt {
+    position: relative;
+    border-top: 1px solid rgba(148, 163, 184, 0.10);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+}
+.section-pad-alt::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(166, 255, 0, 0.32), rgba(56, 189, 248, 0.22), transparent);
+    pointer-events: none;
+}
+
+/* 1. HERO ENHANCEMENTS */
+.hero-quick-chips {
+    animation: boltHeroSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(8, 12, 20, 0.68);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 2px;
+}
+
+.hero-chip i {
+    color: var(--bolt-neon);
+}
+
+.stat-box {
+    padding: 14px 10px;
+}
+
+.stat-number {
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-sub {
+    font-size: 0.66rem;
+    color: #64748b;
+    margin-top: 3px;
+    letter-spacing: 0.2px;
+}
+
+.hero-emblem-stage {
+    width: min(100%, 440px);
+    height: 410px;
+}
+
+.hero-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero-ring-outer {
+    width: 380px;
+    height: 380px;
+    border: 1px dashed rgba(166, 255, 0, 0.22);
+    animation: boltRingSpin 36s linear infinite;
+}
+
+.hero-ring-inner {
+    width: 290px;
+    height: 290px;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    box-shadow: inset 0 0 60px rgba(166, 255, 0, 0.05);
+}
+
+@keyframes boltRingSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.hero-spec-tag {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #f8fafc;
+    background: rgba(7, 11, 18, 0.82);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(166, 255, 0, 0.34);
+    border-radius: 2px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+}
+
+.hero-spec-tag i {
+    color: var(--bolt-neon);
+}
+
+.hero-spec-tl { top: 22px; left: 4px; }
+.hero-spec-br { bottom: 26px; right: 2px; }
+
+.hero-scroll-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #64748b;
+    font-family: var(--font-heading);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+}
+
+.hero-scroll-link:hover {
+    color: var(--bolt-neon);
+}
+
+.hero-scroll-link i {
+    font-size: 0.9rem;
+    animation: boltCueBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes boltCueBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+}
+
+/* 2. ASSURANCE INDEX */
+.bolt-assurance-item {
+    position: relative;
+}
+
+.bolt-assurance-idx {
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    font-family: var(--font-heading);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: rgba(166, 255, 0, 0.32);
+    letter-spacing: 0.6px;
+}
+
+/* 3. ABOUT PILLARS, ACADEMY, VISION, TEAM */
+.bolt-card-idx {
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(148, 163, 184, 0.16);
+    letter-spacing: 1px;
+    transition: color 0.25s ease;
+}
+
+.bolt-card:hover .bolt-card-idx {
+    color: rgba(166, 255, 0, 0.42);
+}
+
+.bolt-card-foot {
+    padding-top: 11px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--bolt-neon);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.bolt-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(16, 23, 38, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 2px;
+}
+
+.bolt-meta-pill i {
+    color: var(--bolt-neon);
+}
+
+.about-photo-caption {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    max-width: calc(100% - 70px);
+    z-index: 4;
+    padding: 9px 13px;
+    background: rgba(5, 8, 14, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(166, 255, 0, 0.26);
+    border-left: 3px solid var(--bolt-neon);
+    border-radius: 2px;
+}
+
+.about-photo-kicker {
+    font-family: var(--font-heading);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--bolt-neon);
+}
+
+.bolt-vision-box {
+    background: linear-gradient(160deg, rgba(16, 22, 36, 0.85) 0%, rgba(8, 11, 18, 0.92) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.bolt-vision-box:hover {
+    border-color: rgba(166, 255, 0, 0.45);
+    transform: translateY(-3px);
+}
+
+.bolt-vision-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--bolt-neon);
+    letter-spacing: 0.3px;
+}
+
+.bolt-team-chip {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    padding: 4px 10px;
+    font-family: var(--font-heading);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #f8fafc;
+    background: rgba(6, 9, 14, 0.76);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(166, 255, 0, 0.34);
+    border-radius: 2px;
+}
+
+.bolt-team-spec {
+    font-size: 0.71rem;
+    color: #e2e8f0;
+    opacity: 0.9;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.bolt-team-spec i {
+    color: var(--bolt-neon);
+}
+
+/* 4. PRICING, VOUCHERS, VIP TIERS */
+.pricing-avail-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 2px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.08);
+    color: #7dd3fc;
+}
+
+.pricing-avail-pill.is-full {
+    border-color: rgba(248, 113, 113, 0.4);
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+}
+
+.pricing-avail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    display: inline-block;
+}
+
+.pricing-avail-pill.is-full .pricing-avail-dot {
+    background: #f87171;
+}
+
+.pricing-type-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.08);
+    border: 1px solid rgba(166, 255, 0, 0.22);
+    border-radius: 2px;
+    font-size: 0.88rem;
+}
+
+.pricing-per-hr {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--bolt-text-muted);
+    margin-left: 4px;
+    text-transform: lowercase;
+}
+
+.pricing-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.pricing-slot-cell {
+    background: rgba(6, 10, 18, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 2px;
+    padding: 8px 10px;
+}
+
+.pricing-slot-cell.is-night {
+    border-color: rgba(251, 191, 36, 0.28);
+}
+
+.pricing-slot-cell .slot-k {
+    display: block;
+    font-size: 0.65rem;
+    color: #94a3b8;
+    margin-bottom: 2px;
+}
+
+.pricing-slot-cell .slot-v {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--bolt-neon);
+}
+
+.pricing-slot-cell.is-night .slot-v {
+    color: #fbbf24;
+}
+
+.pricing-foot-note {
+    font-size: 0.69rem;
+    color: #64748b;
+}
+
+.bolt-panel-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 2px;
+}
+
+.bolt-voucher-ticket {
+    background: linear-gradient(155deg, #131a29 0%, #0b0f18 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-left: 3px solid var(--bolt-neon);
+    transition: border-color 0.24s ease, transform 0.24s ease;
+}
+
+.bolt-voucher-ticket:hover {
+    border-color: rgba(166, 255, 0, 0.55);
+    transform: translateY(-3px);
+}
+
+.bolt-voucher-seam {
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.bolt-tier-card.tier-silver { border-top: 2px solid #94a3b8; }
+.bolt-tier-card.tier-gold { border-top: 2px solid #fbbf24; }
+.bolt-tier-card.tier-base { border-top: 2px solid #cd7f32; }
+.bolt-tier-card.tier-top { border-top: 2px solid var(--bolt-neon); }
+
+.tier-discount-big {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: 0.2px;
+}
+
+.bolt-tier-card.tier-top .tier-discount-big {
+    color: var(--bolt-neon);
+}
+
+.tier-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.tier-track > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(166, 255, 0, 0.55), var(--bolt-neon));
+}
+
+/* 5. TOURNAMENTS */
+.tour-info-item {
+    background: rgba(8, 12, 20, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 10px 12px;
+    border-radius: 2px;
+    transition: border-color 0.22s ease;
+}
+
+.tour-info-item:hover {
+    border-color: rgba(166, 255, 0, 0.35);
+}
+
+.tour-live-board {
+    background: rgba(7, 10, 16, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.tour-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    display: inline-block;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    animation: boltRedLive 1.6s infinite ease-out;
+}
+
+@keyframes boltRedLive {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* 6. BOOKING */
+.bolt-step-ico {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(166, 255, 0, 0.1);
+    border: 1px solid rgba(166, 255, 0, 0.3);
+    color: var(--bolt-neon);
+    border-radius: 2px;
+    font-size: 1rem;
+}
+
+.bolt-step-arrow {
+    position: absolute;
+    top: 50%;
+    right: -13px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0b101b;
+    border: 1px solid rgba(166, 255, 0, 0.38);
+    color: var(--bolt-neon);
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    z-index: 4;
+}
+
+.poster-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--bolt-neon);
+    background: rgba(5, 8, 14, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(166, 255, 0, 0.38);
+    border-radius: 2px;
+}
+
+.poster-tag-chip {
+    padding: 4px 9px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: rgba(5, 8, 14, 0.76);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 2px;
+}
+
+.poster-perk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.poster-perk-grid > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.71rem;
+    color: #e2e8f0;
+}
+
+.poster-perk-grid i {
+    color: var(--bolt-neon);
+    flex-shrink: 0;
+}
+
+.booking-group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.booking-group-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #060a0e;
+    background: var(--bolt-neon);
+    border-radius: 2px;
+}
+
+/* 7. MEMBER LOOKUP */
+.lookup-showcase-card {
+    background: linear-gradient(155deg, rgba(16, 22, 36, 0.94) 0%, rgba(8, 12, 20, 0.98) 100%) !important;
+    border-color: rgba(166, 255, 0, 0.22) !important;
+}
+
+.lookup-sample-chip {
+    background: rgba(56, 189, 248, 0.08);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 2px;
+    padding: 2px 9px;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.lookup-sample-chip:hover {
+    background: rgba(166, 255, 0, 0.14);
+    border-color: var(--bolt-neon);
+    color: var(--bolt-neon);
+}
+
+.lookup-empty-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 575.98px) {
+    .lookup-empty-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lookup-preview-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(15, 22, 34, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 2px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+
+.lookup-preview-tile > i {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.08);
+    border: 1px solid rgba(166, 255, 0, 0.25);
+    border-radius: 2px;
+}
+
+/* 8. FAQ TWO-COLUMN & SUPPORT CARD */
+.bolt-faq-support-card {
+    background: linear-gradient(160deg, #121a2a 0%, #090d16 100%);
+    border: 1px solid rgba(166, 255, 0, 0.26);
+    border-radius: 2px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+
+.bolt-faq-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    font-family: var(--font-heading);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.1);
+    border: 1px solid rgba(166, 255, 0, 0.32);
+    border-radius: 2px;
+}
+
+.faq-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 22px;
+    margin-right: 10px;
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--bolt-neon);
+    background: rgba(166, 255, 0, 0.1);
+    border: 1px solid rgba(166, 255, 0, 0.28);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.bolt-faq-accordion .accordion-button:not(.collapsed) {
+    border-left: 3px solid var(--bolt-neon);
+}
+
+/* ===================================================================================
+   VIỀN RAY KỸ THUẬT, CHỮ DỌC MỜ & LƯỚI ĐIỂM HAI LỀ TRÊN MÀN HÌNH RỘNG (>= 1480px)
+   =================================================================================== */
+.bolt-edge-rails {
+    display: none;
+}
+
+@media (min-width: 1480px) {
+    section.section-pad,
+    section.section-pad-alt {
+        position: relative;
+        overflow-x: clip;
+    }
+
+    section.section-pad > .container,
+    section.section-pad-alt > .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .bolt-edge-rails {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Hai cánh lề ngoài: lưới chấm kiến trúc siêu mờ + vầng sáng ambient xen kẽ (đẩy rộng ra mép ngoài) */
+    .bolt-edge-rails::before,
+    .bolt-edge-rails::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: max(38px, calc(50% - 754px));
+        background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+        background-size: 30px 30px;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+        opacity: 0.58;
+    }
+
+    .bolt-edge-rails::before {
+        left: 0;
+        background-position: right top;
+    }
+
+    .bolt-edge-rails::after {
+        right: 0;
+        background-position: left top;
+    }
+
+    section.section-pad .bolt-edge-rails::before {
+        background-image:
+            radial-gradient(ellipse 95% 48% at 0% 42%, rgba(166, 255, 0, 0.045) 0%, transparent 74%),
+            radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+        background-size: 100% 100%, 30px 30px;
+    }
+
+    section.section-pad .bolt-edge-rails::after {
+        background-image:
+            radial-gradient(ellipse 95% 48% at 100% 62%, rgba(56, 189, 248, 0.036) 0%, transparent 74%),
+            radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+        background-size: 100% 100%, 30px 30px;
+    }
+
+    section.section-pad-alt .bolt-edge-rails::before {
+        background-image:
+            radial-gradient(ellipse 95% 48% at 0% 58%, rgba(56, 189, 248, 0.04) 0%, transparent 74%),
+            radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+        background-size: 100% 100%, 30px 30px;
+    }
+
+    section.section-pad-alt .bolt-edge-rails::after {
+        background-image:
+            radial-gradient(ellipse 95% 48% at 100% 38%, rgba(166, 255, 0, 0.042) 0%, transparent 74%),
+            radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+        background-size: 100% 100%, 30px 30px;
+    }
+
+    /* Hai đường ray dọc mảnh nới rộng ra giữa hai lề để nội dung thoáng mắt hơn */
+    .bolt-edge-rail {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+            180deg,
+            rgba(166, 255, 0, 0.04) 0%,
+            rgba(148, 163, 184, 0.18) 18%,
+            rgba(148, 163, 184, 0.12) 82%,
+            rgba(56, 189, 248, 0.04) 100%
+        );
+    }
+
+    .bolt-edge-rail.is-left {
+        left: max(38px, calc(50% - 754px));
+    }
+
+    .bolt-edge-rail.is-right {
+        right: max(38px, calc(50% - 754px));
+    }
+
+    /* Dấu tick tọa độ + chấm sáng neon mảnh đầu mỗi section */
+    .bolt-edge-rail::before {
+        content: '';
+        position: absolute;
+        top: 78px;
+        width: 11px;
+        height: 1px;
+        background: rgba(166, 255, 0, 0.58);
+        box-shadow: 0 0 8px rgba(166, 255, 0, 0.55);
+    }
+
+    .bolt-edge-rail.is-left::before {
+        left: -10px;
+    }
+
+    .bolt-edge-rail.is-right::before {
+        right: -10px;
+    }
+
+    .bolt-edge-rail::after {
+        content: '';
+        position: absolute;
+        top: 76px;
+        left: -2px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--bolt-neon);
+        box-shadow: 0 0 10px rgba(166, 255, 0, 0.85);
+        opacity: 0.78;
+    }
+
+    /* Chữ dọc mờ kiểu tạp chí / esports */
+    .bolt-edge-rail > em {
+        position: absolute;
+        top: 98px;
+        font-style: normal;
+        font-family: var(--font-heading);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 3.2px;
+        text-transform: uppercase;
+        color: rgba(203, 213, 225, 0.28);
+        white-space: nowrap;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        user-select: none;
+    }
+
+    .bolt-edge-rail.is-left > em {
+        right: 12px;
+        transform: rotate(180deg);
+        color: rgba(166, 255, 0, 0.34);
+    }
+
+    .bolt-edge-rail.is-right > em {
+        left: 12px;
+    }
+}
+
+/* Màn hẹp hơn 1560px: giảm nhẹ chữ dọc để luôn cách xa mép trình duyệt */
+@media (min-width: 1480px) and (max-width: 1559.98px) {
+    .bolt-edge-rail > em {
+        font-size: 0.58rem;
+        letter-spacing: 2.2px;
+    }
+}

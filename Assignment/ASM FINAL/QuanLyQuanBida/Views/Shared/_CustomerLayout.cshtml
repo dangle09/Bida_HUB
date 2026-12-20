@@ -1,0 +1,897 @@
+@* ===================================================================================
+   WEB VÃNG LAI (DÀNH CHO KHÁCH HÀNG) - KHUNG GIAO DIỆN CHÍNH (ĐỒNG BỘ SQL SERVER)
+   =================================================================================== *@
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _layoutDb
+@{
+    var _cfg = BidaPricingUtility.GetSettings(_layoutDb);
+    string _logoUrl = "/" + (_cfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @_cfg.ClubName</title>
+
+    <link rel="icon" type="image/png" href="@_logoUrl" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="customer-body">
+
+    <!-- 1. HEADER / NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-xl bolt-navbar sticky-top" id="boltNav">
+        <a asp-controller="Login" asp-action="Login" class="bolt-hidden-staff-dot" aria-label="Nội bộ" title="Nội bộ"></a>
+        <div class="container-fluid px-lg-4">
+            <a class="bolt-brand" href="#home">
+                <img src="@_logoUrl" alt="@_cfg.ClubName Logo" class="bolt-logo-img" />
+                <div>
+                    <span class="bolt-brand-text"><span class="neon">BOLT</span> BILLIARDS</span>
+                    <span class="bolt-brand-sub">@_cfg.ClubName</span>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <i class="bi bi-list fs-2" style="color: var(--bolt-neon);"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav mx-xl-auto me-auto align-items-start align-items-xl-center text-start text-xl-center mb-2 mb-xl-0">
+                    <li class="nav-item"><a class="nav-link active" href="#home" data-nav-section="home">Trang chủ</a></li>
+                    <li class="nav-item dropdown bolt-nav-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#about" id="navAboutToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-nav-section="about">Giới thiệu</a>
+                        <ul class="dropdown-menu bolt-dropdown-menu" aria-labelledby="navAboutToggle">
+                            <li><a class="dropdown-item" href="#about"><i class="bi bi-lightning-charge me-2"></i>Vì sao chọn BOLT</a></li>
+                            <li><a class="dropdown-item" href="#about-academy"><i class="bi bi-patch-check me-2"></i>Học viện &amp; CLB</a></li>
+                            <li><a class="dropdown-item" href="#about-vision"><i class="bi bi-bullseye me-2"></i>Tầm nhìn &amp; Sứ mệnh</a></li>
+                            <li><a class="dropdown-item" href="#about-team"><i class="bi bi-people me-2"></i>Đội ngũ cơ thủ</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown bolt-nav-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#pricing" id="navPricingToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-nav-section="pricing">Bảng giá</a>
+                        <ul class="dropdown-menu bolt-dropdown-menu" aria-labelledby="navPricingToggle">
+                            <li><a class="dropdown-item" href="#pricing"><i class="bi bi-tag me-2"></i>Bảng giá giờ chơi</a></li>
+                            <li><a class="dropdown-item" href="#promotions"><i class="bi bi-ticket-perforated me-2"></i>Khuyến mãi &amp; Voucher</a></li>
+                            <li><a class="dropdown-item" href="#vip-tiers"><i class="bi bi-gem me-2"></i>Đặc quyền Hạng VIP</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown bolt-nav-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#services" id="navServicesToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-nav-section="services">Dịch vụ</a>
+                        <ul class="dropdown-menu bolt-dropdown-menu" aria-labelledby="navServicesToggle">
+                            <li><a class="dropdown-item" href="#services" data-service-tab="fnb-tab"><i class="bi bi-cup-straw me-2"></i>Thực đơn Đồ uống &amp; Ăn nhẹ</a></li>
+                            <li><a class="dropdown-item" href="#services" data-service-tab="shop-tab"><i class="bi bi-tools me-2"></i>Gian hàng Phụ kiện Cơ thủ</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#tournaments" data-nav-section="tournaments">Giải đấu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#booking" data-nav-section="booking">Đặt bàn</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#member-lookup" data-nav-section="member-lookup">Tra cứu VIP</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#faq" data-nav-section="faq">Hỏi đáp</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact" data-nav-section="contact">Liên hệ</a></li>
+                </ul>
+
+                <div class="bolt-nav-actions d-flex align-items-center justify-content-start justify-content-xl-end gap-2 flex-nowrap">
+                    <a href="#booking" class="btn btn-bolt-neon-sm">
+                        <i class="bi bi-calendar-check"></i> Đặt bàn
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="bolt-scroll-progress" id="boltScrollProgress" aria-hidden="true"></div>
+    </nav>
+
+    <!-- 2. MAIN CONTENT -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- 3. FOOTER (ĐỒNG BỘ THÔNG TIN TỪ /Settings) -->
+    <footer class="bolt-footer" id="contact">
+        <div class="container">
+            <!-- Thanh CTA nhanh trên đầu Footer -->
+            <div class="footer-cta-bar">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="footer-open-pill"><span class="bolt-live-dot" style="width:6px;height:6px;" aria-hidden="true"></span> Mở cửa mỗi ngày</span>
+                        <span class="small text-secondary font-monospace">@_cfg.OpenTime — @_cfg.CloseTime</span>
+                    </div>
+                    <h5 class="text-white font-heading fw-bold mb-0" style="font-size: 0.9rem; line-height: 1.5; letter-spacing: 0.35px;">Sẵn sàng ra cơ? Đặt bàn trước để giữ vị trí đẹp nhất.</h5>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#booking" class="btn btn-bolt-neon-sm"><i class="bi bi-calendar-check"></i> Đặt bàn ngay</a>
+                    <a href="https://zalo.me/0347987360" target="_blank" rel="noopener noreferrer" class="btn btn-bolt-outline-sm"><i class="bi bi-chat-dots"></i> Zalo: 0347987360</a>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <a href="#home" class="footer-brand-row text-decoration-none">
+                        <span class="footer-logo-box">
+                            <img src="@_logoUrl" alt="@_cfg.ClubName" class="footer-logo-img" />
+                        </span>
+                        <span class="footer-brand-title"><span style="color: var(--bolt-neon);">BOLT</span> BILLIARDS</span>
+                    </a>
+                    <p class="text-secondary small pe-lg-4 mb-3">@_cfg.Slogan. Hệ thống bàn Aileex &amp; Gabriels chuẩn thi đấu, bi Aramith Pro Cup, tính giờ từng phút minh bạch và đồng bộ trực tiếp hệ thống POS.</p>
+                    <div class="d-flex align-items-center gap-1 mb-3">
+                        <a href="https://www.facebook.com/giangdeptraibodoiqua" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="https://www.tiktok.com/@@nggiangxclapw_7" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                        <a href="https://www.youtube.com/@@gxxtenclqp" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="https://www.instagram.com/gxxtenclqp/" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="footer-pay-badge"><i class="bi bi-cash-stack"></i> Tiền mặt</span>
+                        <span class="footer-pay-badge"><i class="bi bi-qr-code-scan"></i> VietQR</span>
+                        <span class="footer-pay-badge"><i class="bi bi-credit-card"></i> Thẻ</span>
+                        <span class="footer-pay-badge"><i class="bi bi-wallet2"></i> Ví VIP</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="footer-heading">Khám Phá</h6>
+                    <ul class="footer-link-list small">
+                        <li><a href="#home"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Trang chủ</a></li>
+                        <li><a href="#about"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Vì sao chọn BOLT</a></li>
+                        <li><a href="#about-academy"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Học viện &amp; CLB</a></li>
+                        <li><a href="#about-vision"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Tầm nhìn &amp; Sứ mệnh</a></li>
+                        <li><a href="#about-team"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Đội ngũ cơ thủ</a></li>
+                        <li><a href="#tournaments"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Giải đấu CLB</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="footer-heading">Dịch Vụ &amp; VIP</h6>
+                    <ul class="footer-link-list small">
+                        <li><a href="#pricing"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Bảng giá giờ chơi</a></li>
+                        <li><a href="#promotions"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Khuyến mãi &amp; Voucher</a></li>
+                        <li><a href="#vip-tiers"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Đặc quyền Hạng VIP</a></li>
+                        <li><a href="#services" data-service-tab="fnb-tab"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Thực đơn đồ uống</a></li>
+                        <li><a href="#services" data-service-tab="shop-tab"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Gậy &amp; Phụ kiện</a></li>
+                        <li><a href="#faq"><i class="bi bi-chevron-right me-1" style="font-size:0.68rem;"></i>Hỏi đáp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="footer-heading">Thông Tin Liên Hệ</h6>
+                    <ul class="list-unstyled small text-secondary mb-0">
+                        <li class="mb-2 d-flex align-items-start gap-2">
+                            <span class="footer-contact-icon mt-1"><i class="bi bi-geo-alt"></i></span>
+                            <span><strong class="text-white d-block" style="font-size:0.78rem;">Địa chỉ CLB</strong>@_cfg.Address</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <span class="footer-contact-icon"><i class="bi bi-telephone"></i></span>
+                            <span><strong class="text-white d-block" style="font-size:0.78rem;">Hotline Đặt Bàn</strong>@_cfg.Hotline • Zalo: <a href="https://zalo.me/0347987360" target="_blank" rel="noopener noreferrer" class="text-decoration-none" style="color:var(--bolt-neon);">0347987360</a></span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <span class="footer-contact-icon"><i class="bi bi-envelope"></i></span>
+                            <span><strong class="text-white d-block" style="font-size:0.78rem;">Email Hỗ Trợ</strong>@_cfg.Email</span>
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <span class="footer-contact-icon"><i class="bi bi-search"></i></span>
+                            <span><a href="#member-lookup" class="text-decoration-none text-light">Tra cứu điểm thưởng &amp; tủ gửi cơ VIP →</a></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 mt-2 border-top border-secondary border-opacity-25 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-secondary">
+                <div>&copy; 2026 <strong class="text-light">@_cfg.ClubName</strong> • Đồng bộ thời gian thực cùng hệ thống Bida POS.</div>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#home" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-up-circle me-1"></i>Lên đầu trang</a>
+                    <span class="fw-bold text-uppercase" style="color: var(--bolt-neon); letter-spacing: 0.7px;"><i class="bi bi-patch-check me-1"></i> Đẳng cấp số 1 Việt Nam</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 4. FLOATING ZALO HOTLINE -->
+    <a href="https://zalo.me/0347987360" target="_blank" rel="noopener noreferrer" class="floating-hotline floating-zalo" title="Nhắn Zalo Hotline: 0347987360" aria-label="Zalo Hotline 0347987360">
+        <div class="hotline-circle zalo-circle"><span class="zalo-badge-text">Zalo</span></div>
+        <div class="hotline-label zalo-label d-none d-md-block">
+            <small class="zalo-label-top">ZALO HOTLINE</small><br />
+            <span>0347987360</span>
+        </div>
+    </a>
+
+    <!-- 5. FLOATING LIVE AI CHAT 24/7 WIDGET (NỐI CONTROLLER + SQL SERVER) -->
+    <div class="floating-chat">
+        <button class="chat-toggle-btn" id="chatToggleBtn" title="Hỗ trợ &amp; Đặt bàn 24/7">
+            <i class="bi bi-chat-text" id="chatIcon"></i>
+        </button>
+
+        <div class="chat-popup" id="chatPopup">
+            <span class="bolt-chat-sheen" aria-hidden="true"></span>
+            <div class="chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div style="position: relative;">
+                        <img src="@_logoUrl" alt="AI Bolt" style="height: 28px; width: 28px; border-radius: 50%; background: #000; padding: 2px;" />
+                        <span style="position: absolute; bottom: 0; right: 0; width: 7px; height: 7px; background: #10b981; border-radius: 50%;"></span>
+                    </div>
+                    <div>
+                        <div class="text-white fw-bold small">Trợ Lý BOLT AI</div>
+                        <div style="font-size: 0.68rem; color: var(--bolt-neon);">Trực tuyến 24/7 • Tư vấn nhanh</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white btn-sm" id="chatCloseBtn"></button>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="chat-msg bot">
+                    👋 Chào bạn! Cảm ơn bạn đã ghé thăm <strong>@_cfg.ClubName</strong>. Bạn cần kiểm tra bàn trống, xem bảng giá, menu dịch vụ hay khuyến mãi hôm nay?
+                </div>
+                <div class="chat-msg bot chat-quick-card">
+                    <div class="fw-bold text-white mb-2 small"><i class="bi bi-stars text-warning me-1"></i>Chọn nhanh chủ đề bạn quan tâm:</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Hiện còn bao nhiêu bàn trống?">🎱 Bàn trống ngay</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Xem bảng giá giờ chơi các loại bàn">💰 Bảng giá bàn</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="CLB có những dịch vụ, đồ ăn nước uống và thuê phụ kiện gì?">🍹 Dịch vụ &amp; Menu</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Dịch vụ gửi cơ bảo quản và thuê tủ đồ cá nhân thế nào?">🧰 Gửi cơ &amp; Tủ đồ</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Có khuyến mãi và ưu đãi hội viên gì hôm nay?">🎁 Khuyến mãi &amp; VIP</button>
+                        <button type="button" class="btn btn-sm btn-dark text-start py-1 px-2 border-secondary quick-ask" data-q="Hướng dẫn đặt bàn trước và giờ mở cửa CLB?">📅 Đặt bàn &amp; Giờ mở</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                <input type="text" id="chatInput" class="form-control form-control-sm form-control-bolt" placeholder="Nhập câu hỏi..." />
+                <button class="btn btn-bolt-neon btn-sm px-3" id="chatSendBtn">
+                    <i class="bi bi-send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Top-Right Toast Notifications (Web Vãng Lai - không đẩy bố cục, không giật lên đầu trang) -->
+    <div class="toast-container position-fixed end-0 p-3" id="boltCustomerToastHost" style="top: 72px; z-index: 9999; max-width: 390px;">
+        @if (TempData["HomeSuccess"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-success shadow-lg mb-2" role="alert" style="border-radius: 2px;">
+                <div class="toast-header bg-black text-success border-secondary py-1">
+                    <i class="bi bi-check-circle me-2"></i><strong class="me-auto small">Thành công</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">@TempData["HomeSuccess"]</div>
+            </div>
+        }
+        @if (TempData["HomeError"] != null)
+        {
+            <div class="toast show bg-dark text-white border border-danger shadow-lg mb-2" role="alert" style="border-radius: 2px;">
+                <div class="toast-header bg-black text-danger border-secondary py-1">
+                    <i class="bi bi-exclamation-triangle me-2"></i><strong class="me-auto small">Thông báo</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2">@TempData["HomeError"]</div>
+            </div>
+        }
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+
+    <script>
+        window.showBoltCustomerToast = function (message, type) {
+            const host = document.getElementById('boltCustomerToastHost');
+            if (!host) return;
+            const isOk = type !== 'danger';
+            const el = document.createElement('div');
+            el.className = `toast bg-dark text-white border ${isOk ? 'border-success' : 'border-danger'} shadow-lg mb-2`;
+            el.style.borderRadius = '2px';
+            el.setAttribute('role', 'alert');
+            el.innerHTML = `<div class="toast-header bg-black ${isOk ? 'text-success' : 'text-danger'} border-secondary py-1">
+                    <i class="bi ${isOk ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2"></i>
+                    <strong class="me-auto small">${isOk ? 'Thành công' : 'Lưu ý'}</strong>
+                    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body small py-2"></div>`;
+            const bodyEl = el.querySelector('.toast-body');
+            if (bodyEl) bodyEl.textContent = String(message ?? '');
+            host.appendChild(el);
+            const t = new bootstrap.Toast(el, { delay: 6000 });
+            el.addEventListener('hidden.bs.toast', () => el.remove());
+            t.show();
+        };
+        document.querySelectorAll('#boltCustomerToastHost .toast.show').forEach(el => {
+            new bootstrap.Toast(el, { delay: 6000 }).show();
+        });
+    </script>
+
+    <div id="boltGuestCsrfHost" class="d-none">@Html.AntiForgeryToken()</div>
+
+    <script>
+        $(document).ready(function () {
+            $('#chatToggleBtn').click(function () {
+                const isOpen = $('#chatPopup').toggleClass('active').hasClass('active');
+                $(this).toggleClass('is-open', isOpen);
+                if (isOpen) {
+                    $('#chatIcon').removeClass('bi-chat-text').addClass('bi-x-lg');
+                    setTimeout(() => $('#chatInput').focus(), 220);
+                } else {
+                    $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+                }
+            });
+
+            $('#chatCloseBtn').click(function () {
+                $('#chatPopup').removeClass('active');
+                $('#chatToggleBtn').removeClass('is-open');
+                $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+            });
+
+            $(document).on('click', '.quick-ask', function () {
+                const q = $(this).data('q') || $(this).text().trim();
+                if (q) sendMessage(String(q));
+            });
+
+            $(document).on('click', '#chatBody a[href^="#"]', function () {
+                $('#chatPopup').removeClass('active');
+                $('#chatToggleBtn').removeClass('is-open');
+                $('#chatIcon').removeClass('bi-x-lg').addClass('bi-chat-text');
+            });
+
+            $('#chatSendBtn').click(function () {
+                const text = $('#chatInput').val().trim();
+                if (text) {
+                    sendMessage(text);
+                    $('#chatInput').val('');
+                }
+            });
+
+            $('#chatInput').keypress(function (e) {
+                if (e.which === 13) $('#chatSendBtn').click();
+            });
+
+            function sendMessage(text) {
+                const safeText = $('<div>').text(text).html();
+                $('#chatBody').append(`<div class="chat-msg user">${safeText}</div>`);
+                const typingEl = $(`<div class="chat-msg bot bolt-typing-indicator"><span class="bolt-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>Đang soạn tin</span></div>`);
+                $('#chatBody').append(typingEl);
+                scrollChat();
+
+                const guestCsrf = document.querySelector('#boltGuestCsrfHost input[name="__RequestVerificationToken"]')?.value || '';
+                $.post('/Home/CustomerChat', { message: text, __RequestVerificationToken: guestCsrf })
+                    .done(function (res) {
+                        typingEl.remove();
+                        $('#chatBody').append(`<div class="chat-msg bot">${res.reply}</div>`);
+                        scrollChat();
+                    })
+                    .fail(function () {
+                        typingEl.remove();
+                        $('#chatBody').append(`<div class="chat-msg bot">Vui lòng gọi Hotline <strong>@_cfg.Hotline</strong> để được hỗ trợ ngay nhé!</div>`);
+                        scrollChat();
+                    });
+            }
+
+            function scrollChat() {
+                const chatBody = document.getElementById('chatBody');
+                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            $(document).on('click', '[data-service-tab]', function () {
+                const tabId = $(this).data('service-tab');
+                const tabBtn = tabId ? document.getElementById(tabId) : null;
+                if (tabBtn && window.bootstrap && bootstrap.Tab) {
+                    bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+                }
+            });
+
+            // === CUỘN MỤC TRÊN MENU CHÍNH XÁC (KHÔNG BỊ HEADER CHE / KHÔNG BỊ CỤT DO TRANSFORM) ===
+            const boltNav = document.getElementById('boltNav');
+            const navCollapse = document.getElementById('navbarContent');
+            const subAnchorExtraOffset = {
+                'about-academy': 18,
+                'about-vision': 18,
+                'about-team': 18,
+                'promotions': 20,
+                'vip-tiers': 20
+            };
+
+            function getHeaderHeight() {
+                if (!boltNav) return 70;
+                // Trên mobile khi menu đang mở, dùng chiều cao thanh header chuẩn (~68px) để không tính thừa phần menu xổ xuống
+                if (window.innerWidth < 1200 && navCollapse && navCollapse.classList.contains('show')) {
+                    return Math.max(60, boltNav.offsetHeight - navCollapse.offsetHeight);
+                }
+                return boltNav.offsetHeight || 70;
+            }
+
+            function getStaticTop(el) {
+                let top = 0;
+                let curr = el;
+                while (curr) {
+                    top += curr.offsetTop || 0;
+                    curr = curr.offsetParent;
+                }
+                return top;
+            }
+
+            function setActiveNavBySection(sectionId) {
+                document.querySelectorAll('#boltNav .nav-link[data-nav-section]').forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('data-nav-section') === sectionId);
+                });
+            }
+
+            let manualScrollLockUntil = 0;
+            let activeScrollSeq = 0;
+            let activeScrollRaf = 0;
+            let activeScrollRefineTimer = 0;
+
+            function cancelActiveAnchorScroll() {
+                activeScrollSeq++;
+                if (activeScrollRaf) {
+                    cancelAnimationFrame(activeScrollRaf);
+                    activeScrollRaf = 0;
+                }
+                if (activeScrollRefineTimer) {
+                    clearTimeout(activeScrollRefineTimer);
+                    activeScrollRefineTimer = 0;
+                }
+            }
+
+            // Nếu người dùng tự cuộn chuột hoặc chạm màn hình -> hủy cuộn neo đang chạy để không giật lại
+            window.addEventListener('wheel', cancelActiveAnchorScroll, { passive: true });
+            window.addEventListener('touchstart', cancelActiveAnchorScroll, { passive: true });
+
+            function smoothScrollToY(targetY, durationMs, seq, onDone) {
+                const startY = window.scrollY || document.documentElement.scrollTop || 0;
+                const diff = targetY - startY;
+                if (Math.abs(diff) <= 2 || durationMs <= 0) {
+                    window.scrollTo({ top: targetY, behavior: 'instant' });
+                    if (typeof onDone === 'function') onDone();
+                    return;
+                }
+                const startTs = performance.now();
+                function step(ts) {
+                    if (seq !== activeScrollSeq) return;
+                    const p = Math.min(1, (ts - startTs) / durationMs);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    window.scrollTo({ top: startY + diff * eased, behavior: 'instant' });
+                    if (p < 1) {
+                        activeScrollRaf = requestAnimationFrame(step);
+                    } else {
+                        activeScrollRaf = 0;
+                        if (typeof onDone === 'function') onDone();
+                    }
+                }
+                activeScrollRaf = requestAnimationFrame(step);
+            }
+
+            function scrollToAnchor(hash, instant) {
+                if (!hash || hash === '#' || !hash.startsWith('#')) return false;
+                const id = hash.slice(1);
+                const target = document.getElementById(id);
+                if (!target) return false;
+
+                // Hủy ngay cuộn & timer của lần bấm trước để bấm liên tiếp không bị giật qua giật lại
+                cancelActiveAnchorScroll();
+                const seq = activeScrollSeq;
+
+                // Đóng dropdown & collapse mobile nếu đang mở
+                document.querySelectorAll('#boltNav .dropdown-toggle.show').forEach(tg => {
+                    if (window.bootstrap && bootstrap.Dropdown) {
+                        bootstrap.Dropdown.getOrCreateInstance(tg).hide();
+                    }
+                });
+                const wasMobileOpen = navCollapse && navCollapse.classList.contains('show') && window.innerWidth < 1200;
+                if (wasMobileOpen && window.bootstrap && bootstrap.Collapse) {
+                    bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+                }
+
+                const navSection = ['about-academy', 'about-vision', 'about-team'].includes(id)
+                    ? 'about'
+                    : ['promotions', 'vip-tiers'].includes(id)
+                        ? 'pricing'
+                        : id;
+                setActiveNavBySection(navSection);
+                manualScrollLockUntil = Date.now() + 850;
+
+                const calcDestY = () => {
+                    const h = getHeaderHeight();
+                    const ex = subAnchorExtraOffset[id] || 0;
+                    return id === 'home' ? 0 : Math.max(0, getStaticTop(target) - h - ex);
+                };
+
+                const destY = calcDestY();
+                if (history && history.replaceState) {
+                    history.replaceState(null, '', hash);
+                }
+
+                const distance = Math.abs(destY - (window.scrollY || 0));
+                const dur = instant ? 0 : Math.min(580, Math.max(240, distance * 0.28));
+
+                smoothScrollToY(destY, dur, seq, () => {
+                    // Chỉ căn lại 1 lần duy nhất cho đúng lần bấm sau cùng nếu chiều cao trang vừa đổi (collapse/tab)
+                    if (wasMobileOpen && id !== 'contact') {
+                        activeScrollRefineTimer = setTimeout(() => {
+                            activeScrollRefineTimer = 0;
+                            if (seq !== activeScrollSeq) return;
+                            const refinedY = calcDestY();
+                            if (Math.abs((window.scrollY || 0) - refinedY) > 6) {
+                                window.scrollTo({ top: refinedY, behavior: 'instant' });
+                            }
+                        }, 360);
+                    }
+                });
+                return true;
+            }
+
+            document.addEventListener('click', function (ev) {
+                const link = ev.target.closest('a[href^="#"]');
+                if (!link) return;
+                if (link.hasAttribute('data-bs-toggle') && link.getAttribute('data-bs-toggle') !== 'pill') return;
+                if (link.classList.contains('dropdown-toggle')) return;
+                const href = link.getAttribute('href');
+                if (!href || href === '#' || href.length < 2) return;
+                const ok = scrollToAnchor(href, false);
+                if (ok) ev.preventDefault();
+            });
+
+            // ScrollSpy tự tính theo offsetTop tĩnh (không bị lệch bởi CSS transform của hiệu ứng xé hình)
+            const spySections = ['home', 'about', 'pricing', 'services', 'tournaments', 'booking', 'member-lookup', 'faq', 'contact'];
+            function syncActiveNavOnScroll() {
+                if (Date.now() < manualScrollLockUntil) return;
+                const doc = document.documentElement;
+                const y = window.scrollY || doc.scrollTop || 0;
+                if (y + window.innerHeight >= doc.scrollHeight - 24) {
+                    setActiveNavBySection('contact');
+                    return;
+                }
+                const probeY = y + getHeaderHeight() + 72;
+                let activeId = 'home';
+                for (let i = 0; i < spySections.length; i++) {
+                    const el = document.getElementById(spySections[i]);
+                    if (el && getStaticTop(el) <= probeY) {
+                        activeId = spySections[i];
+                    }
+                }
+                setActiveNavBySection(activeId);
+            }
+            window.addEventListener('scroll', syncActiveNavOnScroll, { passive: true });
+            syncActiveNavOnScroll();
+
+            if (window.location.hash && window.location.hash.length > 1) {
+                setTimeout(() => scrollToAnchor(window.location.hash, true), 120);
+            }
+
+            // === HIỆU ỨNG CUỘN XÉ HÌNH THEO HƯỚNG (LƯỚT XUỐNG TRỒI LÊN / LƯỚT LÊN TRỒI XUỐNG) ===
+            const progressBar = document.getElementById('boltScrollProgress');
+            let lastScrollY = window.scrollY || 0;
+            let scrollDir = 'down';
+
+            function updateScrollProgress() {
+                const doc = document.documentElement;
+                const y = window.scrollY || doc.scrollTop || 0;
+                if (Math.abs(y - lastScrollY) > 2) {
+                    scrollDir = y > lastScrollY ? 'down' : 'up';
+                    lastScrollY = y;
+                }
+                if (progressBar) {
+                    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+                    progressBar.style.width = Math.min(100, Math.max(0, (y / max) * 100)).toFixed(2) + '%';
+                }
+            }
+            window.addEventListener('scroll', updateScrollProgress, { passive: true });
+            updateScrollProgress();
+
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Hàm chạy hoạt ảnh thanh % + số % động cho mục ABOUT US
+            function setSkillBarsImmediate() {
+                document.querySelectorAll('.bolt-skills-block').forEach(block => {
+                    block.querySelectorAll('.progress-bar[data-target-pct]').forEach(bar => {
+                        const t = parseInt(bar.getAttribute('data-target-pct') || '0', 10);
+                        bar.style.width = t + '%';
+                        bar.setAttribute('aria-valuenow', String(t));
+                    });
+                    block.querySelectorAll('.bolt-pct-count[data-target-pct]').forEach(lbl => {
+                        const t = parseInt(lbl.getAttribute('data-target-pct') || '0', 10);
+                        lbl.textContent = t + '%';
+                    });
+                });
+            }
+
+            const skillAnimMap = new WeakMap();
+            function startSkillBars(block) {
+                const prev = skillAnimMap.get(block);
+                if (prev) cancelAnimationFrame(prev);
+                const bars = Array.from(block.querySelectorAll('.progress-bar[data-target-pct]'));
+                const labels = Array.from(block.querySelectorAll('.bolt-pct-count[data-target-pct]'));
+                bars.forEach(bar => {
+                    const t = parseInt(bar.getAttribute('data-target-pct') || '0', 10);
+                    bar.style.width = t + '%';
+                    bar.setAttribute('aria-valuenow', String(t));
+                });
+                const startTs = performance.now() + 180;
+                const dur = 1050;
+                function tick(ts) {
+                    if (ts < startTs) {
+                        skillAnimMap.set(block, requestAnimationFrame(tick));
+                        return;
+                    }
+                    const p = Math.min(1, (ts - startTs) / dur);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    labels.forEach(lbl => {
+                        const t = parseInt(lbl.getAttribute('data-target-pct') || '0', 10);
+                        lbl.textContent = Math.round(t * eased) + '%';
+                    });
+                    if (p < 1) {
+                        skillAnimMap.set(block, requestAnimationFrame(tick));
+                    } else {
+                        skillAnimMap.delete(block);
+                    }
+                }
+                skillAnimMap.set(block, requestAnimationFrame(tick));
+            }
+
+            function resetSkillBars(block) {
+                const prev = skillAnimMap.get(block);
+                if (prev) {
+                    cancelAnimationFrame(prev);
+                    skillAnimMap.delete(block);
+                }
+                block.querySelectorAll('.progress-bar[data-target-pct]').forEach(bar => {
+                    bar.style.width = '0%';
+                    bar.setAttribute('aria-valuenow', '0');
+                });
+                block.querySelectorAll('.bolt-pct-count[data-target-pct]').forEach(lbl => {
+                    lbl.textContent = '0%';
+                });
+            }
+
+            const metricAnimMap = new WeakMap();
+            function startWhoMetrics(block) {
+                const prev = metricAnimMap.get(block);
+                if (prev) cancelAnimationFrame(prev);
+                const els = Array.from(block.querySelectorAll('.bolt-metric-count[data-target-num]'));
+                const startTs = performance.now() + 120;
+                const dur = 820;
+                function tick(ts) {
+                    if (ts < startTs) {
+                        metricAnimMap.set(block, requestAnimationFrame(tick));
+                        return;
+                    }
+                    const p = Math.min(1, (ts - startTs) / dur);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    els.forEach(lbl => {
+                        const target = parseInt(lbl.getAttribute('data-target-num') || '0', 10);
+                        const suffix = lbl.getAttribute('data-suffix') || '';
+                        lbl.textContent = Math.round(target * eased) + suffix;
+                    });
+                    if (p < 1) {
+                        metricAnimMap.set(block, requestAnimationFrame(tick));
+                    } else {
+                        metricAnimMap.delete(block);
+                    }
+                }
+                metricAnimMap.set(block, requestAnimationFrame(tick));
+            }
+            function resetWhoMetrics(block) {
+                const prev = metricAnimMap.get(block);
+                if (prev) {
+                    cancelAnimationFrame(prev);
+                    metricAnimMap.delete(block);
+                }
+                block.querySelectorAll('.bolt-metric-count[data-target-num]').forEach(lbl => {
+                    lbl.textContent = '0' + (lbl.getAttribute('data-suffix') || '');
+                });
+            }
+
+            const tearSelectors = [
+                // Dải tiện ích đầu trang (bỏ đường trên/dưới ở CSS, từng ô trượt đều hàng)
+                '.bolt-assurance-item',
+                // Khối chữ không bọc khung (dùng blur mềm ở viền ngoài)
+                'section:not(#home) > .container > .text-center',
+                '#about .bolt-about-intro',
+                '#about .bolt-about-checklist',
+                '#about .bolt-skills-block',
+                '#about .bolt-who-intro',
+                '#about .bolt-who-metrics',
+                // Card giới thiệu & ảnh
+                '#about .bolt-card',
+                '#about .bolt-about-section .col-lg-6 .border.shadow-lg',
+                '#about .row.mt-5.pt-4 .col-lg-6.order-2 > .border.shadow-lg',
+                '#about .row.mt-5.pt-4 .col-sm-6 > div.p-3',
+                '#about .mt-5.pt-5 .card',
+                // Bảng giá: 3 thẻ giá, 2 khung lớn chỉ thanh trượt (không gương), thẻ con & nút Tra cứu hạng
+                '#pricing .pricing-card',
+                '#pricing .bolt-pricing-panel',
+                '#pricing .mt-5.p-4 .col-md-4 > div',
+                '#pricing .bolt-tier-card',
+                '#pricing .bolt-pricing-panel a.btn-bolt-outline-sm',
+                // Dịch vụ: tách riêng từng nút tab và từng sản phẩm (không gộp container)
+                '#services .bolt-tab-btn',
+                '#services .item-card',
+                // Giải đấu: 1 khung lớn duy nhất + từng nút tab chọn giải tách riêng
+                '#tournaments .tournament-box',
+                '#tournaments .js-tour-switch',
+                // Đặt bàn, Tra cứu hội viên (1 khung lớn duy nhất), FAQ
+                '#booking .bolt-step-card',
+                '#booking .booking-poster-slot',
+                '#booking .booking-card',
+                '#member-lookup .card',
+                '#faq .bolt-faq-support-card',
+                '#faq .accordion-item',
+                // Các nút CTA ngoài Hero & Navbar (xanh lá chữ đen -> trắng neon; nền chìm chữ xanh -> xanh neon; nền chìm chữ trắng -> đen)
+                'section:not(#home) .btn-bolt-neon',
+                'section:not(#home) .btn-bolt-neon-sm',
+                'section:not(#home) .btn-bolt-outline',
+                'section:not(#home) .btn-bolt-outline-sm',
+                'section:not(#home) .btn-outline-light'
+            ];
+
+            if (reducedMotion) {
+                setSkillBarsImmediate();
+            } else if ('IntersectionObserver' in window) {
+                const rawTargets = Array.from(new Set(document.querySelectorAll(tearSelectors.join(','))))
+                    .filter(el => !el.closest('.modal') && !el.closest('.dropdown-menu') && !el.closest('#home') && !el.closest('.bolt-navbar'));
+
+                // Không đặt thanh trượt trùm lên khung cha nếu bên trong có khung nội dung con (trừ .bolt-keep-parent-tear và nút/tab CTA)
+                const targets = rawTargets.filter(el => {
+                    if (el.classList.contains('bolt-keep-parent-tear')) return true;
+                    return !rawTargets.some(other =>
+                        other !== el &&
+                        el.contains(other) &&
+                        !other.matches('a.btn, button.btn, button.bolt-tab-btn')
+                    );
+                });
+
+                function syncButtonTearStyle(btn) {
+                    btn.classList.remove('bolt-tear-white-neon', 'bolt-tear-dark');
+                    if (btn.matches('.btn-bolt-neon, .btn-bolt-neon-sm, .bolt-tab-btn.active')) {
+                        // Nền xanh lá / chữ đen -> trắng neon (Ảnh 1)
+                        btn.classList.add('bolt-tear-white-neon');
+                    } else if (btn.matches('.btn-outline-light')) {
+                        // Nền chìm / chữ trắng -> đen (Ảnh 2)
+                        btn.classList.add('bolt-tear-dark');
+                    }
+                    // Nền chìm / chữ xanh lá -> mặc định xanh neon
+                }
+
+                // Gán kiểu hiệu ứng & stagger nhẹ
+                const parentCounts = new Map();
+                targets.forEach(el => {
+                    const isButton = el.matches('a.btn, button.btn, button.bolt-tab-btn');
+                    const isSoftUnboxed = el.matches('.text-center, .bolt-about-intro, .bolt-about-checklist, .bolt-who-intro, .bolt-who-metrics, .bolt-skills-block');
+                    const isBarOnly = el.matches('.bolt-pricing-panel');
+                    const isFastOuter = el.matches('.bolt-pricing-panel, #tournaments .tournament-box, #member-lookup .card, #booking .booking-card');
+                    const isInsideFastOuter = !isFastOuter && !!el.closest('.bolt-pricing-panel, #tournaments .tournament-box, #member-lookup .card, #booking .booking-card');
+                    const isAssurance = el.classList.contains('bolt-assurance-item');
+                    const row = el.closest('.product-slider, .row, .accordion, #tourSwitcherWrap, .bolt-tabs') || el.parentElement;
+                    const idx = parentCounts.get(row) || 0;
+                    parentCounts.set(row, idx + 1);
+                    const baseDelay = isFastOuter
+                        ? 0
+                        : el.classList.contains('item-card')
+                            ? (idx % 6) * 55
+                            : isButton
+                                ? Math.min(idx * 45 + 60, 220)
+                                : Math.min(idx * 65, 260);
+                    const delayMs = isInsideFastOuter ? Math.min(baseDelay + 110, 320) : baseDelay;
+                    el.style.setProperty('--tear-delay', delayMs + 'ms');
+                    el.classList.add('bolt-tear', 'is-dir-down');
+
+                    if (isFastOuter) {
+                        el.classList.add('bolt-tear-fast-outer');
+                    }
+
+                    if (isSoftUnboxed) {
+                        el.classList.add('bolt-tear-soft');
+                    } else if (isBarOnly) {
+                        el.classList.add('bolt-tear-bar-only');
+                    } else if (isButton) {
+                        syncButtonTearStyle(el);
+                    } else if (!isAssurance) {
+                        el.classList.add('bolt-glass-frame');
+                    }
+
+                    if (!isBarOnly && !el.querySelector(':scope > .bolt-mirror-sheen')) {
+                        const sheen = document.createElement('span');
+                        sheen.className = 'bolt-mirror-sheen';
+                        sheen.setAttribute('aria-hidden', 'true');
+                        el.appendChild(sheen);
+                    }
+                });
+
+                // Kiểm tra theo tọa độ dọc thực (bỏ qua việc cắt ngang ở .product-slider và clip-path thẻ cao)
+                function syncTearVisibility(forceInit) {
+                    const vh = window.innerHeight || document.documentElement.clientHeight;
+                    targets.forEach(el => {
+                        const pane = el.closest('.tab-pane');
+                        if (pane && !pane.classList.contains('active')) return;
+                        const rect = el.getBoundingClientRect();
+                        if (rect.width === 0 && rect.height === 0) return;
+                        const inView = rect.top < vh - 16 && rect.bottom > 16;
+                        if (inView) {
+                            if (!el.classList.contains('is-torn-in')) {
+                                const enterFromDown = forceInit
+                                    ? true
+                                    : (el.classList.contains('is-dir-down') || (!el.classList.contains('is-dir-up') && scrollDir === 'down'));
+                                el.classList.remove('is-dir-down', 'is-dir-up', 'from-down', 'from-up');
+                                void el.offsetWidth;
+                                el.classList.add('is-torn-in', enterFromDown ? 'from-down' : 'from-up');
+                                if (el.classList.contains('bolt-skills-block')) {
+                                    startSkillBars(el);
+                                } else if (el.classList.contains('bolt-who-metrics')) {
+                                    startWhoMetrics(el);
+                                }
+                            }
+                        } else if (rect.top >= vh + 12) {
+                            el.classList.remove('is-torn-in', 'from-down', 'from-up', 'is-dir-up');
+                            el.classList.add('is-dir-down');
+                            if (el.classList.contains('bolt-skills-block')) {
+                                resetSkillBars(el);
+                            } else if (el.classList.contains('bolt-who-metrics')) {
+                                resetWhoMetrics(el);
+                            }
+                        } else if (rect.bottom <= -12) {
+                            el.classList.remove('is-torn-in', 'from-down', 'from-up', 'is-dir-down');
+                            el.classList.add('is-dir-up');
+                            if (el.classList.contains('bolt-skills-block')) {
+                                resetSkillBars(el);
+                            } else if (el.classList.contains('bolt-who-metrics')) {
+                                resetWhoMetrics(el);
+                            }
+                        }
+                    });
+                }
+
+                // Khi chuyển tab Dịch vụ F&B <-> Shop: cập nhật nút active thanh đen & chạy hiệu ứng từng thẻ sản phẩm mới mở
+                document.querySelectorAll('#servicesTab [data-bs-toggle="pill"]').forEach(tabBtn => {
+                    tabBtn.addEventListener('shown.bs.tab', function (ev) {
+                        document.querySelectorAll('#services .bolt-tab-btn').forEach(syncButtonTearStyle);
+                        const targetSel = ev.target && ev.target.getAttribute('data-bs-target');
+                        const pane = targetSel ? document.querySelector(targetSel) : null;
+                        if (pane) {
+                            pane.querySelectorAll('.item-card.bolt-tear').forEach(card => {
+                                card.classList.remove('is-torn-in', 'from-down', 'from-up', 'is-dir-up');
+                                card.classList.add('is-dir-down');
+                            });
+                        }
+                        requestAnimationFrame(() => syncTearVisibility(true));
+                    });
+                });
+
+                let tearTicking = false;
+                function scheduleTearSync() {
+                    if (tearTicking) return;
+                    tearTicking = true;
+                    requestAnimationFrame(() => {
+                        tearTicking = false;
+                        syncTearVisibility(false);
+                    });
+                }
+
+                syncTearVisibility(true);
+                window.addEventListener('scroll', scheduleTearSync, { passive: true });
+                window.addEventListener('resize', scheduleTearSync, { passive: true });
+
+                // Count-up số liệu Hero nhanh gọn
+                document.querySelectorAll('.bolt-hero .stat-number').forEach(el => {
+                    const raw = (el.textContent || '').trim();
+                    const m = raw.match(/^(\d+)(.*)$/);
+                    if (!m) return;
+                    const endVal = parseInt(m[1], 10);
+                    const suffix = m[2] || '';
+                    if (endVal <= 0 || endVal > 100000) return;
+                    const dur = 850;
+                    const startTs = performance.now();
+                    function step(ts) {
+                        const p = Math.min(1, (ts - startTs) / dur);
+                        const eased = 1 - Math.pow(1 - p, 3);
+                        el.textContent = Math.round(endVal * eased) + suffix;
+                        if (p < 1) requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                });
+            } else {
+                setSkillBarsImmediate();
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

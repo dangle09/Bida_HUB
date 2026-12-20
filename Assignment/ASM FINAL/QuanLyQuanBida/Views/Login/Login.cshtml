@@ -1,0 +1,631 @@
+@* ===================================================================================
+   CỔNG ĐĂNG NHẬP NỘI BỘ (DÀNH CHO NHÂN VIÊN HỆ THỐNG: ADMIN / MANAGER / CASHIER / WAITER)
+   - Tên file: Views/Login/Login.cshtml
+   - Vai trò: Giao diện đăng nhập bảo mật vào Web Quản lý POS Dashboard
+   - Layout: Độc lập (Layout = null)
+   - Controller phụ trách: Controllers/LoginController.cs (Action Login GET/POST)
+   =================================================================================== *@
+@model QuanLyQuanBida.ViewModels.LoginViewModel
+@using QuanLyQuanBida.Utilities
+@inject QuanLyQuanBida.Data.QuanLyQuanBidaContext _loginDb
+@{
+    Layout = null;
+    var _cfg = BidaPricingUtility.GetSettings(_loginDb);
+    string _logoUrl = "/" + (_cfg.LogoPath ?? "images/bolt-billiards-logo.png").TrimStart('/');
+    ViewData["Title"] = $"Đăng nhập nội bộ - {_cfg.ClubName}";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/png" href="@_logoUrl" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bolt-neon: #a6ff00;
+            --bolt-neon-glow: rgba(166, 255, 0, 0.35);
+            --bolt-dark: #06080d;
+            --bolt-panel: #0c111c;
+            --bolt-surface: rgba(13, 18, 30, 0.96);
+            --bolt-border: rgba(148, 163, 184, 0.18);
+            --bolt-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bolt-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 14% 18%, rgba(166, 255, 0, 0.09) 0%, transparent 42%),
+                radial-gradient(circle at 86% 82%, rgba(56, 189, 248, 0.07) 0%, transparent 44%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: auto, auto, 42px 42px, 42px 42px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(166, 255, 0, 0.04) 0%, transparent 35%, transparent 65%, rgba(56, 189, 248, 0.03) 100%);
+            pointer-events: none;
+        }
+
+        .login-shell {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 960px;
+            background: var(--bolt-surface);
+            border: 1px solid var(--bolt-border);
+            border-radius: 2px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.08fr 1fr;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(166, 255, 0, 0.07);
+            animation: boltLoginEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .login-shell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--bolt-neon), #eaff9a, var(--bolt-neon), transparent);
+            z-index: 10;
+        }
+
+        @@keyframes boltLoginEnter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 26px, 0) scale(0.985);
+                clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        /* LEFT: BRAND & SYSTEM OVERVIEW */
+        .login-showcase {
+            position: relative;
+            padding: 2.6rem 2.4rem;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(166, 255, 0, 0.14) 0%, transparent 50%),
+                linear-gradient(160deg, #0b111d 0%, #070a11 100%);
+            border-right: 1px solid var(--bolt-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 28px;
+        }
+
+        .brand-logo {
+            height: 54px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 16px var(--bolt-neon-glow));
+            transition: transform 0.3s ease;
+        }
+
+        .brand-logo:hover {
+            transform: scale(1.06) rotate(-2deg);
+        }
+
+        .portal-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--bolt-neon);
+            background: rgba(166, 255, 0, 0.1);
+            border: 1px solid rgba(166, 255, 0, 0.38);
+            border-radius: 2px;
+        }
+
+        .showcase-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.85rem;
+            line-height: 1.18;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin: 14px 0 10px;
+        }
+
+        .showcase-title .neon {
+            color: var(--bolt-neon);
+        }
+
+        .showcase-desc {
+            color: var(--bolt-muted);
+            font-size: 0.86rem;
+            line-height: 1.62;
+            margin-bottom: 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .feature-tile {
+            padding: 12px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 2px;
+            transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .feature-tile:hover {
+            border-color: rgba(166, 255, 0, 0.45);
+            background: rgba(166, 255, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .feature-tile i {
+            color: var(--bolt-neon);
+            font-size: 1.1rem;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .feature-tile-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 2px;
+        }
+
+        .feature-tile-sub {
+            font-size: 0.71rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .showcase-footer {
+            padding-top: 14px;
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
+            display: inline-block;
+            animation: dotPulse 1.8s infinite ease-out;
+        }
+
+        @@keyframes dotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+            70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* RIGHT: FORM */
+        .login-form-pane {
+            padding: 2.6rem 2.35rem;
+            background: var(--bolt-panel);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-heading {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .form-subheading {
+            color: var(--bolt-muted);
+            font-size: 0.84rem;
+            margin-bottom: 24px;
+        }
+
+        .form-label-custom {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.65px;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .input-group-custom {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--bolt-neon);
+            font-size: 1.1rem;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .pw-toggle-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: color 0.18s ease;
+            z-index: 6;
+        }
+
+        .pw-toggle-btn:hover {
+            color: var(--bolt-neon);
+        }
+
+        .form-control-custom {
+            width: 100%;
+            height: 48px;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #ffffff !important;
+            border-radius: 2px !important;
+            padding: 0.75rem 42px 0.75rem 44px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-control-custom:focus {
+            background-color: rgba(166, 255, 0, 0.04);
+            border-color: var(--bolt-neon);
+            box-shadow: 0 0 0 2px rgba(166, 255, 0, 0.18), 0 0 18px rgba(166, 255, 0, 0.15);
+            outline: none;
+        }
+
+        .form-control-custom::placeholder {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .btn-neon {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-color: var(--bolt-neon);
+            color: #05080c !important;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            border-radius: 2px !important;
+            padding: 0.88rem;
+            border: 1px solid var(--bolt-neon);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+            box-shadow: 0 6px 22px rgba(166, 255, 0, 0.28);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: -15%;
+            left: -135%;
+            width: 58%;
+            height: 130%;
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+            transform: skewX(-24deg);
+            transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .btn-neon:hover::before {
+            left: 165%;
+        }
+
+        .btn-neon:hover {
+            background-color: #bdfd2b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(166, 255, 0, 0.48);
+        }
+
+        .btn-neon:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .hover-neon {
+            color: var(--bolt-muted);
+            transition: color 0.2s ease;
+        }
+
+        .hover-neon:hover {
+            color: var(--bolt-neon) !important;
+        }
+
+        .security-note {
+            margin-top: 22px;
+            padding: 11px 13px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 2px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            line-height: 1.5;
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+
+        .security-note i {
+            color: var(--bolt-neon);
+            font-size: 0.98rem;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        /* Căn giữa chuẩn thông báo lỗi / thành công trên trục dọc & ngang */
+        .login-form-pane .alert,
+        .login-form-pane .validation-summary-errors {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            line-height: 1.45;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+
+        .login-form-pane .alert i {
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .login-form-pane .validation-summary-errors ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
+        .login-form-pane .validation-summary-errors li {
+            margin: 0;
+        }
+
+        @@media (max-width: 860px) {
+            .login-shell {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+            }
+            .login-showcase {
+                display: none;
+            }
+            .login-form-pane {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <!-- CỘT TRÁI: NHẬN DIỆN THƯƠNG HIỆU & TỔNG QUAN HỆ THỐNG -->
+        <aside class="login-showcase">
+            <div>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-3 text-decoration-none">
+                        <img src="@_logoUrl" alt="@_cfg.ClubName" class="brand-logo" />
+                        <div>
+                            <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.05rem;letter-spacing:1px;color:#fff;">
+                                <span style="color:var(--bolt-neon);">BOLT</span> BILLIARDS
+                            </div>
+                            <div style="font-size:0.68rem;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;">@_cfg.ClubName</div>
+                        </div>
+                    </a>
+                    <span class="portal-chip"><i class="bi bi-shield-lock"></i> Nội bộ</span>
+                </div>
+
+                <h1 class="showcase-title">
+                    ĐIỀU HÀNH <span class="neon">CHUẨN XÁC</span><br />
+                    VẬN HÀNH <span class="neon">24/7</span>
+                </h1>
+                <p class="showcase-desc">
+                    Cổng làm việc tập trung dành cho ban quản trị, thu ngân và nhân viên phục vụ. Đồng bộ tức thì sơ đồ bàn POS, hóa đơn, kho hàng, ca trực và trợ lý AI.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-tile">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                    <div class="feature-tile-title">Sơ Đồ Bàn Thời Gian Thực</div>
+                    <div class="feature-tile-sub">Tính tiền từng phút, tự tách khung ngày/tối &amp; SignalR live</div>
+                </div>
+                <div class="feature-tile">
+                    <i class="bi bi-receipt"></i>
+                    <div class="feature-tile-title">Hóa Đơn &amp; Giao Dịch An Toàn</div>
+                    <div class="feature-tile-sub">Bọc Transaction chống lệch ví, kho &amp; điểm hội viên</div>
+                </div>
+                <div class="feature-tile">
+                    <i class="bi bi-robot"></i>
+                    <div class="feature-tile-title">Trợ Lý AI Điều Hành</div>
+                    <div class="feature-tile-sub">Phân tích SQL trực tiếp, tách phiên tự động theo lần đăng nhập</div>
+                </div>
+                <div class="feature-tile">
+                    <i class="bi bi-shield-check"></i>
+                    <div class="feature-tile-title">Phân Quyền RBAC Động</div>
+                    <div class="feature-tile-sub">Admin, Manager, Cashier &amp; Waiter kiểm soát chặt chẽ</div>
+                </div>
+            </div>
+
+            <div class="showcase-footer">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>Hệ thống hoạt động ổn định</span>
+                </div>
+                <span class="font-monospace text-light" id="loginLiveClock">--:--:--</span>
+            </div>
+        </aside>
+
+        <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
+        <main class="login-form-pane">
+            <div class="d-md-none text-center mb-3">
+                <a asp-controller="Home" asp-action="Index" class="d-inline-block mb-2">
+                    <img src="@_logoUrl" alt="@_cfg.ClubName" class="brand-logo" />
+                </a>
+                <div class="small text-uppercase fw-bold" style="color:var(--bolt-neon);letter-spacing:1px;">@_cfg.ClubName</div>
+            </div>
+
+            <div class="form-heading">Đăng Nhập Hệ Thống</div>
+            <div class="form-subheading">Vui lòng nhập tài khoản nhân sự được cấp để tiếp tục.</div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success small" style="background: rgba(166, 255, 0, 0.14); border-color: var(--bolt-neon); color: #d9f99d; border-radius: 2px;" role="alert">
+                    <i class="bi bi-check-circle"></i><span>@TempData["SuccessMessage"]</span>
+                </div>
+            }
+
+            @{
+                string? lockedBanner = ViewBag.LockedMessage as string;
+            }
+            @if (!string.IsNullOrWhiteSpace(lockedBanner) && ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger small fw-semibold" style="background: rgba(220, 53, 69, 0.2); border-color: #dc3545; color: #fecaca; border-radius: 2px;" role="alert">
+                    <i class="bi bi-lock"></i><span>@lockedBanner</span>
+                </div>
+            }
+
+            <div asp-validation-summary="All" class="alert alert-danger small" style="background: rgba(220, 53, 69, 0.18); border-color: #dc3545; color: #ff8585; border-radius: 2px; @(ViewData.ModelState.IsValid ? "display:none;" : "")" role="alert"></div>
+
+            <form asp-controller="Login" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label-custom" for="inputEmail">Tài khoản / Email</label>
+                    <div class="input-group-custom">
+                        <i class="bi bi-person input-icon"></i>
+                        <input type="text" asp-for="Email" id="inputEmail" class="form-control-custom" placeholder="Nhập tên đăng nhập hoặc email..." autocomplete="username" autofocus required />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom" for="inputPassword">Mật khẩu</label>
+                    <div class="input-group-custom">
+                        <i class="bi bi-shield-lock input-icon"></i>
+                        <input asp-for="Password" id="inputPassword" type="password" class="form-control-custom" placeholder="Nhập mật khẩu bảo mật..." autocomplete="current-password" required />
+                        <button type="button" class="pw-toggle-btn" id="togglePasswordBtn" aria-label="Hiện/ẩn mật khẩu" title="Hiện/ẩn mật khẩu">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 small">
+                    <div class="form-check mb-0">
+                        <input asp-for="RememberMe" class="form-check-input" id="rememberMeCheck" style="background-color: rgba(255,255,255,0.08); border-color: rgba(148,163,184,0.35); border-radius: 2px;" />
+                        <label asp-for="RememberMe" class="form-check-label" for="rememberMeCheck" style="color: #cbd5e1; cursor: pointer;">Ghi nhớ 24h</label>
+                    </div>
+                    <a asp-controller="Login" asp-action="ForgotPassword" class="text-decoration-none text-warning hover-neon fw-semibold">
+                        <i class="bi bi-key me-1"></i>Quên mật khẩu?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-neon w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Đăng Nhập Hệ Thống
+                </button>
+            </form>
+
+            <div class="security-note">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    Cổng vận hành nội bộ dành riêng cho đội ngũ <strong>@_cfg.ClubName</strong> — quản lý bàn chơi, phục vụ tại quầy, kho hàng và lịch làm việc hằng ngày. Nếu quên mật khẩu, vui lòng chọn <strong>Quên mật khẩu</strong> hoặc liên hệ Quản lý.
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary border-opacity-25 small">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none hover-neon">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại Trang khách
+                </a>
+                <span class="text-secondary">&copy; 2026 @_cfg.ClubName</span>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const pwInput = document.getElementById('inputPassword');
+            const toggleBtn = document.getElementById('togglePasswordBtn');
+            const toggleIcon = document.getElementById('togglePasswordIcon');
+            if (toggleBtn && pwInput && toggleIcon) {
+                toggleBtn.addEventListener('click', function () {
+                    const isHidden = pwInput.type === 'password';
+                    pwInput.type = isHidden ? 'text' : 'password';
+                    toggleIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            }
+
+            const clockEl = document.getElementById('loginLiveClock');
+            function tick() {
+                if (!clockEl) return;
+                const d = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} • ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+            }
+            tick();
+            setInterval(tick, 1000);
+        })();
+    </script>
+</body>
+</html>
