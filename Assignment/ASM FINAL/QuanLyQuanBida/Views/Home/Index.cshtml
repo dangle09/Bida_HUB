@@ -1329,10 +1329,10 @@
                                 <span class="text-secondary">Mã giữ chỗ:</span>
                                 <span class="badge bg-info text-dark font-monospace fw-bold" id="bkModalCode">#BIDA</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Khách đặt:</span><strong class="text-white" id="bkModalGuest"></strong></div>
-                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Bàn dự kiến:</span><strong class="text-warning" id="bkModalTable"></strong></div>
-                            <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Thời gian hẹn:</span><strong class="text-info font-monospace" id="bkModalTime"></strong></div>
-                            <div class="d-flex justify-content-between"><span class="text-secondary">Khung áp dụng:</span><span class="badge" id="bkModalRuleBadge"></span></div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1"><span class="text-secondary text-nowrap flex-shrink-0">Khách đặt:</span><strong class="text-white text-end" id="bkModalGuest"></strong></div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1"><span class="text-secondary text-nowrap flex-shrink-0">Bàn dự kiến:</span><strong class="text-warning text-end" id="bkModalTable"></strong></div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1"><span class="text-secondary text-nowrap flex-shrink-0">Thời gian hẹn:</span><strong class="text-info font-monospace text-end" id="bkModalTime"></strong></div>
+                            <div class="d-flex justify-content-between align-items-start gap-2"><span class="text-secondary text-nowrap flex-shrink-0">Khung áp dụng:</span><span class="badge text-wrap text-end lh-sm" id="bkModalRuleBadge"></span></div>
                         </div>
 
                         <!-- Tóm tắt Quy định giữ bàn & Chính sách cọc (Từ quy chuẩn CLB) -->
@@ -2098,7 +2098,7 @@
                     document.getElementById('bkModalTime').textContent = res.arrivalDisplay;
                     const rBadge = document.getElementById('bkModalRuleBadge');
                     if (rBadge) {
-                        rBadge.className = res.isPeakMandatory ? 'badge bg-warning text-dark fw-bold' : 'badge bg-info text-dark fw-bold';
+                        rBadge.className = res.isPeakMandatory ? 'badge bg-warning text-dark fw-bold text-wrap text-end lh-sm' : 'badge bg-info text-dark fw-bold text-wrap text-end lh-sm';
                         rBadge.textContent = res.isPeakMandatory ? `Bắt buộc cọc 50k (${res.peakReason})` : `Không bắt buộc cọc (${res.peakReason})`;
                     }
                     document.getElementById('bkModalQrImg').src = res.qrUrl;
