@@ -15,6 +15,9 @@
     bool isLowStock = stockQty <= safetyStock;
     int stockPercent = safetyStock > 0 ? Math.Min(100, (int)Math.Round(stockQty * 100.0 / (safetyStock * 3.0))) : 100;
     decimal marginPercent = Model.UnitPrice > 0 ? Math.Round((Model.UnitPrice - avgImportPrice) * 100m / Model.UnitPrice, 1) : 0;
+    string defaultBackUrl = Url.Action("Index", "Menu") ?? "/Menu";
+    string backUrl = QuanLyQuanBida.Utilities.ValidationUtility.GetSafeLocalReturnUrl(Context.Request.Query["returnUrl"].FirstOrDefault(), defaultBackUrl);
+    string currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
 }
 
 <div class="container-fluid px-0">
@@ -32,7 +35,7 @@
             <span class="text-white fw-semibold">Chi tiết sản phẩm (#@Model.Id)</span>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm action-btn-labeled">
+            <a href="@backUrl" class="btn btn-outline-secondary btn-sm action-btn-labeled">
                 <i class="bi bi-arrow-left"></i><span>Quay lại</span>
             </a>
             @if (isAdminOrManager)
@@ -40,10 +43,10 @@
                 <a asp-controller="Inventory" asp-action="Index" class="btn btn-outline-info btn-sm action-btn-labeled">
                     <i class="bi bi-box-seam"></i><span>Quản lý kho</span>
                 </a>
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-dark btn-sm action-btn-labeled">
+                <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@currentUrl" class="btn btn-warning text-dark btn-sm action-btn-labeled">
                     <i class="bi bi-pencil-square"></i><span>Chỉnh sửa</span>
                 </a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm action-btn-labeled">
+                <a asp-action="Delete" asp-route-id="@Model.Id" asp-route-returnUrl="@currentUrl" class="btn btn-danger btn-sm action-btn-labeled">
                     <i class="bi bi-trash"></i><span>Xóa món</span>
                 </a>
             }

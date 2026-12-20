@@ -217,7 +217,7 @@
                                     </td>
                                     <td class="text-end pe-3 text-nowrap">
                                         <div class="action-btn-group">
-                                            <a asp-controller="Menu" asp-action="Details" asp-route-id="@item.ServiceItemId" class="btn btn-outline-info action-btn" title="Xem chi tiết món">
+                                            <a asp-controller="Menu" asp-action="Details" asp-route-id="@item.ServiceItemId" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-outline-info action-btn" title="Xem chi tiết món">
                                                 <i class="bi bi-eye"></i>
                                             </a>
                                             <button type="button" class="btn @(item.StatusKey != "success" ? "btn-warning text-dark" : "btn-outline-success") action-btn"

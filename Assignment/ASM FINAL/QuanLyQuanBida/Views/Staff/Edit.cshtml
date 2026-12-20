@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = $"Chỉnh sửa nhân viên: {Model.FullName}";
     Layout = "_AdminLayout";
+    string backUrl = QuanLyQuanBida.Utilities.ValidationUtility.GetSafeLocalReturnUrl(Context.Request.Query["returnUrl"].FirstOrDefault(), Url.Action("Index", "Staff") ?? "/Staff");
 }
 
 <div class="container-fluid px-0 compact-form-shell">
@@ -18,7 +19,7 @@
             <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-info btn-sm action-btn-labeled">
                 <i class="bi bi-eye"></i><span>Xem hồ sơ</span>
             </a>
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm action-btn-labeled">
+            <a href="@backUrl" class="btn btn-outline-secondary btn-sm action-btn-labeled">
                 <i class="bi bi-arrow-left"></i><span>Quay lại</span>
             </a>
         </div>
@@ -99,7 +100,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
-                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-x-circle me-1"></i> Hủy thay đổi</a>
+                            <a href="@backUrl" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-x-circle me-1"></i> Hủy thay đổi</a>
                             <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm px-4"><i class="bi bi-check-lg me-1"></i> Lưu Thay Đổi</button>
                         </div>
                     </form>

@@ -324,7 +324,7 @@
                                 {
                                     <tr>
                                         <td class="ps-3 font-monospace fw-bold text-info text-nowrap">
-                                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" class="text-info text-decoration-none">@inv.InvoiceCode</a>
+                                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="text-info text-decoration-none">@inv.InvoiceCode</a>
                                         </td>
                                         <td class="text-nowrap">@inv.TableName</td>
                                         <td class="text-white text-nowrap">@inv.CustomerName</td>
@@ -376,7 +376,7 @@
                                                     <a asp-controller="Inventory" asp-action="Index" asp-route-quickImportId="@it.ServiceItemId" class="btn btn-warning text-dark action-btn-labeled fw-bold" title="Nhập nhanh mặt hàng này">
                                                         <i class="bi bi-cart-plus"></i><span>Nhập nhanh</span>
                                                     </a>
-                                                    <a asp-controller="Menu" asp-action="Details" asp-route-id="@it.ServiceItemId" class="btn btn-outline-info action-btn" title="Xem chi tiết">
+                                                    <a asp-controller="Menu" asp-action="Details" asp-route-id="@it.ServiceItemId" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-outline-info action-btn" title="Xem chi tiết">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                 </div>
@@ -688,7 +688,7 @@
                                     {
                                         <tr>
                                             <td class="ps-3 font-monospace fw-bold text-info text-nowrap">
-                                                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" class="text-info text-decoration-none">@inv.InvoiceCode</a>
+                                                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="text-info text-decoration-none">@inv.InvoiceCode</a>
                                             </td>
                                             <td class="text-nowrap">@inv.TableName</td>
                                             <td class="text-white text-nowrap">@inv.CustomerName</td>

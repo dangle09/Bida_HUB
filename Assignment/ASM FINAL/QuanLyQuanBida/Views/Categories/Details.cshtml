@@ -29,7 +29,7 @@
             </a>
             @if (isAdminOrManager)
             {
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-dark btn-sm action-btn-labeled">
+                <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-warning text-dark btn-sm action-btn-labeled">
                     <i class="bi bi-pencil-square"></i><span>Chỉnh sửa</span>
                 </a>
                 <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm action-btn-labeled">
@@ -110,7 +110,7 @@
             </div>
             @if (isAdminOrManager)
             {
-                <a asp-controller="Menu" asp-action="Create" class="btn btn-bolt-neon btn-sm py-1 px-3" style="font-size: 0.76rem;">
+                <a asp-controller="Menu" asp-action="Create" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-bolt-neon btn-sm py-1 px-3" style="font-size: 0.76rem;">
                     <i class="bi bi-plus-circle"></i> Thêm món vào nhóm
                 </a>
             }
@@ -168,12 +168,12 @@
                                 </td>
                                 <td class="text-end pe-3 text-nowrap">
                                     <div class="action-btn-group">
-                                        <a asp-controller="Menu" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info action-btn" title="Xem chi tiết món">
+                                        <a asp-controller="Menu" asp-action="Details" asp-route-id="@item.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-outline-info action-btn" title="Xem chi tiết món">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         @if (isAdminOrManager)
                                         {
-                                            <a asp-controller="Menu" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning action-btn" title="Sửa món">
+                                            <a asp-controller="Menu" asp-action="Edit" asp-route-id="@item.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-outline-warning action-btn" title="Sửa món">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
                                         }

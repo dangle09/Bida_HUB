@@ -44,6 +44,16 @@ namespace QuanLyQuanBida.Utilities
             return digits.Length <= 15 ? digits : digits[..15];
         }
 
+        public static string GetSafeLocalReturnUrl(string? returnUrl, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(returnUrl)) return fallback;
+            var trimmed = returnUrl.Trim();
+            if (!trimmed.StartsWith('/') || trimmed.StartsWith("//") || trimmed.StartsWith("/\\")
+                || trimmed.Contains('\\') || trimmed.Contains('\r') || trimmed.Contains('\n'))
+                return fallback;
+            return trimmed;
+        }
+
         public static bool IsValidPhone(string? phone)
         {
             var norm = NormalizePhone(phone);

@@ -597,7 +597,7 @@
                                 <i class="bi bi-receipt me-1 text-info"></i>Bill:
                                 @if (isCashierOrAbove)
                                 {
-                                    <a asp-controller="Invoices" asp-action="Details" asp-route-id="@t.ActiveInvoiceId" class="text-info font-monospace text-decoration-none fw-bold">@t.ActiveInvoiceCode</a>
+                                    <a asp-controller="Invoices" asp-action="Details" asp-route-id="@t.ActiveInvoiceId" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="text-info font-monospace text-decoration-none fw-bold">@t.ActiveInvoiceCode</a>
                                 }
                                 else
                                 {
@@ -708,7 +708,7 @@
                                 </button>
                                 @if (isCashierOrAbove)
                                 {
-                                    <a asp-controller="Invoices" asp-action="Details" asp-route-id="@t.ActiveInvoiceId"
+                                    <a asp-controller="Invoices" asp-action="Details" asp-route-id="@t.ActiveInvoiceId" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
                                        class="btn btn-dark btn-sm border-secondary text-light" style="border-radius: 2px;">
                                         <i class="bi bi-eye"></i> Chi tiết
                                     </a>

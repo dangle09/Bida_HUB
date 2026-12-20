@@ -13,6 +13,9 @@
     bool isTourInv = inv.InvoiceKind == "TOURNAMENT";
     bool isDepositInv = inv.InvoiceKind == "DEPOSIT";
     bool canEdit = inv.Status == "Đang chơi" && !isSpecialInv;
+    string defaultInvBackUrl = Url.Action("Index", "Invoices") ?? "/Invoices";
+    string invBackUrl = ValidationUtility.GetSafeLocalReturnUrl(Context.Request.Query["returnUrl"].FirstOrDefault(), defaultInvBackUrl);
+    string invBackLabel = invBackUrl == defaultInvBackUrl ? "Quay lại danh sách" : "Quay lại";
 
     string feeCategoryTitle = isTourInv
         ? "Lệ phí giải đấu"
@@ -46,8 +49,8 @@
             <span class="text-white fw-semibold">Chi tiết đơn hàng (#@inv.InvoiceCode)</span>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2 no-print">
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm action-btn-labeled">
-                <i class="bi bi-arrow-left"></i><span>Quay lại danh sách</span>
+            <a href="@invBackUrl" class="btn btn-outline-secondary btn-sm action-btn-labeled">
+                <i class="bi bi-arrow-left"></i><span>@invBackLabel</span>
             </a>
             @if (canViewReports)
             {

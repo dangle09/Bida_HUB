@@ -32,7 +32,7 @@
                     <i class="bi @(Model.IsActive ? "bi-lock" : "bi-unlock")"></i><span>@(Model.IsActive ? "Khóa TK" : "Mở khóa")</span>
                 </button>
             </form>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-dark btn-sm action-btn-labeled">
+            <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="btn btn-warning text-dark btn-sm action-btn-labeled">
                 <i class="bi bi-pencil-square"></i><span>Chỉnh sửa</span>
             </a>
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm action-btn-labeled">

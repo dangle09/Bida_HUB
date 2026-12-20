@@ -393,7 +393,7 @@
                                     <tr>
                                         <td class="ps-3"><span class="badge @rankBadge font-monospace fw-bold">#@(rank++)</span></td>
                                         <td>
-                                            <a asp-controller="Menu" asp-action="Details" asp-route-id="@top.ServiceItemId" class="fw-bold text-white text-decoration-none">@top.Name</a>
+                                            <a asp-controller="Menu" asp-action="Details" asp-route-id="@top.ServiceItemId" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="fw-bold text-white text-decoration-none">@top.Name</a>
                                             <div class="small text-muted" style="font-size: 0.72rem;">
                                                 <span class="text-info font-monospace">@top.Code</span> • @top.CategoryName
                                             </div>
@@ -507,7 +507,7 @@
                                 {
                                     <tr>
                                         <td class="ps-3 font-monospace text-info fw-bold text-nowrap">
-                                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" class="text-info text-decoration-none">@inv.InvoiceCode</a>
+                                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")" class="text-info text-decoration-none">@inv.InvoiceCode</a>
                                         </td>
                                         <td class="text-nowrap">@inv.TableName</td>
                                         <td class="text-nowrap">@inv.CustomerName</td>
