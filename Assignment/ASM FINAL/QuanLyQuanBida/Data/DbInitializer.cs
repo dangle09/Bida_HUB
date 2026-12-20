@@ -1138,12 +1138,12 @@ namespace QuanLyQuanBida.Data
                     if (currentSlots.Any()) context.TimeSlotPrices.RemoveRange(currentSlots);
                     context.TimeSlotPrices.AddRange(new TimeSlotPrice[]
                     {
-                        new() { TableTypeId = activeTypes[0].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(17, 0, 0), SlotPrice = 59000m },
-                        new() { TableTypeId = activeTypes[0].Id, SlotStartTime = new TimeSpan(17, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 69000m },
-                        new() { TableTypeId = activeTypes[1].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(17, 0, 0), SlotPrice = 65000m },
-                        new() { TableTypeId = activeTypes[1].Id, SlotStartTime = new TimeSpan(17, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 75000m },
-                        new() { TableTypeId = activeTypes[2].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(17, 0, 0), SlotPrice = 119000m },
-                        new() { TableTypeId = activeTypes[2].Id, SlotStartTime = new TimeSpan(17, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 119000m }
+                        new() { TableTypeId = activeTypes[0].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(16, 0, 0), SlotPrice = 59000m },
+                        new() { TableTypeId = activeTypes[0].Id, SlotStartTime = new TimeSpan(16, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 69000m },
+                        new() { TableTypeId = activeTypes[1].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(16, 0, 0), SlotPrice = 65000m },
+                        new() { TableTypeId = activeTypes[1].Id, SlotStartTime = new TimeSpan(16, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 75000m },
+                        new() { TableTypeId = activeTypes[2].Id, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(16, 0, 0), SlotPrice = 119000m },
+                        new() { TableTypeId = activeTypes[2].Id, SlotStartTime = new TimeSpan(16, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 119000m }
                     });
                     context.SaveChanges();
                 }

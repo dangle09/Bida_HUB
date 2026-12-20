@@ -2350,12 +2350,12 @@ INSERT [dbo].[Timekeepings] ([Id], [UserId], [WorkDate], [CheckInTime], [CheckOu
 SET IDENTITY_INSERT [dbo].[Timekeepings] OFF
 GO
 SET IDENTITY_INSERT [dbo].[TimeSlotPrices] ON
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (4, 1, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 59000.00)
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (5, 1, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 69000.00)
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (6, 2, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 65000.00)
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (7, 2, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 75000.00)
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (8, 3, CAST(N'08:00:00.0000000' AS Time), CAST(N'15:59:00.0000000' AS Time), 119000.00)
-INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (9, 3, CAST(N'16:00:00.0000000' AS Time), CAST(N'23:59:00.0000000' AS Time), 119000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (4, 1, CAST(N'08:00:00.0000000' AS Time), CAST(N'16:00:00.0000000' AS Time), 59000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (5, 1, CAST(N'16:00:00.0000000' AS Time), CAST(N'08:00:00.0000000' AS Time), 69000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (6, 2, CAST(N'08:00:00.0000000' AS Time), CAST(N'16:00:00.0000000' AS Time), 65000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (7, 2, CAST(N'16:00:00.0000000' AS Time), CAST(N'08:00:00.0000000' AS Time), 75000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (8, 3, CAST(N'08:00:00.0000000' AS Time), CAST(N'16:00:00.0000000' AS Time), 119000.00)
+INSERT [dbo].[TimeSlotPrices] ([Id], [TableTypeId], [SlotStartTime], [SlotEndTime], [SlotPrice]) VALUES (9, 3, CAST(N'16:00:00.0000000' AS Time), CAST(N'08:00:00.0000000' AS Time), 119000.00)
 SET IDENTITY_INSERT [dbo].[TimeSlotPrices] OFF
 GO
 SET IDENTITY_INSERT [dbo].[TournamentParticipants] ON

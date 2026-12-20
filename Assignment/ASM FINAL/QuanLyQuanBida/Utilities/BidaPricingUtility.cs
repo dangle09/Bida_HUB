@@ -163,13 +163,14 @@ namespace QuanLyQuanBida.Utilities
                 billMinutes = Math.Max(roundingBlockMinutes, billMinutes);
             }
 
-            decimal total = 0m;
+            decimal totalPerHourSum = 0m;
             int startMinOfDay = startTime.Hour * 60 + startTime.Minute;
             for (int m = 0; m < billMinutes; m++)
             {
                 int curMin = (startMinOfDay + m) % 1440;
-                total += GetRateForMinute(curMin, typeSlots, fallbackBasePrice) / 60m;
+                totalPerHourSum += GetRateForMinute(curMin, typeSlots, fallbackBasePrice);
             }
+            decimal total = totalPerHourSum / 60m;
 
             if (surchargePercent > 0m)
             {

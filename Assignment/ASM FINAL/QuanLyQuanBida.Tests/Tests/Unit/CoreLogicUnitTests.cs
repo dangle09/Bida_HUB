@@ -95,6 +95,26 @@ public class CoreLogicUnitTests
 
         var actual = BidaPricingUtility.GetRateForMinute(15 * 60, slots, 59000m);
         Assert.That(actual, Is.EqualTo(59000m));
+
+        // Đảm bảo 2 khung 08:00-16:00 & 16:00-08:00 nối khít [start, end), không hở 15:59/23:59 và giữ giá tối qua 00:00
+        var continuousSlots = new List<TimeSlotPrice>
+        {
+            new() { Id = 4, SlotStartTime = new TimeSpan(8, 0, 0), SlotEndTime = new TimeSpan(16, 0, 0), SlotPrice = 59000m },
+            new() { Id = 5, SlotStartTime = new TimeSpan(16, 0, 0), SlotEndTime = new TimeSpan(8, 0, 0), SlotPrice = 69000m }
+        };
+        Assert.Multiple(() =>
+        {
+            Assert.That(BidaPricingUtility.GetRateForMinute(15 * 60 + 59, continuousSlots, 50000m), Is.EqualTo(59000m));
+            Assert.That(BidaPricingUtility.GetRateForMinute(16 * 60, continuousSlots, 50000m), Is.EqualTo(69000m));
+            Assert.That(BidaPricingUtility.GetRateForMinute(23 * 60 + 59, continuousSlots, 50000m), Is.EqualTo(69000m));
+            Assert.That(BidaPricingUtility.GetRateForMinute(0, continuousSlots, 50000m), Is.EqualTo(69000m));
+            Assert.That(BidaPricingUtility.GetRateForMinute(7 * 60 + 59, continuousSlots, 50000m), Is.EqualTo(69000m));
+            Assert.That(BidaPricingUtility.GetRateForMinute(8 * 60, continuousSlots, 50000m), Is.EqualTo(59000m));
+            // 15:30 -> 17:00 = 30p*59k + 60p*69k = 98,500 -> 99,000đ
+            Assert.That(BidaPricingUtility.CalculateTableFee(new DateTime(2026, 12, 20, 15, 30, 0), new DateTime(2026, 12, 20, 17, 0, 0), continuousSlots, 50000m), Is.EqualTo(99000m));
+            // 23:30 -> 01:00 = 90p*69k = 103,500 -> 104,000đ (không tụt về giá sáng sau 00:00)
+            Assert.That(BidaPricingUtility.CalculateTableFee(new DateTime(2026, 12, 20, 23, 30, 0), new DateTime(2026, 12, 21, 1, 0, 0), continuousSlots, 50000m), Is.EqualTo(104000m));
+        });
     }
 
     [TestCase("=1+1", "'=1+1")]
