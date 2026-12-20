@@ -443,23 +443,23 @@
                             @if (!isSpecialInv)
                             {
                                 <tr>
-                                    <td colspan="@(canEdit ? 6 : 5)" class="ps-3 text-end text-muted small">Tiền giờ chơi bàn (@inv.TableName • @inv.DurationText):</td>
+                                    <td colspan="6" class="ps-3 text-end text-muted small">Tiền giờ chơi bàn (@inv.TableName • @inv.DurationText):</td>
                                     <td class="text-end fw-semibold text-white text-nowrap @(canEdit ? "" : "pe-3")">@inv.TableAmount.ToString("N0")&nbsp;đ</td>
                                     @if (canEdit) { <td class="no-print"></td> }
                                 </tr>
                             }
                             <tr>
-                                <td colspan="@(canEdit ? 6 : 5)" class="ps-3 text-end text-muted small">@(isSpecialInv ? $"{feeCategoryTitle}:" : "Cộng tiền sản phẩm & đồ uống:")</td>
+                                <td colspan="6" class="ps-3 text-end text-muted small">@(isSpecialInv ? $"{feeCategoryTitle}:" : "Cộng tiền sản phẩm & đồ uống:")</td>
                                 <td class="text-end fw-semibold text-warning text-nowrap @(canEdit ? "" : "pe-3")">@specialOrSvcAmount.ToString("N0")&nbsp;đ</td>
                                 @if (canEdit) { <td class="no-print"></td> }
                             </tr>
                             <tr>
-                                <td colspan="@(canEdit ? 6 : 5)" class="ps-3 text-end text-muted small">Giảm giá / Ưu đãi hội viên:</td>
+                                <td colspan="6" class="ps-3 text-end text-muted small">Giảm giá / Ưu đãi hội viên:</td>
                                 <td class="text-end fw-semibold text-success text-nowrap @(canEdit ? "" : "pe-3")">-@inv.DiscountAmount.ToString("N0")&nbsp;đ</td>
                                 @if (canEdit) { <td class="no-print"></td> }
                             </tr>
                             <tr>
-                                <td colspan="@(canEdit ? 6 : 5)" class="ps-3 text-end fw-bold text-white fs-6">TỔNG TIỀN THANH TOÁN:</td>
+                                <td colspan="6" class="ps-3 text-end fw-bold text-white fs-6">TỔNG TIỀN THANH TOÁN:</td>
                                 <td class="text-end fw-bold fs-5 text-nowrap @(canEdit ? "" : "pe-3")" style="color: var(--primary-neon);">@inv.TotalPayment.ToString("N0")&nbsp;đ</td>
                                 @if (canEdit) { <td class="no-print"></td> }
                             </tr>
