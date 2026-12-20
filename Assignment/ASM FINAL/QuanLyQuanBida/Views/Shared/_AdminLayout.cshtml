@@ -886,6 +886,17 @@
                 }
             };
 
+            // Đưa toàn bộ modal không nằm trong <form> lên trực tiếp <body> để tránh bị topbar/backdrop/transform che
+            function hoistModalToBody(el) {
+                if (el && el.classList && el.classList.contains('modal') && el.parentElement !== document.body && !el.closest('form')) {
+                    document.body.appendChild(el);
+                }
+            }
+            document.querySelectorAll('.bida-main-content .modal').forEach(hoistModalToBody);
+            document.addEventListener('show.bs.modal', function (e) {
+                hoistModalToBody(e.target);
+            }, true);
+
             // Modal xác nhận trung tâm tone xanh (tích cực) / đỏ (nghiêm trọng), hỗ trợ đè lên modal khác
             const confirmModalEl = document.getElementById('boltConfirmModal');
             const confirmContent = document.getElementById('boltConfirmContent');

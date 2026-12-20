@@ -1321,6 +1321,19 @@ button.text-nowrap,
     border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
     padding: 0.9rem 1.35rem !important;
     gap: 8px;
+    align-items: center !important;
+}
+
+.modal-footer .btn.btn-sm,
+.modal-footer .btn-bolt-neon.btn-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 34px;
+    padding: 0.35rem 0.9rem;
+    line-height: 1.25;
+    vertical-align: middle;
 }
 
 .modal-summary-box {
@@ -2077,9 +2090,9 @@ button.text-nowrap,
    BOLT MOTION SYSTEM — WEB QUẢN LÝ (PHONG CÁCH MẠNH MẼ, DỨT KHOÁT, ĐỒNG BỘ NEON LIME)
    =================================================================================== */
 
-/* 1. Vào trang sắc nét (không chậm chạp, không giữ ẩn) */
-.bida-main-content > * {
-    animation: boltAdminEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* 1. Vào trang sắc nét (dùng backwards để sau khi chạy xong không giữ transform nhốt modal/fixed) */
+.bida-main-content > :not(.modal) {
+    animation: boltAdminEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes boltAdminEnter {
@@ -2237,7 +2250,7 @@ button.text-nowrap,
 }
 
 .bida-main-content .tab-pane.active.show {
-    animation: boltAdminTabReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: boltAdminTabReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes boltAdminTabReveal {

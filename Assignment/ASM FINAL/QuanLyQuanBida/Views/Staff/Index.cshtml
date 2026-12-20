@@ -1273,474 +1273,6 @@
         </div>
         }
 
-        <!-- MODAL CẬP NHẬT TRẠNG THÁI / GHI CHÚ / XÓA CA TRỰC TRÊN MA TRẬN -->
-        <div class="modal fade" id="modalEditSchedule" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
-                    <div class="modal-header border-secondary border-opacity-25">
-                        <h6 class="modal-title font-heading fw-bold text-info">
-                            <i class="bi bi-calendar2-event me-2"></i>CHI TIẾT CA TRỰC &amp; TRẠNG THÁI
-                        </h6>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <form asp-action="UpdateScheduleStatus" method="post" id="editScheduleStatusForm" data-ajax-no-scroll-save="1">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" id="editWsId" />
-                        <input type="hidden" name="weekStart" value="@weekStartStr" />
-                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
-                        <div class="modal-body small">
-                            <div class="p-2 bg-black border border-secondary border-opacity-50 mb-3" style="border-radius: 2px;">
-                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Nhân sự:</span><strong class="text-white" id="editWsStaff"></strong></div>
-                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Ngày / Ca:</span><span class="text-info"><span id="editWsDate"></span> — <strong id="editWsShift"></strong></span></div>
-                                <div class="d-flex justify-content-between"><span class="text-muted">Đơn giá chốt theo bậc lương:</span><strong class="text-success font-monospace" id="editWsRate"></strong></div>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label text-muted">Trạng thái ca làm việc (*):</label>
-                                <select name="status" id="editWsStatus" class="form-select form-select-bolt form-select-sm" required onchange="toggleEditSchedulePenaltyHints()">
-                                    @foreach (var st in QuanLyQuanBida.Utilities.StaffOperationsUtility.AllowedStatuses)
-                                    {
-                                        <option value="@st">@st</option>
-                                    }
-                                </select>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label text-muted">Ghi chú phân công:</label>
-                                <input type="text" name="notes" id="editWsNotes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Quầy thu ngân tầng 1..." />
-                            </div>
-
-                            <div class="p-2 bg-black border border-secondary border-opacity-50 mt-2 d-flex flex-column gap-2" style="border-radius: 2px;" id="editWsExceptionBox">
-                                <div class="text-warning fw-bold text-uppercase" style="font-size: 0.68rem;">
-                                    <i class="bi bi-tools me-1"></i>Xử lý ngoại lệ Quản lý / Admin
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="isLateUnlocked" value="true" id="editWsLateUnlocked" />
-                                    <label class="form-check-label text-info" for="editWsLateUnlocked">
-                                        Mở khóa vào làm bù (cho phép Check-in / Mở ca dù quá @attendanceRules.MaxLateMinutes phút)
-                                    </label>
-                                </div>
-                                <div class="row g-2 align-items-center" id="editWsLateMinsWrap">
-                                    <div class="col-7">
-                                        <label class="form-label text-muted mb-0" style="font-size: 0.72rem;">Phút đi trễ ghi phạt (nếu phạt làm bù):</label>
-                                    </div>
-                                    <div class="col-5">
-                                        <input type="number" name="manualLateMinutes" id="editWsManualLate" class="form-control form-control-bolt form-control-sm" value="0" min="0" max="480" />
-                                    </div>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="isSubstitute" value="true" id="editWsIsSubstitute" />
-                                    <label class="form-check-label text-light" for="editWsIsSubstitute">
-                                        Đánh dấu Ca trực thay đột xuất (Miễn khóa @attendanceRules.MaxLateMinutes phút)
-                                    </label>
-                                </div>
-                                <div class="form-check d-none" id="editWsAbsentPenaltyRow">
-                                    <input class="form-check-input" type="checkbox" name="applyAbsencePenalty" value="true" id="editWsApplyAbsentPenalty" />
-                                    <label class="form-check-label text-danger fw-semibold" for="editWsApplyAbsentPenalty">
-                                        Áp dụng phạt nghỉ không phép (-@attendanceRules.AbsencePenaltyAmount.ToString("N0")đ vào Bảng lương)
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer border-secondary border-opacity-25 justify-content-between">
-                            <div>
-                                <button type="button" id="btnDeleteWsFromModal" class="btn btn-outline-danger btn-sm" onclick="submitDeleteScheduleFromModal()">
-                                    <i class="bi bi-trash me-1"></i>Xóa ca này
-                                </button>
-                                <span id="lblDeleteWsLockedNote" class="small text-warning fst-italic d-none">
-                                    <i class="bi bi-lock me-1"></i>Ca đã phát sinh dữ liệu làm việc, không thể xóa
-                                </span>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
-                                <button type="submit" class="btn btn-bolt-neon btn-sm px-3">Lưu cập nhật</button>
-                            </div>
-                        </div>
-                    </form>
-                    <form asp-action="DeleteSchedule" method="post" id="deleteScheduleModalForm" class="d-none" data-ajax-no-scroll-save="1">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" id="deleteWsId" />
-                        <input type="hidden" name="weekStart" value="@weekStartStr" />
-                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL THÊM CA TRỰC THAY ĐỘT XUẤT (BAO GỒM CẢ ADMIN 0Đ/H) -->
-        <div class="modal fade" id="modalSubstituteShift" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content bg-dark border-info text-light" style="border-radius: 2px !important;">
-                    <div class="modal-header border-secondary border-opacity-25">
-                        <h6 class="modal-title font-heading fw-bold text-info">
-                            <i class="bi bi-person-plus me-2"></i>THÊM CA TRỰC THAY ĐỘT XUẤT
-                        </h6>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <form asp-action="AddSchedule" method="post">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="weekStart" value="@weekStartStr" />
-                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
-                        <input type="hidden" name="isSubstitute" value="true" />
-                        <div class="modal-body small">
-                            <div class="alert alert-info border-info border py-2 px-3 small mb-3" style="border-radius: 2px;">
-                                Ca trực thay sẽ tự động <strong>miễn khóa 15 phút</strong> để nhân viên (hoặc Chủ quán Admin • 0đ/h) mở ca POS &amp; chấm công ngay lập tức, đồng thời giữ nguyên thẻ Vắng mặt của người nghỉ cũ.
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label text-muted">Người vào trực thay (*):</label>
-                                <select name="userId" class="form-select form-select-bolt form-select-sm" required>
-                                    @foreach (var nv in allStaffModels.Where(x => x.IsActive))
-                                    {
-                                        bool isAdmOpt = (nv.RoleName ?? "").Equals("Admin", StringComparison.OrdinalIgnoreCase);
-                                        decimal brOpt = isAdmOpt ? 0m : staffRates.GetValueOrDefault(nv.Id, 22000m);
-                                        <option value="@nv.Id">@nv.FullName [@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatVietnameseRoleTitle(nv.RoleName)] — @(isAdmOpt ? "0đ/h (Chủ quán)" : $"{brOpt:N0}đ/h")</option>
-                                    }
-                                </select>
-                            </div>
-                            <div class="row g-2 mb-2">
-                                <div class="col-6">
-                                    <label class="form-label text-muted">Ngày trực thay (*):</label>
-                                    <input type="date" name="workDate" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label text-muted">Ca trực (*):</label>
-                                    <select name="shiftId" class="form-select form-select-bolt form-select-sm" required>
-                                        @foreach (var s in shifts)
-                                        {
-                                            <option value="@s.Id">@s.Name (@s.StartTime.ToString(@"hh\:mm")–@s.EndTime.ToString(@"hh\:mm"))</option>
-                                        }
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label text-muted">Trực thay cho ai (tùy chọn):</label>
-                                <input type="text" name="substituteForName" class="form-control form-control-bolt form-control-sm" placeholder="VD: Trần Thị Mai (nghỉ đột xuất)" />
-                            </div>
-                            <div>
-                                <label class="form-label text-muted">Ghi chú hiển thị trên lịch:</label>
-                                <input type="text" name="notes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Điều động trực thay quầy Tầng 1" />
-                            </div>
-                        </div>
-                        <div class="modal-footer border-secondary border-opacity-25">
-                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
-                            <button type="submit" class="btn btn-bolt-neon btn-sm px-3 fw-bold">
-                                <i class="bi bi-check2-circle me-1"></i>Xác nhận thêm ca trực thay
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <script>
-            function toggleAllBatchStaff(checked) {
-                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
-                    if (row.style.display !== 'none') {
-                        const cb = row.querySelector('.js-batch-user');
-                        if (cb) cb.checked = checked;
-                    }
-                });
-                updateBatchSummary();
-            }
-
-            function filterBatchStaff() {
-                const kw = (document.getElementById('batchStaffSearch')?.value || '').trim().toLowerCase();
-                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
-                    const ds = row.getAttribute('data-search') || '';
-                    row.style.display = (!kw || ds.includes(kw)) ? '' : 'none';
-                });
-            }
-
-            function selectWeekPreset(mode) {
-                const days = document.querySelectorAll('.js-batch-day');
-                days.forEach(cb => {
-                    const dow = parseInt(cb.getAttribute('data-dow') || '0', 10); // 0=T2..6=CN
-                    if (mode === 'ALL') cb.checked = true;
-                    else if (mode === 'NONE') cb.checked = false;
-                    else if (mode === '246') cb.checked = (dow === 0 || dow === 2 || dow === 4);
-                    else if (mode === '357') cb.checked = (dow === 1 || dow === 3 || dow === 5);
-                    else if (mode === 'WKND') cb.checked = (dow === 5 || dow === 6);
-                });
-                updateBatchSummary();
-            }
-
-            function updateBatchSummary() {
-                const checkedUsers = Array.from(document.querySelectorAll('.js-batch-user:checked'));
-                const checkedDays = Array.from(document.querySelectorAll('.js-batch-day:checked'));
-                const total = checkedUsers.length * checkedDays.length;
-
-                const totalEl = document.getElementById('batchTotalShiftsPreview');
-                if (totalEl) totalEl.textContent = `${total} ca (${checkedUsers.length} NV × ${checkedDays.length} ngày)`;
-
-                const rateEl = document.getElementById('batchRateRangePreview');
-                const shiftSel = document.getElementById('batchShiftSelect');
-                const allow = shiftSel ? parseFloat(shiftSel.options[shiftSel.selectedIndex]?.getAttribute('data-allowance') || '0') : 0;
-
-                if (rateEl) {
-                    if (!checkedUsers.length) {
-                        rateEl.textContent = 'Chọn NV';
-                    } else {
-                        const rates = checkedUsers.map(u => parseFloat(u.getAttribute('data-rate') || '22000') + allow);
-                        const minR = Math.min(...rates);
-                        const maxR = Math.max(...rates);
-                        rateEl.textContent = minR === maxR
-                            ? `${minR.toLocaleString('vi-VN')}đ/h`
-                            : `${minR.toLocaleString('vi-VN')}–${maxR.toLocaleString('vi-VN')}đ/h`;
-                    }
-                }
-            }
-
-            function quickPickCell(userId, dateIso) {
-                document.querySelectorAll('.js-batch-user').forEach(cb => {
-                    cb.checked = (parseInt(cb.value, 10) === userId);
-                });
-                document.querySelectorAll('.js-batch-day').forEach(cb => {
-                    cb.checked = (cb.value === dateIso);
-                });
-                updateBatchSummary();
-                const panel = document.getElementById('batchSchedulePanel');
-                if (panel) {
-                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    panel.classList.add('border-info');
-                    setTimeout(() => panel.classList.remove('border-info'), 900);
-                }
-            }
-
-            function toggleEditSchedulePenaltyHints() {
-                const st = document.getElementById('editWsStatus')?.value || '';
-                const absRow = document.getElementById('editWsAbsentPenaltyRow');
-                if (absRow) {
-                    if (st === 'Vắng mặt') absRow.classList.remove('d-none');
-                    else absRow.classList.add('d-none');
-                }
-            }
-
-            function openScheduleModal(btn) {
-                document.getElementById('editWsId').value = btn.getAttribute('data-id') || '';
-                document.getElementById('deleteWsId').value = btn.getAttribute('data-id') || '';
-                document.getElementById('editWsStaff').textContent = btn.getAttribute('data-staff') || '';
-                document.getElementById('editWsDate').textContent = btn.getAttribute('data-date') || '';
-                document.getElementById('editWsShift').textContent = btn.getAttribute('data-shift') || '';
-                document.getElementById('editWsRate').textContent = btn.getAttribute('data-rate') || '';
-                let stVal = btn.getAttribute('data-status') || 'Chưa vào ca';
-                if (stVal === 'Đã bàn giao') stVal = 'Đã kết thúc ca';
-                document.getElementById('editWsStatus').value = stVal;
-                document.getElementById('editWsStatus').dataset.origStatus = stVal;
-                document.getElementById('editWsNotes').value = btn.getAttribute('data-notes') || '';
-
-                const isProtectedShift = (stVal === 'Đang trong ca' || stVal === 'Đã kết thúc ca' || stVal === 'Đã bàn giao');
-                const delBtn = document.getElementById('btnDeleteWsFromModal');
-                const delLockedNote = document.getElementById('lblDeleteWsLockedNote');
-                if (delBtn) delBtn.classList.toggle('d-none', isProtectedShift);
-                if (delLockedNote) delLockedNote.classList.toggle('d-none', !isProtectedShift);
-                const subChk = document.getElementById('editWsIsSubstitute');
-                if (subChk) subChk.checked = (btn.getAttribute('data-substitute') === '1');
-                const unlChk = document.getElementById('editWsLateUnlocked');
-                if (unlChk) unlChk.checked = (btn.getAttribute('data-unlocked') === '1');
-                const absChk = document.getElementById('editWsApplyAbsentPenalty');
-                if (absChk) absChk.checked = false;
-                const mlInp = document.getElementById('editWsManualLate');
-                if (mlInp) mlInp.value = '0';
-                toggleEditSchedulePenaltyHints();
-
-                const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSchedule'));
-                m.show();
-            }
-
-            function hideBootstrapModalAsync(el) {
-                return new Promise(resolve => {
-                    if (!el || !el.classList.contains('show')) {
-                        resolve();
-                        return;
-                    }
-                    let done = false;
-                    const finish = () => { if (!done) { done = true; resolve(); } };
-                    el.addEventListener('hidden.bs.modal', finish, { once: true });
-                    setTimeout(finish, 320);
-                    bootstrap.Modal.getInstance(el)?.hide();
-                });
-            }
-
-            async function submitScheduleFormInPlace(form, fallbackSuccessMsg) {
-                if (!form) return;
-                const savedY = window.scrollY;
-                const curMatrixWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
-                const savedX = curMatrixWrap ? curMatrixWrap.scrollLeft : 0;
-
-                const res = await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin'
-                });
-                if (!res.ok) {
-                    if (typeof window.showBoltAdminToast === 'function') {
-                        window.showBoltAdminToast('Không thể cập nhật ca trực, vui lòng thử lại.', true);
-                    }
-                    return;
-                }
-
-                const html = await res.text();
-                const doc = new DOMParser().parseFromString(html, 'text/html');
-                const newMatrixCard = doc.getElementById('weekScheduleMatrixCard');
-                const curMatrixCard = document.getElementById('weekScheduleMatrixCard');
-
-                if (!newMatrixCard || !curMatrixCard) {
-                    if (typeof window.saveBoltAdminScroll === 'function') window.saveBoltAdminScroll(savedY);
-                    window.location.href = res.url || window.location.href;
-                    return;
-                }
-
-                const toastErr = doc.querySelector('#boltAdminToastHost .border-danger .toast-body')?.textContent?.trim();
-                const toastOk = doc.querySelector('#boltAdminToastHost .border-success .toast-body')?.textContent?.trim();
-
-                if (document.activeElement && curMatrixCard.contains(document.activeElement)) {
-                    document.activeElement.blur();
-                }
-
-                await Promise.all([
-                    hideBootstrapModalAsync(document.getElementById('boltConfirmModal')),
-                    hideBootstrapModalAsync(document.getElementById('modalEditSchedule'))
-                ]);
-
-                curMatrixCard.innerHTML = newMatrixCard.innerHTML;
-                const newNav = doc.getElementById('weekScheduleNavCard');
-                const curNav = document.getElementById('weekScheduleNavCard');
-                if (newNav && curNav) curNav.innerHTML = newNav.innerHTML;
-
-                const newTabBtn = doc.getElementById('tab-lichca-btn');
-                const curTabBtn = document.getElementById('tab-lichca-btn');
-                if (newTabBtn && curTabBtn) curTabBtn.innerHTML = newTabBtn.innerHTML;
-
-                const updatedWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
-                if (updatedWrap && savedX > 0) updatedWrap.scrollLeft = savedX;
-
-                window.scrollTo({ top: savedY, behavior: 'instant' });
-                requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'instant' }));
-
-                if (typeof window.showBoltAdminToast === 'function') {
-                    if (toastErr) window.showBoltAdminToast(toastErr, true);
-                    else window.showBoltAdminToast(toastOk || fallbackSuccessMsg, false);
-                }
-            }
-
-            function submitDeleteScheduleFromModal() {
-                const wsStaff = document.getElementById('editWsStaff')?.textContent || '';
-                const wsDate = document.getElementById('editWsDate')?.textContent || '';
-                const wsShift = document.getElementById('editWsShift')?.textContent || '';
-                const origStatus = document.getElementById('editWsStatus')?.dataset?.origStatus || '';
-                const absentHint = (origStatus === 'Vắng mặt')
-                    ? ' Hệ thống sẽ tự động gỡ kèm phiếu phạt nghỉ không phép chưa quyết toán gắn với ca này.'
-                    : '';
-                const msg = wsShift
-                    ? `Xác nhận xóa ca trực ngày ${wsDate} (${wsShift}) của ${wsStaff}?${absentHint}`
-                    : `Xác nhận xóa ca trực ngày ${wsDate} của ${wsStaff}?${absentHint}`;
-
-                // Giữ nguyên popup Chi tiết ca phía dưới và bật popup nhỏ xác nhận đè lên trên
-                if (typeof window.showBoltConfirmModal === 'function') {
-                    window.showBoltConfirmModal({
-                        title: 'XÁC NHẬN XÓA CA TRỰC',
-                        message: msg,
-                        tone: 'danger',
-                        okText: 'Xác nhận xóa',
-                        onConfirm: async () => {
-                            await submitScheduleFormInPlace(
-                                document.getElementById('deleteScheduleModalForm'),
-                                'Đã xóa lịch ca trực.'
-                            );
-                        }
-                    });
-                }
-            }
-
-            const pendingPenaltiesList = @Html.Raw(pendingPenaltiesJson);
-            const allPenaltiesList = @Html.Raw(allPenaltiesJson);
-
-            function syncBulkPayrollFields() {
-                document.getElementById('bulkPayrollMonth').value = document.getElementById('payrollMonthInput')?.value || '@DateTime.Today.Month';
-                document.getElementById('bulkPayrollYear').value = document.getElementById('payrollYearInput')?.value || '@DateTime.Today.Year';
-                document.getElementById('bulkPayrollAllowance').value = document.getElementById('payrollAllowanceInput')?.value || '300000';
-                document.getElementById('bulkPayrollVoucher').value = document.getElementById('chkSalaryVoucher')?.checked ? 'true' : 'false';
-            }
-
-            function updatePayrollRateHint() {
-                const sel = document.getElementById('payrollUserSelect');
-                const hint = document.getElementById('payrollRateHint');
-                if (!sel || !hint) return;
-                const opt = sel.options[sel.selectedIndex];
-                const rate = parseFloat(opt?.getAttribute('data-rate') || '22000');
-                hint.innerHTML = `Bậc lương cơ bản hiện tại: <strong>${rate.toLocaleString('vi-VN')}đ/giờ</strong> (tự cộng phụ cấp Ca Tối +3k/h nếu trực tối).`;
-
-                const uid = parseInt(sel.value || '0', 10);
-                const m = parseInt(document.getElementById('payrollMonthInput')?.value || '0', 10);
-                const y = parseInt(document.getElementById('payrollYearInput')?.value || '0', 10);
-                const matched = pendingPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
-                const penSum = matched.reduce((acc, p) => acc + Number(p.amount || 0), 0);
-                const penInp = document.getElementById('payrollPenaltyInput');
-                const penInfo = document.getElementById('payrollPendingPenaltyInfo');
-                if (penInp) penInp.value = penSum;
-                if (penInfo) {
-                    if (matched.length > 0) {
-                        penInfo.className = 'small text-danger mb-2';
-                        penInfo.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>Tổng hợp từ <strong>${matched.length}</strong> phiếu phạt trong tháng ${m}/${y}: <strong>-${penSum.toLocaleString('vi-VN')}đ</strong> (chưa quyết toán).`;
-                    } else {
-                        penInfo.className = 'small text-muted mb-2';
-                        penInfo.innerHTML = `<i class="bi bi-shield-check text-success me-1"></i>Tổng hợp từ <strong>0</strong> phiếu phạt trong tháng ${m}/${y} (0đ).`;
-                    }
-                }
-            }
-
-            function openPayrollDetailModal(btn) {
-                const uid = parseInt(btn.dataset.uid || '0', 10);
-                const m = parseInt(btn.dataset.month || '0', 10);
-                const y = parseInt(btn.dataset.year || '0', 10);
-                document.getElementById('pdTitleName').textContent = `${btn.dataset.name} (${btn.dataset.role})`;
-                document.getElementById('pdPeriod').textContent = `Tháng ${m}/${y}`;
-                document.getElementById('pdHours').textContent = `${btn.dataset.hours} giờ`;
-                document.getElementById('pdRate').textContent = `${btn.dataset.rate}đ/h`;
-                document.getElementById('pdBase').textContent = `${btn.dataset.base}đ`;
-                document.getElementById('pdAllowance').textContent = `+${btn.dataset.allowance}đ`;
-                document.getElementById('pdBonus').textContent = `+${btn.dataset.bonus}đ`;
-                document.getElementById('pdPenalty').textContent = `-${btn.dataset.penalty}đ`;
-                document.getElementById('pdNet').textContent = `${btn.dataset.net}đ`;
-                document.getElementById('pdVoucher').textContent = btn.dataset.voucher || '—';
-
-                const penItems = allPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
-                const box = document.getElementById('pdPenaltyItems');
-                if (penItems.length === 0) {
-                    box.innerHTML = '<div class="text-muted fst-italic">Không có phiếu phạt phát sinh trong kỳ lương này.</div>';
-                } else {
-                    box.innerHTML = penItems.map(p =>
-                        `<div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
-                            <span><strong class="text-danger">[${p.source}]</strong> ${p.reason}</span>
-                            <strong class="text-danger font-monospace">-${Number(p.amount).toLocaleString('vi-VN')}đ</strong>
-                         </div>`).join('');
-                }
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPayrollDetail')).show();
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                updateBatchSummary();
-                updatePayrollRateHint();
-
-                const editStatusForm = document.getElementById('editScheduleStatusForm');
-                editStatusForm?.addEventListener('submit', async function (e) {
-                    e.preventDefault();
-                    const btn = this.querySelector('button[type="submit"]');
-                    const origHtml = btn ? btn.innerHTML : '';
-                    if (btn) {
-                        btn.disabled = true;
-                        btn.textContent = 'Đang lưu...';
-                    }
-                    try {
-                        await submitScheduleFormInPlace(this, 'Đã cập nhật lịch ca trực.');
-                    } finally {
-                        if (btn) {
-                            btn.disabled = false;
-                            btn.innerHTML = origHtml;
-                        }
-                    }
-                });
-            });
-        </script>
 
         <!-- TAB 6: MA TRẬN PHÂN QUYỀN VAI TRÒ (Permissions & RolePermissions - CHỈ ADMIN) -->
         @if (isAdmin)
@@ -2091,3 +1623,476 @@
         </div>
     </div>
 </div>
+
+        <!-- MODAL CẬP NHẬT TRẠNG THÁI / GHI CHÚ / XÓA CA TRỰC TRÊN MA TRẬN -->
+        <div class="modal fade" id="modalEditSchedule" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark border-secondary text-light" style="border-radius: 2px !important;">
+                    <div class="modal-header border-secondary border-opacity-25">
+                        <h6 class="modal-title font-heading fw-bold text-info">
+                            <i class="bi bi-calendar2-event me-2"></i>CHI TIẾT CA TRỰC &amp; TRẠNG THÁI
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-action="UpdateScheduleStatus" method="post" id="editScheduleStatusForm" data-ajax-no-scroll-save="1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" id="editWsId" />
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                        <div class="modal-body small">
+                            <div class="p-2 bg-black border border-secondary border-opacity-50 mb-3" style="border-radius: 2px;">
+                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Nhân sự:</span><strong class="text-white" id="editWsStaff"></strong></div>
+                                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Ngày / Ca:</span><span class="text-info"><span id="editWsDate"></span> — <strong id="editWsShift"></strong></span></div>
+                                <div class="d-flex justify-content-between"><span class="text-muted">Đơn giá chốt theo bậc lương:</span><strong class="text-success font-monospace" id="editWsRate"></strong></div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Trạng thái ca làm việc (*):</label>
+                                <select name="status" id="editWsStatus" class="form-select form-select-bolt form-select-sm" required onchange="toggleEditSchedulePenaltyHints()">
+                                    @foreach (var st in QuanLyQuanBida.Utilities.StaffOperationsUtility.AllowedStatuses)
+                                    {
+                                        <option value="@st">@st</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Ghi chú phân công:</label>
+                                <input type="text" name="notes" id="editWsNotes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Quầy thu ngân tầng 1..." />
+                            </div>
+
+                            <div class="p-2 bg-black border border-secondary border-opacity-50 mt-2 d-flex flex-column gap-2" style="border-radius: 2px;" id="editWsExceptionBox">
+                                <div class="text-warning fw-bold text-uppercase" style="font-size: 0.68rem;">
+                                    <i class="bi bi-tools me-1"></i>Xử lý ngoại lệ Quản lý / Admin
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="isLateUnlocked" value="true" id="editWsLateUnlocked" />
+                                    <label class="form-check-label text-info" for="editWsLateUnlocked">
+                                        Mở khóa vào làm bù (cho phép Check-in / Mở ca dù quá @attendanceRules.MaxLateMinutes phút)
+                                    </label>
+                                </div>
+                                <div class="row g-2 align-items-center" id="editWsLateMinsWrap">
+                                    <div class="col-7">
+                                        <label class="form-label text-muted mb-0" style="font-size: 0.72rem;">Phút đi trễ ghi phạt (nếu phạt làm bù):</label>
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="number" name="manualLateMinutes" id="editWsManualLate" class="form-control form-control-bolt form-control-sm" value="0" min="0" max="480" />
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="isSubstitute" value="true" id="editWsIsSubstitute" />
+                                    <label class="form-check-label text-light" for="editWsIsSubstitute">
+                                        Đánh dấu Ca trực thay đột xuất (Miễn khóa @attendanceRules.MaxLateMinutes phút)
+                                    </label>
+                                </div>
+                                <div class="form-check d-none" id="editWsAbsentPenaltyRow">
+                                    <input class="form-check-input" type="checkbox" name="applyAbsencePenalty" value="true" id="editWsApplyAbsentPenalty" />
+                                    <label class="form-check-label text-danger fw-semibold" for="editWsApplyAbsentPenalty">
+                                        Áp dụng phạt nghỉ không phép (-@attendanceRules.AbsencePenaltyAmount.ToString("N0")đ vào Bảng lương)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary border-opacity-25 justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <button type="button" id="btnDeleteWsFromModal" class="btn btn-outline-danger btn-sm" onclick="submitDeleteScheduleFromModal()">
+                                    <i class="bi bi-trash me-1"></i>Xóa ca này
+                                </button>
+                                <span id="lblDeleteWsLockedNote" class="small text-warning fst-italic d-none">
+                                    <i class="bi bi-lock me-1"></i>Ca đã phát sinh dữ liệu làm việc, không thể xóa
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                                <button type="submit" class="btn btn-bolt-neon btn-sm px-3">Lưu cập nhật</button>
+                            </div>
+                        </div>
+                    </form>
+                    <form asp-action="DeleteSchedule" method="post" id="deleteScheduleModalForm" class="d-none" data-ajax-no-scroll-save="1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" id="deleteWsId" />
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL THÊM CA TRỰC THAY ĐỘT XUẤT (BAO GỒM CẢ ADMIN 0Đ/H) -->
+        <div class="modal fade" id="modalSubstituteShift" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark border-info text-light" style="border-radius: 2px !important;">
+                    <div class="modal-header border-secondary border-opacity-25">
+                        <h6 class="modal-title font-heading fw-bold text-info">
+                            <i class="bi bi-person-plus me-2"></i>THÊM CA TRỰC THAY ĐỘT XUẤT
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-action="AddSchedule" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="weekStart" value="@weekStartStr" />
+                        <input type="hidden" name="scheduleRole" value="@scheduleRoleFilter" />
+                        <input type="hidden" name="isSubstitute" value="true" />
+                        <div class="modal-body small">
+                            <div class="alert alert-info border-info border py-2 px-3 small mb-3" style="border-radius: 2px;">
+                                Ca trực thay sẽ tự động <strong>miễn khóa 15 phút</strong> để nhân viên (hoặc Chủ quán Admin • 0đ/h) mở ca POS &amp; chấm công ngay lập tức, đồng thời giữ nguyên thẻ Vắng mặt của người nghỉ cũ.
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Người vào trực thay (*):</label>
+                                <select name="userId" class="form-select form-select-bolt form-select-sm" required>
+                                    @foreach (var nv in allStaffModels.Where(x => x.IsActive))
+                                    {
+                                        bool isAdmOpt = (nv.RoleName ?? "").Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                                        decimal brOpt = isAdmOpt ? 0m : staffRates.GetValueOrDefault(nv.Id, 22000m);
+                                        <option value="@nv.Id">@nv.FullName [@QuanLyQuanBida.Utilities.StaffOperationsUtility.FormatVietnameseRoleTitle(nv.RoleName)] — @(isAdmOpt ? "0đ/h (Chủ quán)" : $"{brOpt:N0}đ/h")</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label text-muted">Ngày trực thay (*):</label>
+                                    <input type="date" name="workDate" class="form-control form-control-bolt form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-muted">Ca trực (*):</label>
+                                    <select name="shiftId" class="form-select form-select-bolt form-select-sm" required>
+                                        @foreach (var s in shifts)
+                                        {
+                                            <option value="@s.Id">@s.Name (@s.StartTime.ToString(@"hh\:mm")–@s.EndTime.ToString(@"hh\:mm"))</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Trực thay cho ai (tùy chọn):</label>
+                                <input type="text" name="substituteForName" class="form-control form-control-bolt form-control-sm" placeholder="VD: Trần Thị Mai (nghỉ đột xuất)" />
+                            </div>
+                            <div>
+                                <label class="form-label text-muted">Ghi chú hiển thị trên lịch:</label>
+                                <input type="text" name="notes" class="form-control form-control-bolt form-control-sm" placeholder="VD: Điều động trực thay quầy Tầng 1" />
+                            </div>
+                        </div>
+                        <div class="modal-footer border-secondary border-opacity-25 align-items-center">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-bolt-neon btn-sm px-3 fw-bold">
+                                <i class="bi bi-check2-circle me-1"></i>Xác nhận thêm ca trực thay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function toggleAllBatchStaff(checked) {
+                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
+                    if (row.style.display !== 'none') {
+                        const cb = row.querySelector('.js-batch-user');
+                        if (cb) cb.checked = checked;
+                    }
+                });
+                updateBatchSummary();
+            }
+
+            function filterBatchStaff() {
+                const kw = (document.getElementById('batchStaffSearch')?.value || '').trim().toLowerCase();
+                document.querySelectorAll('#batchStaffList .staff-multi-item').forEach(row => {
+                    const ds = row.getAttribute('data-search') || '';
+                    row.style.display = (!kw || ds.includes(kw)) ? '' : 'none';
+                });
+            }
+
+            function selectWeekPreset(mode) {
+                const days = document.querySelectorAll('.js-batch-day');
+                days.forEach(cb => {
+                    const dow = parseInt(cb.getAttribute('data-dow') || '0', 10); // 0=T2..6=CN
+                    if (mode === 'ALL') cb.checked = true;
+                    else if (mode === 'NONE') cb.checked = false;
+                    else if (mode === '246') cb.checked = (dow === 0 || dow === 2 || dow === 4);
+                    else if (mode === '357') cb.checked = (dow === 1 || dow === 3 || dow === 5);
+                    else if (mode === 'WKND') cb.checked = (dow === 5 || dow === 6);
+                });
+                updateBatchSummary();
+            }
+
+            function updateBatchSummary() {
+                const checkedUsers = Array.from(document.querySelectorAll('.js-batch-user:checked'));
+                const checkedDays = Array.from(document.querySelectorAll('.js-batch-day:checked'));
+                const total = checkedUsers.length * checkedDays.length;
+
+                const totalEl = document.getElementById('batchTotalShiftsPreview');
+                if (totalEl) totalEl.textContent = `${total} ca (${checkedUsers.length} NV × ${checkedDays.length} ngày)`;
+
+                const rateEl = document.getElementById('batchRateRangePreview');
+                const shiftSel = document.getElementById('batchShiftSelect');
+                const allow = shiftSel ? parseFloat(shiftSel.options[shiftSel.selectedIndex]?.getAttribute('data-allowance') || '0') : 0;
+
+                if (rateEl) {
+                    if (!checkedUsers.length) {
+                        rateEl.textContent = 'Chọn NV';
+                    } else {
+                        const rates = checkedUsers.map(u => parseFloat(u.getAttribute('data-rate') || '22000') + allow);
+                        const minR = Math.min(...rates);
+                        const maxR = Math.max(...rates);
+                        rateEl.textContent = minR === maxR
+                            ? `${minR.toLocaleString('vi-VN')}đ/h`
+                            : `${minR.toLocaleString('vi-VN')}–${maxR.toLocaleString('vi-VN')}đ/h`;
+                    }
+                }
+            }
+
+            function quickPickCell(userId, dateIso) {
+                document.querySelectorAll('.js-batch-user').forEach(cb => {
+                    cb.checked = (parseInt(cb.value, 10) === userId);
+                });
+                document.querySelectorAll('.js-batch-day').forEach(cb => {
+                    cb.checked = (cb.value === dateIso);
+                });
+                updateBatchSummary();
+                const panel = document.getElementById('batchSchedulePanel');
+                if (panel) {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    panel.classList.add('border-info');
+                    setTimeout(() => panel.classList.remove('border-info'), 900);
+                }
+            }
+
+            function toggleEditSchedulePenaltyHints() {
+                const st = document.getElementById('editWsStatus')?.value || '';
+                const absRow = document.getElementById('editWsAbsentPenaltyRow');
+                if (absRow) {
+                    if (st === 'Vắng mặt') absRow.classList.remove('d-none');
+                    else absRow.classList.add('d-none');
+                }
+            }
+
+            function openScheduleModal(btn) {
+                document.getElementById('editWsId').value = btn.getAttribute('data-id') || '';
+                document.getElementById('deleteWsId').value = btn.getAttribute('data-id') || '';
+                document.getElementById('editWsStaff').textContent = btn.getAttribute('data-staff') || '';
+                document.getElementById('editWsDate').textContent = btn.getAttribute('data-date') || '';
+                document.getElementById('editWsShift').textContent = btn.getAttribute('data-shift') || '';
+                document.getElementById('editWsRate').textContent = btn.getAttribute('data-rate') || '';
+                let stVal = btn.getAttribute('data-status') || 'Chưa vào ca';
+                if (stVal === 'Đã bàn giao') stVal = 'Đã kết thúc ca';
+                document.getElementById('editWsStatus').value = stVal;
+                document.getElementById('editWsStatus').dataset.origStatus = stVal;
+                document.getElementById('editWsNotes').value = btn.getAttribute('data-notes') || '';
+
+                const isProtectedShift = (stVal === 'Đang trong ca' || stVal === 'Đã kết thúc ca' || stVal === 'Đã bàn giao');
+                const delBtn = document.getElementById('btnDeleteWsFromModal');
+                const delLockedNote = document.getElementById('lblDeleteWsLockedNote');
+                if (delBtn) delBtn.classList.toggle('d-none', isProtectedShift);
+                if (delLockedNote) delLockedNote.classList.toggle('d-none', !isProtectedShift);
+                const subChk = document.getElementById('editWsIsSubstitute');
+                if (subChk) subChk.checked = (btn.getAttribute('data-substitute') === '1');
+                const unlChk = document.getElementById('editWsLateUnlocked');
+                if (unlChk) unlChk.checked = (btn.getAttribute('data-unlocked') === '1');
+                const absChk = document.getElementById('editWsApplyAbsentPenalty');
+                if (absChk) absChk.checked = false;
+                const mlInp = document.getElementById('editWsManualLate');
+                if (mlInp) mlInp.value = '0';
+                toggleEditSchedulePenaltyHints();
+
+                const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSchedule'));
+                m.show();
+            }
+
+            function hideBootstrapModalAsync(el) {
+                return new Promise(resolve => {
+                    if (!el || !el.classList.contains('show')) {
+                        resolve();
+                        return;
+                    }
+                    let done = false;
+                    const finish = () => { if (!done) { done = true; resolve(); } };
+                    el.addEventListener('hidden.bs.modal', finish, { once: true });
+                    setTimeout(finish, 320);
+                    bootstrap.Modal.getInstance(el)?.hide();
+                });
+            }
+
+            async function submitScheduleFormInPlace(form, fallbackSuccessMsg) {
+                if (!form) return;
+                const savedY = window.scrollY;
+                const curMatrixWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
+                const savedX = curMatrixWrap ? curMatrixWrap.scrollLeft : 0;
+
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+                if (!res.ok) {
+                    if (typeof window.showBoltAdminToast === 'function') {
+                        window.showBoltAdminToast('Không thể cập nhật ca trực, vui lòng thử lại.', true);
+                    }
+                    return;
+                }
+
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const newMatrixCard = doc.getElementById('weekScheduleMatrixCard');
+                const curMatrixCard = document.getElementById('weekScheduleMatrixCard');
+
+                if (!newMatrixCard || !curMatrixCard) {
+                    if (typeof window.saveBoltAdminScroll === 'function') window.saveBoltAdminScroll(savedY);
+                    window.location.href = res.url || window.location.href;
+                    return;
+                }
+
+                const toastErr = doc.querySelector('#boltAdminToastHost .border-danger .toast-body')?.textContent?.trim();
+                const toastOk = doc.querySelector('#boltAdminToastHost .border-success .toast-body')?.textContent?.trim();
+
+                if (document.activeElement && curMatrixCard.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+
+                await hideBootstrapModalAsync(document.getElementById('boltConfirmModal'));
+                await hideBootstrapModalAsync(document.getElementById('modalEditSchedule'));
+                if (!document.querySelector('.modal.show')) {
+                    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('padding-right');
+                    document.body.style.removeProperty('overflow');
+                }
+
+                curMatrixCard.innerHTML = newMatrixCard.innerHTML;
+                const newNav = doc.getElementById('weekScheduleNavCard');
+                const curNav = document.getElementById('weekScheduleNavCard');
+                if (newNav && curNav) curNav.innerHTML = newNav.innerHTML;
+
+                const newTabBtn = doc.getElementById('tab-lichca-btn');
+                const curTabBtn = document.getElementById('tab-lichca-btn');
+                if (newTabBtn && curTabBtn) curTabBtn.innerHTML = newTabBtn.innerHTML;
+
+                const updatedWrap = document.querySelector('#weekScheduleMatrixCard .table-responsive');
+                if (updatedWrap && savedX > 0) updatedWrap.scrollLeft = savedX;
+
+                window.scrollTo({ top: savedY, behavior: 'instant' });
+                requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'instant' }));
+
+                if (typeof window.showBoltAdminToast === 'function') {
+                    if (toastErr) window.showBoltAdminToast(toastErr, true);
+                    else window.showBoltAdminToast(toastOk || fallbackSuccessMsg, false);
+                }
+            }
+
+            function submitDeleteScheduleFromModal() {
+                const wsStaff = document.getElementById('editWsStaff')?.textContent || '';
+                const wsDate = document.getElementById('editWsDate')?.textContent || '';
+                const wsShift = document.getElementById('editWsShift')?.textContent || '';
+                const origStatus = document.getElementById('editWsStatus')?.dataset?.origStatus || '';
+                const absentHint = (origStatus === 'Vắng mặt')
+                    ? ' Hệ thống sẽ tự động gỡ kèm phiếu phạt nghỉ không phép chưa quyết toán gắn với ca này.'
+                    : '';
+                const msg = wsShift
+                    ? `Xác nhận xóa ca trực ngày ${wsDate} (${wsShift}) của ${wsStaff}?${absentHint}`
+                    : `Xác nhận xóa ca trực ngày ${wsDate} của ${wsStaff}?${absentHint}`;
+
+                // Giữ nguyên popup Chi tiết ca phía dưới và bật popup nhỏ xác nhận đè lên trên
+                if (typeof window.showBoltConfirmModal === 'function') {
+                    window.showBoltConfirmModal({
+                        title: 'XÁC NHẬN XÓA CA TRỰC',
+                        message: msg,
+                        tone: 'danger',
+                        okText: 'Xác nhận xóa',
+                        onConfirm: async () => {
+                            await submitScheduleFormInPlace(
+                                document.getElementById('deleteScheduleModalForm'),
+                                'Đã xóa lịch ca trực.'
+                            );
+                        }
+                    });
+                }
+            }
+
+            const pendingPenaltiesList = @Html.Raw(pendingPenaltiesJson);
+            const allPenaltiesList = @Html.Raw(allPenaltiesJson);
+
+            function syncBulkPayrollFields() {
+                document.getElementById('bulkPayrollMonth').value = document.getElementById('payrollMonthInput')?.value || '@DateTime.Today.Month';
+                document.getElementById('bulkPayrollYear').value = document.getElementById('payrollYearInput')?.value || '@DateTime.Today.Year';
+                document.getElementById('bulkPayrollAllowance').value = document.getElementById('payrollAllowanceInput')?.value || '300000';
+                document.getElementById('bulkPayrollVoucher').value = document.getElementById('chkSalaryVoucher')?.checked ? 'true' : 'false';
+            }
+
+            function updatePayrollRateHint() {
+                const sel = document.getElementById('payrollUserSelect');
+                const hint = document.getElementById('payrollRateHint');
+                if (!sel || !hint) return;
+                const opt = sel.options[sel.selectedIndex];
+                const rate = parseFloat(opt?.getAttribute('data-rate') || '22000');
+                hint.innerHTML = `Bậc lương cơ bản hiện tại: <strong>${rate.toLocaleString('vi-VN')}đ/giờ</strong> (tự cộng phụ cấp Ca Tối +3k/h nếu trực tối).`;
+
+                const uid = parseInt(sel.value || '0', 10);
+                const m = parseInt(document.getElementById('payrollMonthInput')?.value || '0', 10);
+                const y = parseInt(document.getElementById('payrollYearInput')?.value || '0', 10);
+                const matched = pendingPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
+                const penSum = matched.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+                const penInp = document.getElementById('payrollPenaltyInput');
+                const penInfo = document.getElementById('payrollPendingPenaltyInfo');
+                if (penInp) penInp.value = penSum;
+                if (penInfo) {
+                    if (matched.length > 0) {
+                        penInfo.className = 'small text-danger mb-2';
+                        penInfo.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>Tổng hợp từ <strong>${matched.length}</strong> phiếu phạt trong tháng ${m}/${y}: <strong>-${penSum.toLocaleString('vi-VN')}đ</strong> (chưa quyết toán).`;
+                    } else {
+                        penInfo.className = 'small text-muted mb-2';
+                        penInfo.innerHTML = `<i class="bi bi-shield-check text-success me-1"></i>Tổng hợp từ <strong>0</strong> phiếu phạt trong tháng ${m}/${y} (0đ).`;
+                    }
+                }
+            }
+
+            function openPayrollDetailModal(btn) {
+                const uid = parseInt(btn.dataset.uid || '0', 10);
+                const m = parseInt(btn.dataset.month || '0', 10);
+                const y = parseInt(btn.dataset.year || '0', 10);
+                document.getElementById('pdTitleName').textContent = `${btn.dataset.name} (${btn.dataset.role})`;
+                document.getElementById('pdPeriod').textContent = `Tháng ${m}/${y}`;
+                document.getElementById('pdHours').textContent = `${btn.dataset.hours} giờ`;
+                document.getElementById('pdRate').textContent = `${btn.dataset.rate}đ/h`;
+                document.getElementById('pdBase').textContent = `${btn.dataset.base}đ`;
+                document.getElementById('pdAllowance').textContent = `+${btn.dataset.allowance}đ`;
+                document.getElementById('pdBonus').textContent = `+${btn.dataset.bonus}đ`;
+                document.getElementById('pdPenalty').textContent = `-${btn.dataset.penalty}đ`;
+                document.getElementById('pdNet').textContent = `${btn.dataset.net}đ`;
+                document.getElementById('pdVoucher').textContent = btn.dataset.voucher || '—';
+
+                const penItems = allPenaltiesList.filter(p => p.userId === uid && p.month === m && p.year === y);
+                const box = document.getElementById('pdPenaltyItems');
+                if (penItems.length === 0) {
+                    box.innerHTML = '<div class="text-muted fst-italic">Không có phiếu phạt phát sinh trong kỳ lương này.</div>';
+                } else {
+                    box.innerHTML = penItems.map(p =>
+                        `<div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-25">
+                            <span><strong class="text-danger">[${p.source}]</strong> ${p.reason}</span>
+                            <strong class="text-danger font-monospace">-${Number(p.amount).toLocaleString('vi-VN')}đ</strong>
+                         </div>`).join('');
+                }
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPayrollDetail')).show();
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                updateBatchSummary();
+                updatePayrollRateHint();
+
+                const editStatusForm = document.getElementById('editScheduleStatusForm');
+                editStatusForm?.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    const origHtml = btn ? btn.innerHTML : '';
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.textContent = 'Đang lưu...';
+                    }
+                    try {
+                        await submitScheduleFormInPlace(this, 'Đã cập nhật lịch ca trực.');
+                    } finally {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = origHtml;
+                        }
+                    }
+                });
+            });
+        </script>
