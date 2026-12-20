@@ -87,6 +87,10 @@ namespace QuanLyQuanBida.ViewModels
         public decimal TableAmount { get; set; }
         public decimal ServiceAmount { get; set; }
         public decimal DiscountAmount { get; set; }
+        public decimal VerifiedDepositAmount { get; set; }
+        public string DepositMethod { get; set; } = "";
+        public decimal BalanceDue { get; set; }
+        public bool IsLiveTableEstimate { get; set; }
         public decimal TotalPayment { get; set; }
         public string PaymentMethodName { get; set; } = "";
         public string PaymentMethodKey { get; set; } = "";

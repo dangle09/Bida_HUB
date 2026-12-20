@@ -196,6 +196,47 @@ namespace QuanLyQuanBida.Controllers
             var row = MapInvoiceRow(inv, tables, customers, tiers, users, payMethodDict, payByInvoice, itemDict, categories, invLines, traceMap);
             await EnrichSpecialInvoiceDetailAsync(inv, row, tables);
 
+            // Tách rõ tiền cọc giữ bàn (từ ReservationLedgerUtility) & tạm tính tiền giờ cho hóa đơn Đang chơi giống /Pos
+            if (row.InvoiceKind == "POS")
+            {
+                var linkedMetas = await ReservationLedgerUtility.FindAllMetasByLinkedInvoiceAsync(_context, inv.Id);
+                var verifiedMetas = linkedMetas.Where(m => m.DepositVerified && m.VerifiedDepositAmount > 0m).ToList();
+                decimal verifiedDeposit = verifiedMetas.Sum(m => m.VerifiedDepositAmount);
+                row.VerifiedDepositAmount = verifiedDeposit;
+                row.DepositMethod = verifiedMetas.FirstOrDefault()?.DepositMethod ?? "";
+
+                // Hỗ trợ hiển thị đúng cho các hóa đơn Đang chơi cũ từng bị check-in nhét nhầm tiền cọc vào DiscountAmount
+                if (inv.Status == "Đang chơi" && verifiedDeposit > 0m && row.DiscountAmount == verifiedDeposit)
+                {
+                    row.DiscountAmount = 0m;
+                }
+
+                if (inv.Status == "Đang chơi" && tables.TryGetValue(inv.BilliardTableId, out var playTbl))
+                {
+                    var settings = BidaPricingUtility.GetSettings(_context);
+                    var tableType = await _context.TableTypes.AsNoTracking().FirstOrDefaultAsync(tt => tt.Id == playTbl.TableTypeId);
+                    var tSlots = await _context.TimeSlotPrices.AsNoTracking()
+                        .Where(s => s.TableTypeId == playTbl.TableTypeId)
+                        .ToListAsync();
+                    decimal liveFee = BidaPricingUtility.CalculateTableFee(
+                        inv.StartTime,
+                        DateTime.Now,
+                        tSlots,
+                        tableType?.BasePrice ?? 59000m,
+                        settings.RoundingMinutes,
+                        settings.WeekendSurchargePercent);
+                    row.TableAmount = inv.TableAmount + liveFee;
+                    row.IsLiveTableEstimate = true;
+                    row.TotalPayment = Math.Max(0m, row.TableAmount + row.ServiceAmount - row.DiscountAmount);
+                }
+
+                row.BalanceDue = Math.Max(0m, row.TotalPayment - Math.Min(row.TotalPayment, verifiedDeposit));
+            }
+            else
+            {
+                row.BalanceDue = row.TotalPayment;
+            }
+
             var vm = new InvoiceDetailPageViewModel
             {
                 Invoice = row,
@@ -254,6 +295,47 @@ namespace QuanLyQuanBida.Controllers
 
             var row = MapInvoiceRow(inv, tables, customers, tiers, users, payMethodDict, payByInvoice, itemDict, categories, invLines, traceMap);
             await EnrichSpecialInvoiceDetailAsync(inv, row, tables);
+
+            // Tách rõ tiền cọc giữ bàn (từ ReservationLedgerUtility) & tạm tính tiền giờ cho hóa đơn Đang chơi giống /Pos
+            if (row.InvoiceKind == "POS")
+            {
+                var linkedMetas = await ReservationLedgerUtility.FindAllMetasByLinkedInvoiceAsync(_context, inv.Id);
+                var verifiedMetas = linkedMetas.Where(m => m.DepositVerified && m.VerifiedDepositAmount > 0m).ToList();
+                decimal verifiedDeposit = verifiedMetas.Sum(m => m.VerifiedDepositAmount);
+                row.VerifiedDepositAmount = verifiedDeposit;
+                row.DepositMethod = verifiedMetas.FirstOrDefault()?.DepositMethod ?? "";
+
+                // Hỗ trợ hiển thị đúng cho các hóa đơn Đang chơi cũ từng bị check-in nhét nhầm tiền cọc vào DiscountAmount
+                if (inv.Status == "Đang chơi" && verifiedDeposit > 0m && row.DiscountAmount == verifiedDeposit)
+                {
+                    row.DiscountAmount = 0m;
+                }
+
+                if (inv.Status == "Đang chơi" && tables.TryGetValue(inv.BilliardTableId, out var playTbl))
+                {
+                    var settings = BidaPricingUtility.GetSettings(_context);
+                    var tableType = await _context.TableTypes.AsNoTracking().FirstOrDefaultAsync(tt => tt.Id == playTbl.TableTypeId);
+                    var tSlots = await _context.TimeSlotPrices.AsNoTracking()
+                        .Where(s => s.TableTypeId == playTbl.TableTypeId)
+                        .ToListAsync();
+                    decimal liveFee = BidaPricingUtility.CalculateTableFee(
+                        inv.StartTime,
+                        DateTime.Now,
+                        tSlots,
+                        tableType?.BasePrice ?? 59000m,
+                        settings.RoundingMinutes,
+                        settings.WeekendSurchargePercent);
+                    row.TableAmount = inv.TableAmount + liveFee;
+                    row.IsLiveTableEstimate = true;
+                    row.TotalPayment = Math.Max(0m, row.TableAmount + row.ServiceAmount - row.DiscountAmount);
+                }
+
+                row.BalanceDue = Math.Max(0m, row.TotalPayment - Math.Min(row.TotalPayment, verifiedDeposit));
+            }
+            else
+            {
+                row.BalanceDue = row.TotalPayment;
+            }
             var cfg = BidaPricingUtility.GetSettings(_context);
             ViewBag.ClubSettings = cfg;
             ViewBag.VietQrUrl = BidaPricingUtility.BuildVietQrImageUrl(cfg, row.TotalPayment, $"BIDA {row.InvoiceCode}");
@@ -671,8 +753,13 @@ namespace QuanLyQuanBida.Controllers
                     newPromoId = promo.Id;
                 }
             }
+            var linkedMetas = await ReservationLedgerUtility.FindAllMetasByLinkedInvoiceAsync(_context, invoice.Id);
+            var verifiedMetas = linkedMetas.Where(m => m.DepositVerified && m.VerifiedDepositAmount > 0m).ToList();
+            decimal verifiedDeposit = verifiedMetas.Sum(m => m.VerifiedDepositAmount);
             decimal finalDisc = Math.Min(tableAmount + serviceAmt, discountAmount + promoDisc);
             decimal newTotalPay = Math.Max(0m, tableAmount + serviceAmt - finalDisc);
+            decimal appliedDeposit = Math.Min(newTotalPay, verifiedDeposit);
+            decimal balanceDue = Math.Max(0m, newTotalPay - appliedDeposit);
 
             int pmId = paymentMethodId > 0 ? paymentMethodId : 1;
             var payMethodDict = await _context.PaymentMethods.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
@@ -684,7 +771,11 @@ namespace QuanLyQuanBida.Controllers
                 return RedirectToAction(nameof(Details), new { id = invoiceId });
             }
 
-            var existingPayment = await _context.InvoicePayments.FirstOrDefaultAsync(p => p.InvoiceId == invoice.Id);
+            var existingPayments = await _context.InvoicePayments
+                .Where(p => p.InvoiceId == invoice.Id)
+                .OrderByDescending(p => p.PaymentTime)
+                .ToListAsync();
+            var existingPayment = existingPayments.FirstOrDefault();
             bool oldWasWallet = !wasPlaying
                 && existingPayment != null
                 && payMethodDict.TryGetValue(existingPayment.PaymentMethodId, out var oldPmName)
@@ -701,9 +792,9 @@ namespace QuanLyQuanBida.Controllers
                     TempData["ErrorMessage"] = "Khách vãng lai chưa có Ví thành viên. Vui lòng chọn Tiền mặt, VietQR hoặc Quẹt thẻ POS!";
                     return RedirectToAction(nameof(Details), new { id = invoiceId });
                 }
-                if (availableWallet < newTotalPay)
+                if (availableWallet < balanceDue)
                 {
-                    TempData["ErrorMessage"] = $"Số dư Ví thành viên khả dụng của {cust.FullName} là {availableWallet:N0}đ, không đủ thanh toán {newTotalPay:N0}đ!";
+                    TempData["ErrorMessage"] = $"Số dư Ví thành viên khả dụng của {cust.FullName} là {availableWallet:N0}đ, không đủ thanh toán {balanceDue:N0}đ!";
                     return RedirectToAction(nameof(Details), new { id = invoiceId });
                 }
             }
@@ -712,7 +803,7 @@ namespace QuanLyQuanBida.Controllers
 
             if (isNewWallet && cust != null)
             {
-                cust.AccountBalance = availableWallet - newTotalPay;
+                cust.AccountBalance = availableWallet - balanceDue;
                 walletAdjNote = $" • Ví HV còn {cust.AccountBalance:N0}đ";
             }
             else if (refundableOldWallet > 0m && cust != null)
@@ -731,10 +822,42 @@ namespace QuanLyQuanBida.Controllers
             invoice.Status = "Đã thanh toán";
 
             InvoicePayment? newPayment = null;
-            if (existingPayment != null)
+            InvoicePayment? depositPayment = null;
+            if (wasPlaying)
+            {
+                if (existingPayments.Any())
+                    _context.InvoicePayments.RemoveRange(existingPayments);
+
+                if (appliedDeposit > 0m)
+                {
+                    var firstVerifiedMeta = verifiedMetas.First();
+                    int depMethodId = await ReservationLedgerUtility.ResolvePaymentMethodIdAsync(_context, firstVerifiedMeta.DepositMethod ?? "VietQR");
+                    depositPayment = new InvoicePayment
+                    {
+                        InvoiceId = invoice.Id,
+                        PaymentMethodId = Math.Max(1, depMethodId),
+                        Amount = appliedDeposit,
+                        PaymentTime = firstVerifiedMeta.DepositVerifiedAt ?? invoice.StartTime
+                    };
+                    _context.InvoicePayments.Add(depositPayment);
+                }
+
+                if (balanceDue > 0m || appliedDeposit <= 0m)
+                {
+                    newPayment = new InvoicePayment
+                    {
+                        InvoiceId = invoice.Id,
+                        PaymentMethodId = pmId,
+                        Amount = balanceDue,
+                        PaymentTime = now
+                    };
+                    _context.InvoicePayments.Add(newPayment);
+                }
+            }
+            else if (existingPayment != null)
             {
                 existingPayment.PaymentMethodId = pmId;
-                existingPayment.Amount = invoice.TotalPayment;
+                existingPayment.Amount = balanceDue;
                 existingPayment.PaymentTime = now;
             }
             else
@@ -743,7 +866,7 @@ namespace QuanLyQuanBida.Controllers
                 {
                     InvoiceId = invoice.Id,
                     PaymentMethodId = pmId,
-                    Amount = invoice.TotalPayment,
+                    Amount = balanceDue,
                     PaymentTime = now
                 };
                 _context.InvoicePayments.Add(newPayment);
@@ -764,11 +887,12 @@ namespace QuanLyQuanBida.Controllers
                 await AwardCustomerPointsAsync(invoice.CustomerId, invoice.TotalPayment, invoice.InvoiceCode);
             }
 
+            string depositNote = appliedDeposit > 0m ? $" (trừ cọc {appliedDeposit:N0}đ, thu thêm {balanceDue:N0}đ)" : "";
             AddLog("PAY_INVOICE", "Invoices", invoice.Id,
-                ValidationUtility.Truncate($"Thanh toán hóa đơn {invoice.InvoiceCode} số tiền {invoice.TotalPayment:N0} đ{walletAdjNote}", 250));
+                ValidationUtility.Truncate($"Thanh toán hóa đơn {invoice.InvoiceCode} số tiền {invoice.TotalPayment:N0} đ{depositNote}{walletAdjNote}", 250));
             await _context.SaveChangesAsync();
 
-            var linkedPaymentId = existingPayment?.Id ?? newPayment?.Id ?? 0;
+            var linkedPaymentId = (wasPlaying ? newPayment?.Id : existingPayment?.Id ?? newPayment?.Id) ?? 0;
             if (linkedPaymentId > 0)
             {
                 await StaffOperationsUtility.LinkPaymentToActiveShiftAsync(_context, linkedPaymentId);
@@ -787,7 +911,7 @@ namespace QuanLyQuanBida.Controllers
                 activeShiftForTrace?.ShiftName ?? StaffOperationsUtility.ResolveShiftNameAt(now));
             await tx.CommitAsync();
 
-            TempData["SuccessMessage"] = $"Đã hoàn tất thanh toán hóa đơn {invoice.InvoiceCode} ({invoice.TotalPayment:N0} đ)!{walletAdjNote} Báo cáo doanh thu đã tự động cập nhật.";
+            TempData["SuccessMessage"] = $"Đã hoàn tất thanh toán hóa đơn {invoice.InvoiceCode} ({invoice.TotalPayment:N0} đ){depositNote}!{walletAdjNote} Báo cáo doanh thu đã tự động cập nhật.";
             return RedirectToAction(nameof(Details), new { id = invoice.Id });
         }
 

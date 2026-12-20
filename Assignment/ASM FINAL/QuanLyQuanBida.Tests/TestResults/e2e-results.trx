@@ -1,134 +1,134 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="ec4db0c2-04a2-438e-a6fb-60c03fdac53d" name="Admin@GIANG5NGAN 2026-12-20 19:16:06" runUser="GIANG5NGAN\Admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-20T19:16:06.4550732+07:00" queuing="2026-12-20T19:16:06.4550736+07:00" start="2026-12-20T19:15:48.9271463+07:00" finish="2026-12-20T19:16:50.6814000+07:00" />
-  <TestSettings name="default" id="7693d42a-d029-47a7-bd3f-14152ba4afa6">
-    <Deployment runDeploymentRoot="Admin_GIANG5NGAN_2026-12-20_19_16_06" />
+<TestRun id="9bf2ad43-9e2b-42a4-8bb7-ee8e5001acd2" name="Admin@GIANG5NGAN 2026-12-20 20:27:50" runUser="GIANG5NGAN\Admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-20T20:27:50.9548585+07:00" queuing="2026-12-20T20:27:50.9548588+07:00" start="2026-12-20T20:27:34.0286905+07:00" finish="2026-12-20T20:28:35.8420783+07:00" />
+  <TestSettings name="default" id="b2a54749-ffb1-4715-a379-c7cad3c41279">
+    <Deployment runDeploymentRoot="Admin_GIANG5NGAN_2026-12-20_20_27_50" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="d6c9ad1d-7f5b-4474-9be6-bb6b17f6daf7" testId="a203b4a6-910b-022a-995a-0c3c635d4a2a" testName="Admin_AllMainPages_ShouldLoadWithoutServerError" computerName="GIANG5NGAN" duration="00:00:16.8293660" startTime="2026-12-20T19:15:49.5730652+07:00" endTime="2026-12-20T19:16:06.4023189+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d6c9ad1d-7f5b-4474-9be6-bb6b17f6daf7" />
-    <UnitTestResult executionId="69fd1c3b-7b52-4d16-b0c4-cc25eb7971be" testId="5f8d65b8-5bf8-2dee-a71d-2eb2925c7cc1" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tables&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4292910" startTime="2026-12-20T19:16:09.5876472+07:00" endTime="2026-12-20T19:16:11.0169372+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="69fd1c3b-7b52-4d16-b0c4-cc25eb7971be" />
-    <UnitTestResult executionId="b5fe2a7b-1acd-4bb0-b460-b7f0b7872190" testId="3c4a7ea3-8e0a-1954-64d2-58489924a672" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Inventory&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4193760" startTime="2026-12-20T19:16:14.0680138+07:00" endTime="2026-12-20T19:16:15.4873892+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b5fe2a7b-1acd-4bb0-b460-b7f0b7872190" />
-    <UnitTestResult executionId="9f667b23-f6ac-4d5b-ab14-e4ceefb4aa6f" testId="51073681-63fc-8df7-995a-abd99b747426" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Invoices&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4984810" startTime="2026-12-20T19:16:15.4874372+07:00" endTime="2026-12-20T19:16:16.9859170+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9f667b23-f6ac-4d5b-ab14-e4ceefb4aa6f" />
-    <UnitTestResult executionId="874ce983-0cd6-48f4-9a13-a3f1db4fd295" testId="a5d557d0-3185-b873-ffe0-32e45d16c5c3" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Categories&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5228870" startTime="2026-12-20T19:16:11.0170089+07:00" endTime="2026-12-20T19:16:12.5398951+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="874ce983-0cd6-48f4-9a13-a3f1db4fd295" />
-    <UnitTestResult executionId="118d3754-1031-43e1-88e2-7fa72c1aee62" testId="1c3bdc5f-9e4d-0a08-3225-39b6dade8a75" testName="PublicHome_ShouldLoadWithZaloAndHiddenAdminDot" computerName="GIANG5NGAN" duration="00:00:06.8230640" startTime="2026-12-20T19:16:33.0560318+07:00" endTime="2026-12-20T19:16:39.8790958+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="118d3754-1031-43e1-88e2-7fa72c1aee62" />
-    <UnitTestResult executionId="a99fa4e3-2d93-423e-a2d8-99d789099f26" testId="631de775-4bb2-1a99-5aec-0d0fde1e6dae" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/MySchedule&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5758060" startTime="2026-12-20T19:16:25.7301069+07:00" endTime="2026-12-20T19:16:27.3059100+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a99fa4e3-2d93-423e-a2d8-99d789099f26" />
-    <UnitTestResult executionId="f4fc365d-6a29-4b4a-a7ba-85cf3390a37f" testId="8451b77d-6ce2-97a3-3b2f-725851cce77a" testName="PublicHome_VipLookup_ShouldReturnRealMemberInfo" computerName="GIANG5NGAN" duration="00:00:07.7098470" startTime="2026-12-20T19:16:39.8791301+07:00" endTime="2026-12-20T19:16:47.5889765+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f4fc365d-6a29-4b4a-a7ba-85cf3390a37f" />
-    <UnitTestResult executionId="8a0c2742-48bf-4812-9c8b-224940317474" testId="27986bc6-1a55-cfae-87be-86b67132670f" testName="Waiter_ShouldBeDeniedFromCashierAndAdminPages" computerName="GIANG5NGAN" duration="00:00:03.0077850" startTime="2026-12-20T19:16:47.5890189+07:00" endTime="2026-12-20T19:16:50.5968038+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8a0c2742-48bf-4812-9c8b-224940317474" />
-    <UnitTestResult executionId="527ddaa9-88f3-45cf-b4ae-6a593b4d5d56" testId="d0e2eb6c-327d-819f-c80a-cc0b5a8133c1" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Reports&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4575170" startTime="2026-12-20T19:16:19.8146674+07:00" endTime="2026-12-20T19:16:21.2721830+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="527ddaa9-88f3-45cf-b4ae-6a593b4d5d56" />
-    <UnitTestResult executionId="f1a2d24d-ba37-4fee-b639-3678b8129304" testId="f40395e5-b394-4e5c-3d5b-3ff75da1db05" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Customers&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4277600" startTime="2026-12-20T19:16:16.9859640+07:00" endTime="2026-12-20T19:16:18.4137226+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f1a2d24d-ba37-4fee-b639-3678b8129304" />
-    <UnitTestResult executionId="7581799c-a176-4bce-87dd-ccb5e6deaa2f" testId="aff0cc8f-411d-61ad-e989-b50d367b7854" testName="Cashier_ShouldBeDeniedFromAdminOnlyPages" computerName="GIANG5NGAN" duration="00:00:03.0118160" startTime="2026-12-20T19:16:27.3089042+07:00" endTime="2026-12-20T19:16:30.3207199+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7581799c-a176-4bce-87dd-ccb5e6deaa2f" />
-    <UnitTestResult executionId="e00f1e59-9727-479e-9435-e857272c5166" testId="cf0ccf41-b925-ad5a-bf35-3706e74853de" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Dashboard&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5723570" startTime="2026-12-20T19:16:06.4048545+07:00" endTime="2026-12-20T19:16:07.9772334+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e00f1e59-9727-479e-9435-e857272c5166" />
-    <UnitTestResult executionId="fe710bf7-b65a-42e7-83cb-0c1950702480" testId="f2af2697-35e9-4ca4-4abe-fbcc895e4413" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Staff&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5215600" startTime="2026-12-20T19:16:21.2722321+07:00" endTime="2026-12-20T19:16:22.7937910+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fe710bf7-b65a-42e7-83cb-0c1950702480" />
-    <UnitTestResult executionId="d080a03a-92f1-4a7c-aa7c-bcae42b75b8f" testId="38af9308-4066-873d-abb9-c5f7c0a951a6" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Menu&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5280250" startTime="2026-12-20T19:16:12.5399407+07:00" endTime="2026-12-20T19:16:14.0679642+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d080a03a-92f1-4a7c-aa7c-bcae42b75b8f" />
-    <UnitTestResult executionId="a8bfb0aa-e834-430f-8d0c-a25efba7d46a" testId="55c6b891-5ab7-e2c2-2737-bd79b75807f7" testName="Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons" computerName="GIANG5NGAN" duration="00:00:02.7351700" startTime="2026-12-20T19:16:30.3208216+07:00" endTime="2026-12-20T19:16:33.0559913+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a8bfb0aa-e834-430f-8d0c-a25efba7d46a" />
-    <UnitTestResult executionId="3fa7d4cb-feb2-424e-b7c7-2f4f08918194" testId="69858232-555e-e0ef-a9c7-077cf39c4c1e" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tournaments&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4008340" startTime="2026-12-20T19:16:18.4137712+07:00" endTime="2026-12-20T19:16:19.8146037+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3fa7d4cb-feb2-424e-b7c7-2f4f08918194" />
-    <UnitTestResult executionId="247f2227-1359-460a-a812-5cbcdec40535" testId="372df9e6-f48b-c415-346b-3b214c9781cd" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/AiAssistant&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5570790" startTime="2026-12-20T19:16:24.1729775+07:00" endTime="2026-12-20T19:16:25.7300557+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="247f2227-1359-460a-a812-5cbcdec40535" />
-    <UnitTestResult executionId="dd665e4e-c544-4ed8-9743-b53917c00355" testId="10c1b182-a02f-2673-a8a1-3ddda8555211" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Pos&quot;)" computerName="GIANG5NGAN" duration="00:00:01.6102669" startTime="2026-12-20T19:16:07.9773259+07:00" endTime="2026-12-20T19:16:09.5875925+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dd665e4e-c544-4ed8-9743-b53917c00355" />
-    <UnitTestResult executionId="e66994fb-1398-421f-a012-38bd8ad3f0be" testId="515c75f3-de51-31af-333b-d09853d10a9e" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Settings&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3790940" startTime="2026-12-20T19:16:22.7938389+07:00" endTime="2026-12-20T19:16:24.1729322+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e66994fb-1398-421f-a012-38bd8ad3f0be" />
+    <UnitTestResult executionId="d39871c3-dd55-414e-9579-7f9f14bd207a" testId="10c1b182-a02f-2673-a8a1-3ddda8555211" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Pos&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5350770" startTime="2026-12-20T20:27:52.4808058+07:00" endTime="2026-12-20T20:27:54.0158820+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d39871c3-dd55-414e-9579-7f9f14bd207a" />
+    <UnitTestResult executionId="6988343d-809a-4c00-868a-75c7a21e6147" testId="a5d557d0-3185-b873-ffe0-32e45d16c5c3" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Categories&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4155030" startTime="2026-12-20T20:27:55.4087067+07:00" endTime="2026-12-20T20:27:56.8242093+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6988343d-809a-4c00-868a-75c7a21e6147" />
+    <UnitTestResult executionId="e1efa1ac-9be0-4d24-bb74-b87729f92a17" testId="8451b77d-6ce2-97a3-3b2f-725851cce77a" testName="PublicHome_VipLookup_ShouldReturnRealMemberInfo" computerName="GIANG5NGAN" duration="00:00:08.5313540" startTime="2026-12-20T20:28:23.8344412+07:00" endTime="2026-12-20T20:28:32.3657944+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e1efa1ac-9be0-4d24-bb74-b87729f92a17" />
+    <UnitTestResult executionId="481c60f1-396f-4dd8-9664-5d2d4facbb04" testId="aff0cc8f-411d-61ad-e989-b50d367b7854" testName="Cashier_ShouldBeDeniedFromAdminOnlyPages" computerName="GIANG5NGAN" duration="00:00:02.8279910" startTime="2026-12-20T20:28:10.4381158+07:00" endTime="2026-12-20T20:28:13.2661066+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="481c60f1-396f-4dd8-9664-5d2d4facbb04" />
+    <UnitTestResult executionId="2e177e63-1610-4ec2-8e64-e54dd84f47d7" testId="d0e2eb6c-327d-819f-c80a-cc0b5a8133c1" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Reports&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3426470" startTime="2026-12-20T20:28:03.4398972+07:00" endTime="2026-12-20T20:28:04.7825441+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e177e63-1610-4ec2-8e64-e54dd84f47d7" />
+    <UnitTestResult executionId="1932e84c-1942-4e9a-8e10-a724a283e752" testId="3c4a7ea3-8e0a-1954-64d2-58489924a672" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Inventory&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3278420" startTime="2026-12-20T20:27:58.1600814+07:00" endTime="2026-12-20T20:27:59.4879222+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1932e84c-1942-4e9a-8e10-a724a283e752" />
+    <UnitTestResult executionId="ead2a005-e415-470f-b730-677323ab9e64" testId="5f8d65b8-5bf8-2dee-a71d-2eb2925c7cc1" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tables&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3927200" startTime="2026-12-20T20:27:54.0159274+07:00" endTime="2026-12-20T20:27:55.4086466+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ead2a005-e415-470f-b730-677323ab9e64" />
+    <UnitTestResult executionId="a1a80897-f5d1-4988-9cd4-b4be086a8b4e" testId="1c3bdc5f-9e4d-0a08-3225-39b6dade8a75" testName="PublicHome_ShouldLoadWithZaloAndHiddenAdminDot" computerName="GIANG5NGAN" duration="00:00:07.9827320" startTime="2026-12-20T20:28:15.8516753+07:00" endTime="2026-12-20T20:28:23.8344072+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a1a80897-f5d1-4988-9cd4-b4be086a8b4e" />
+    <UnitTestResult executionId="e6be6d56-f0c1-4c60-8d68-a7f566d49dc3" testId="515c75f3-de51-31af-333b-d09853d10a9e" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Settings&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4150540" startTime="2026-12-20T20:28:06.1150399+07:00" endTime="2026-12-20T20:28:07.5300927+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e6be6d56-f0c1-4c60-8d68-a7f566d49dc3" />
+    <UnitTestResult executionId="5ef97f0d-4130-4fc7-b6fd-6f6144eefe22" testId="55c6b891-5ab7-e2c2-2737-bd79b75807f7" testName="Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons" computerName="GIANG5NGAN" duration="00:00:02.5854860" startTime="2026-12-20T20:28:13.2661533+07:00" endTime="2026-12-20T20:28:15.8516394+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5ef97f0d-4130-4fc7-b6fd-6f6144eefe22" />
+    <UnitTestResult executionId="00633515-2664-4a5d-97d3-0be0ef70f710" testId="27986bc6-1a55-cfae-87be-86b67132670f" testName="Waiter_ShouldBeDeniedFromCashierAndAdminPages" computerName="GIANG5NGAN" duration="00:00:03.3917510" startTime="2026-12-20T20:28:32.3658294+07:00" endTime="2026-12-20T20:28:35.7575796+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="00633515-2664-4a5d-97d3-0be0ef70f710" />
+    <UnitTestResult executionId="70ff85ef-ca51-45a9-966f-a7b98dcade1b" testId="cf0ccf41-b925-ad5a-bf35-3706e74853de" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Dashboard&quot;)" computerName="GIANG5NGAN" duration="00:00:01.5691949" startTime="2026-12-20T20:27:50.9115501+07:00" endTime="2026-12-20T20:27:52.4807446+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="70ff85ef-ca51-45a9-966f-a7b98dcade1b" />
+    <UnitTestResult executionId="05f24d05-971b-45ee-8675-17d53569e9f8" testId="f2af2697-35e9-4ca4-4abe-fbcc895e4413" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Staff&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3324140" startTime="2026-12-20T20:28:04.7825867+07:00" endTime="2026-12-20T20:28:06.1150000+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="05f24d05-971b-45ee-8675-17d53569e9f8" />
+    <UnitTestResult executionId="e9308f48-8d42-453b-8e74-3bfaff77c640" testId="a203b4a6-910b-022a-995a-0c3c635d4a2a" testName="Admin_AllMainPages_ShouldLoadWithoutServerError" computerName="GIANG5NGAN" duration="00:00:16.0850380" startTime="2026-12-20T20:27:34.8245066+07:00" endTime="2026-12-20T20:27:50.9094188+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e9308f48-8d42-453b-8e74-3bfaff77c640" />
+    <UnitTestResult executionId="6e29d94e-766e-4f4b-b72f-dccc2f2aa43d" testId="372df9e6-f48b-c415-346b-3b214c9781cd" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/AiAssistant&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4378920" startTime="2026-12-20T20:28:07.5301502+07:00" endTime="2026-12-20T20:28:08.9680410+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6e29d94e-766e-4f4b-b72f-dccc2f2aa43d" />
+    <UnitTestResult executionId="9369dce3-9550-4a2b-91a4-7dbc743e66a3" testId="69858232-555e-e0ef-a9c7-077cf39c4c1e" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tournaments&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3569460" startTime="2026-12-20T20:28:02.0829100+07:00" endTime="2026-12-20T20:28:03.4398558+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9369dce3-9550-4a2b-91a4-7dbc743e66a3" />
+    <UnitTestResult executionId="85441906-0064-4745-aca2-163bfcbf67f4" testId="38af9308-4066-873d-abb9-c5f7c0a951a6" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Menu&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3357810" startTime="2026-12-20T20:27:56.8242574+07:00" endTime="2026-12-20T20:27:58.1600375+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="85441906-0064-4745-aca2-163bfcbf67f4" />
+    <UnitTestResult executionId="5fbab5cd-54f2-408b-89df-110d92466a78" testId="51073681-63fc-8df7-995a-abd99b747426" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Invoices&quot;)" computerName="GIANG5NGAN" duration="00:00:01.3280200" startTime="2026-12-20T20:27:59.4879728+07:00" endTime="2026-12-20T20:28:00.8159921+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5fbab5cd-54f2-408b-89df-110d92466a78" />
+    <UnitTestResult executionId="cf32e5da-6b68-4664-9270-36ea910e2956" testId="f40395e5-b394-4e5c-3d5b-3ff75da1db05" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Customers&quot;)" computerName="GIANG5NGAN" duration="00:00:01.2668080" startTime="2026-12-20T20:28:00.8160535+07:00" endTime="2026-12-20T20:28:02.0828605+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cf32e5da-6b68-4664-9270-36ea910e2956" />
+    <UnitTestResult executionId="862a44db-f0d8-41a8-9f8c-fd325b2eaffa" testId="631de775-4bb2-1a99-5aec-0d0fde1e6dae" testName="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/MySchedule&quot;)" computerName="GIANG5NGAN" duration="00:00:01.4677550" startTime="2026-12-20T20:28:08.9681263+07:00" endTime="2026-12-20T20:28:10.4358816+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="862a44db-f0d8-41a8-9f8c-fd325b2eaffa" />
   </Results>
   <TestDefinitions>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Reports&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="d0e2eb6c-327d-819f-c80a-cc0b5a8133c1">
-      <Execution id="527ddaa9-88f3-45cf-b4ae-6a593b4d5d56" />
+      <Execution id="2e177e63-1610-4ec2-8e64-e54dd84f47d7" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Reports&quot;)" />
     </UnitTest>
     <UnitTest name="PublicHome_VipLookup_ShouldReturnRealMemberInfo" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="8451b77d-6ce2-97a3-3b2f-725851cce77a">
-      <Execution id="f4fc365d-6a29-4b4a-a7ba-85cf3390a37f" />
+      <Execution id="e1efa1ac-9be0-4d24-bb74-b87729f92a17" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="PublicHome_VipLookup_ShouldReturnRealMemberInfo" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Inventory&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="3c4a7ea3-8e0a-1954-64d2-58489924a672">
-      <Execution id="b5fe2a7b-1acd-4bb0-b460-b7f0b7872190" />
+      <Execution id="1932e84c-1942-4e9a-8e10-a724a283e752" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Inventory&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Staff&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="f2af2697-35e9-4ca4-4abe-fbcc895e4413">
-      <Execution id="fe710bf7-b65a-42e7-83cb-0c1950702480" />
+      <Execution id="05f24d05-971b-45ee-8675-17d53569e9f8" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Staff&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tables&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="5f8d65b8-5bf8-2dee-a71d-2eb2925c7cc1">
-      <Execution id="69fd1c3b-7b52-4d16-b0c4-cc25eb7971be" />
+      <Execution id="ead2a005-e415-470f-b730-677323ab9e64" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tables&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Pos&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="10c1b182-a02f-2673-a8a1-3ddda8555211">
-      <Execution id="dd665e4e-c544-4ed8-9743-b53917c00355" />
+      <Execution id="d39871c3-dd55-414e-9579-7f9f14bd207a" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Pos&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Settings&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="515c75f3-de51-31af-333b-d09853d10a9e">
-      <Execution id="e66994fb-1398-421f-a012-38bd8ad3f0be" />
+      <Execution id="e6be6d56-f0c1-4c60-8d68-a7f566d49dc3" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Settings&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Customers&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="f40395e5-b394-4e5c-3d5b-3ff75da1db05">
-      <Execution id="f1a2d24d-ba37-4fee-b639-3678b8129304" />
+      <Execution id="cf32e5da-6b68-4664-9270-36ea910e2956" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Customers&quot;)" />
     </UnitTest>
     <UnitTest name="Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="55c6b891-5ab7-e2c2-2737-bd79b75807f7">
-      <Execution id="a8bfb0aa-e834-430f-8d0c-a25efba7d46a" />
+      <Execution id="5ef97f0d-4130-4fc7-b6fd-6f6144eefe22" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons" />
     </UnitTest>
     <UnitTest name="PublicHome_ShouldLoadWithZaloAndHiddenAdminDot" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="1c3bdc5f-9e4d-0a08-3225-39b6dade8a75">
-      <Execution id="118d3754-1031-43e1-88e2-7fa72c1aee62" />
+      <Execution id="a1a80897-f5d1-4988-9cd4-b4be086a8b4e" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="PublicHome_ShouldLoadWithZaloAndHiddenAdminDot" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/AiAssistant&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="372df9e6-f48b-c415-346b-3b214c9781cd">
-      <Execution id="247f2227-1359-460a-a812-5cbcdec40535" />
+      <Execution id="6e29d94e-766e-4f4b-b72f-dccc2f2aa43d" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/AiAssistant&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Dashboard&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="cf0ccf41-b925-ad5a-bf35-3706e74853de">
-      <Execution id="e00f1e59-9727-479e-9435-e857272c5166" />
+      <Execution id="70ff85ef-ca51-45a9-966f-a7b98dcade1b" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Dashboard&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Invoices&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="51073681-63fc-8df7-995a-abd99b747426">
-      <Execution id="9f667b23-f6ac-4d5b-ab14-e4ceefb4aa6f" />
+      <Execution id="5fbab5cd-54f2-408b-89df-110d92466a78" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Invoices&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Categories&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="a5d557d0-3185-b873-ffe0-32e45d16c5c3">
-      <Execution id="874ce983-0cd6-48f4-9a13-a3f1db4fd295" />
+      <Execution id="6988343d-809a-4c00-868a-75c7a21e6147" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Categories&quot;)" />
     </UnitTest>
     <UnitTest name="Cashier_ShouldBeDeniedFromAdminOnlyPages" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="aff0cc8f-411d-61ad-e989-b50d367b7854">
-      <Execution id="7581799c-a176-4bce-87dd-ccb5e6deaa2f" />
+      <Execution id="481c60f1-396f-4dd8-9664-5d2d4facbb04" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="Cashier_ShouldBeDeniedFromAdminOnlyPages" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tournaments&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="69858232-555e-e0ef-a9c7-077cf39c4c1e">
-      <Execution id="3fa7d4cb-feb2-424e-b7c7-2f4f08918194" />
+      <Execution id="9369dce3-9550-4a2b-91a4-7dbc743e66a3" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Tournaments&quot;)" />
     </UnitTest>
     <UnitTest name="Waiter_ShouldBeDeniedFromCashierAndAdminPages" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="27986bc6-1a55-cfae-87be-86b67132670f">
-      <Execution id="8a0c2742-48bf-4812-9c8b-224940317474" />
+      <Execution id="00633515-2664-4a5d-97d3-0be0ef70f710" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="Waiter_ShouldBeDeniedFromCashierAndAdminPages" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Menu&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="38af9308-4066-873d-abb9-c5f7c0a951a6">
-      <Execution id="d080a03a-92f1-4a7c-aa7c-bcae42b75b8f" />
+      <Execution id="85441906-0064-4745-aca2-163bfcbf67f4" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/Menu&quot;)" />
     </UnitTest>
     <UnitTest name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/MySchedule&quot;)" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="631de775-4bb2-1a99-5aec-0d0fde1e6dae">
-      <Execution id="a99fa4e3-2d93-423e-a2d8-99d789099f26" />
+      <Execution id="862a44db-f0d8-41a8-9f8c-fd325b2eaffa" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="AuthGuard_AnonymousUser_ShouldRedirectToLogin(&quot;/MySchedule&quot;)" />
     </UnitTest>
     <UnitTest name="Admin_AllMainPages_ShouldLoadWithoutServerError" storage="c:\users\admin\pictures\javawork\bida_hub\assignment\asm final\quanlyquanbida.tests\bin\debug\net10.0\quanlyquanbida.tests.dll" id="a203b4a6-910b-022a-995a-0c3c635d4a2a">
-      <Execution id="d6c9ad1d-7f5b-4474-9be6-bb6b17f6daf7" />
+      <Execution id="e9308f48-8d42-453b-8e74-3bfaff77c640" />
       <TestMethod codeBase="C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll" adapterTypeName="executor://nunit3testexecutor/" className="QuanLyQuanBida.Tests.Tests.E2E.BoltE2ETests" name="Admin_AllMainPages_ShouldLoadWithoutServerError" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="a203b4a6-910b-022a-995a-0c3c635d4a2a" executionId="d6c9ad1d-7f5b-4474-9be6-bb6b17f6daf7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="5f8d65b8-5bf8-2dee-a71d-2eb2925c7cc1" executionId="69fd1c3b-7b52-4d16-b0c4-cc25eb7971be" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="3c4a7ea3-8e0a-1954-64d2-58489924a672" executionId="b5fe2a7b-1acd-4bb0-b460-b7f0b7872190" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="51073681-63fc-8df7-995a-abd99b747426" executionId="9f667b23-f6ac-4d5b-ab14-e4ceefb4aa6f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="a5d557d0-3185-b873-ffe0-32e45d16c5c3" executionId="874ce983-0cd6-48f4-9a13-a3f1db4fd295" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="1c3bdc5f-9e4d-0a08-3225-39b6dade8a75" executionId="118d3754-1031-43e1-88e2-7fa72c1aee62" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="631de775-4bb2-1a99-5aec-0d0fde1e6dae" executionId="a99fa4e3-2d93-423e-a2d8-99d789099f26" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="8451b77d-6ce2-97a3-3b2f-725851cce77a" executionId="f4fc365d-6a29-4b4a-a7ba-85cf3390a37f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="27986bc6-1a55-cfae-87be-86b67132670f" executionId="8a0c2742-48bf-4812-9c8b-224940317474" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="d0e2eb6c-327d-819f-c80a-cc0b5a8133c1" executionId="527ddaa9-88f3-45cf-b4ae-6a593b4d5d56" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="f40395e5-b394-4e5c-3d5b-3ff75da1db05" executionId="f1a2d24d-ba37-4fee-b639-3678b8129304" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="aff0cc8f-411d-61ad-e989-b50d367b7854" executionId="7581799c-a176-4bce-87dd-ccb5e6deaa2f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="cf0ccf41-b925-ad5a-bf35-3706e74853de" executionId="e00f1e59-9727-479e-9435-e857272c5166" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="f2af2697-35e9-4ca4-4abe-fbcc895e4413" executionId="fe710bf7-b65a-42e7-83cb-0c1950702480" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="38af9308-4066-873d-abb9-c5f7c0a951a6" executionId="d080a03a-92f1-4a7c-aa7c-bcae42b75b8f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="55c6b891-5ab7-e2c2-2737-bd79b75807f7" executionId="a8bfb0aa-e834-430f-8d0c-a25efba7d46a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="69858232-555e-e0ef-a9c7-077cf39c4c1e" executionId="3fa7d4cb-feb2-424e-b7c7-2f4f08918194" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="372df9e6-f48b-c415-346b-3b214c9781cd" executionId="247f2227-1359-460a-a812-5cbcdec40535" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="10c1b182-a02f-2673-a8a1-3ddda8555211" executionId="dd665e4e-c544-4ed8-9743-b53917c00355" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="515c75f3-de51-31af-333b-d09853d10a9e" executionId="e66994fb-1398-421f-a012-38bd8ad3f0be" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="10c1b182-a02f-2673-a8a1-3ddda8555211" executionId="d39871c3-dd55-414e-9579-7f9f14bd207a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a5d557d0-3185-b873-ffe0-32e45d16c5c3" executionId="6988343d-809a-4c00-868a-75c7a21e6147" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8451b77d-6ce2-97a3-3b2f-725851cce77a" executionId="e1efa1ac-9be0-4d24-bb74-b87729f92a17" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aff0cc8f-411d-61ad-e989-b50d367b7854" executionId="481c60f1-396f-4dd8-9664-5d2d4facbb04" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d0e2eb6c-327d-819f-c80a-cc0b5a8133c1" executionId="2e177e63-1610-4ec2-8e64-e54dd84f47d7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3c4a7ea3-8e0a-1954-64d2-58489924a672" executionId="1932e84c-1942-4e9a-8e10-a724a283e752" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5f8d65b8-5bf8-2dee-a71d-2eb2925c7cc1" executionId="ead2a005-e415-470f-b730-677323ab9e64" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1c3bdc5f-9e4d-0a08-3225-39b6dade8a75" executionId="a1a80897-f5d1-4988-9cd4-b4be086a8b4e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="515c75f3-de51-31af-333b-d09853d10a9e" executionId="e6be6d56-f0c1-4c60-8d68-a7f566d49dc3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="55c6b891-5ab7-e2c2-2737-bd79b75807f7" executionId="5ef97f0d-4130-4fc7-b6fd-6f6144eefe22" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="27986bc6-1a55-cfae-87be-86b67132670f" executionId="00633515-2664-4a5d-97d3-0be0ef70f710" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cf0ccf41-b925-ad5a-bf35-3706e74853de" executionId="70ff85ef-ca51-45a9-966f-a7b98dcade1b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f2af2697-35e9-4ca4-4abe-fbcc895e4413" executionId="05f24d05-971b-45ee-8675-17d53569e9f8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a203b4a6-910b-022a-995a-0c3c635d4a2a" executionId="e9308f48-8d42-453b-8e74-3bfaff77c640" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="372df9e6-f48b-c415-346b-3b214c9781cd" executionId="6e29d94e-766e-4f4b-b72f-dccc2f2aa43d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="69858232-555e-e0ef-a9c7-077cf39c4c1e" executionId="9369dce3-9550-4a2b-91a4-7dbc743e66a3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="38af9308-4066-873d-abb9-c5f7c0a951a6" executionId="85441906-0064-4745-aca2-163bfcbf67f4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="51073681-63fc-8df7-995a-abd99b747426" executionId="5fbab5cd-54f2-408b-89df-110d92466a78" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f40395e5-b394-4e5c-3d5b-3ff75da1db05" executionId="cf32e5da-6b68-4664-9270-36ea910e2956" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="631de775-4bb2-1a99-5aec-0d0fde1e6dae" executionId="862a44db-f0d8-41a8-9f8c-fd325b2eaffa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
@@ -140,10 +140,10 @@
       <StdOut>NUnit Adapter 4.6.0.0: Test execution started&#xD;
 Running selected tests in C:\Users\Admin\Pictures\JavaWork\Bida_HUB\Assignment\ASM FINAL\QuanLyQuanBida.Tests\bin\Debug\net10.0\QuanLyQuanBida.Tests.dll&#xD;
    NUnit3TestExecutor discovered 20 of 20 NUnit test cases using Current Discovery mode, Non-Explicit run&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 61834&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 54686&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 61834.&#xD;
+ChromeDriver was started successfully on port 54686.&#xD;
 [START] Admin_AllMainPages_ShouldLoadWithoutServerError | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [ROUTE OK] /Dashboard -&gt; http://localhost:5080/Dashboard&#xD;
 [ROUTE OK] /Pos -&gt; http://localhost:5080/Pos&#xD;
@@ -160,118 +160,118 @@ ChromeDriver was started successfully on port 61834.&#xD;
 [ROUTE OK] /AiAssistant -&gt; http://localhost:5080/AiAssistant&#xD;
 [ROUTE OK] /MySchedule -&gt; http://localhost:5080/MySchedule&#xD;
 [END]   Admin_AllMainPages_ShouldLoadWithoutServerError | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 50948&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 49241&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 50948.&#xD;
+ChromeDriver was started successfully on port 49241.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Dashboard") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Dashboard") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 62332&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 65373&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 62332.&#xD;
+ChromeDriver was started successfully on port 65373.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Pos") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Pos") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 59651&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 51601&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 59651.&#xD;
+ChromeDriver was started successfully on port 51601.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Tables") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Tables") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 64542&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 58945&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 64542.&#xD;
+ChromeDriver was started successfully on port 58945.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Categories") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Categories") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 57850&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 58938&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 57850.&#xD;
+ChromeDriver was started successfully on port 58938.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Menu") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Menu") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 58730&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 62857&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 58730.&#xD;
+ChromeDriver was started successfully on port 62857.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Inventory") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Inventory") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 53322&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 51830&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 53322.&#xD;
+ChromeDriver was started successfully on port 51830.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Invoices") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Invoices") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 63225&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 55895&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 63225.&#xD;
+ChromeDriver was started successfully on port 55895.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Customers") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Customers") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 60274&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 58194&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 60274.&#xD;
+ChromeDriver was started successfully on port 58194.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Tournaments") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Tournaments") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 58604&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 55508&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 58604.&#xD;
+ChromeDriver was started successfully on port 55508.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Reports") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Reports") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 59100&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 54561&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 59100.&#xD;
+ChromeDriver was started successfully on port 54561.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Staff") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Staff") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 59720&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 60982&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 59720.&#xD;
+ChromeDriver was started successfully on port 60982.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Settings") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/Settings") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 63464&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 64667&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 63464.&#xD;
+ChromeDriver was started successfully on port 64667.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/AiAssistant") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/AiAssistant") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 51908&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 56666&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 51908.&#xD;
+ChromeDriver was started successfully on port 56666.&#xD;
 [START] AuthGuard_AnonymousUser_ShouldRedirectToLogin("/MySchedule") | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   AuthGuard_AnonymousUser_ShouldRedirectToLogin("/MySchedule") | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 62643&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 55609&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 62643.&#xD;
+ChromeDriver was started successfully on port 55609.&#xD;
 [START] Cashier_ShouldBeDeniedFromAdminOnlyPages | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   Cashier_ShouldBeDeniedFromAdminOnlyPages | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 65234&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 61901&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 65234.&#xD;
+ChromeDriver was started successfully on port 61901.&#xD;
 [START] Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   Login_InvalidPassword_ShouldShowErrorAndNoQuickButtons | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 51427&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 55079&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 51427.&#xD;
+ChromeDriver was started successfully on port 55079.&#xD;
 [START] PublicHome_ShouldLoadWithZaloAndHiddenAdminDot | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   PublicHome_ShouldLoadWithZaloAndHiddenAdminDot | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 65230&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 53516&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 65230.&#xD;
+ChromeDriver was started successfully on port 53516.&#xD;
 [START] PublicHome_VipLookup_ShouldReturnRealMemberInfo | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   PublicHome_VipLookup_ShouldReturnRealMemberInfo | Status=Passed&#xD;
-Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 64296&#xD;
+Starting ChromeDriver 160.0.8195.19 (5a8465c2f0d8a642643ed08b19b7070c354b5cad-refs/branch-heads/8195@{#965}) on port 54629&#xD;
 Only local connections are allowed.&#xD;
 Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.&#xD;
-ChromeDriver was started successfully on port 64296.&#xD;
+ChromeDriver was started successfully on port 54629.&#xD;
 [START] Waiter_ShouldBeDeniedFromCashierAndAdminPages | BaseUrl=http://localhost:5080/ | Headless=True&#xD;
 [END]   Waiter_ShouldBeDeniedFromCashierAndAdminPages | Status=Passed&#xD;
 NUnit Adapter 4.6.0.0: Test execution complete&#xD;

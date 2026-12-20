@@ -894,7 +894,7 @@ namespace QuanLyQuanBida.Controllers
                 StartTime = DateTime.Now,
                 TableAmount = 0m,
                 ServiceAmount = 0m,
-                DiscountAmount = verifiedDeposit,
+                DiscountAmount = 0m,
                 TotalPayment = 0m,
                 Status = "Đang chơi"
             };
@@ -1354,9 +1354,9 @@ namespace QuanLyQuanBida.Controllers
             }
 
             var linkedMetas = await ReservationLedgerUtility.FindAllMetasByLinkedInvoiceAsync(_context, invoice.Id);
-            decimal verifiedDeposit = linkedMetas.Count > 0
-                ? linkedMetas.Where(m => m.DepositVerified && m.VerifiedDepositAmount > 0m).Sum(m => m.VerifiedDepositAmount)
-                : Math.Max(0m, invoice.DiscountAmount);
+            decimal verifiedDeposit = linkedMetas
+                .Where(m => m.DepositVerified && m.VerifiedDepositAmount > 0m)
+                .Sum(m => m.VerifiedDepositAmount);
 
             decimal actualDiscount = Math.Min(finalTableAmt + svcAmt, Math.Max(0m, vipDiscount + promoDiscount + Math.Max(0m, manualDiscount)));
             decimal totalBillValue = Math.Max(0m, finalTableAmt + svcAmt - actualDiscount);

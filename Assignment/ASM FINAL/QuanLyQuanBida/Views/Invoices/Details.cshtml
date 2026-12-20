@@ -27,6 +27,7 @@
                     ? "Nạp ví hội viên"
                     : "Tiền sản phẩm F&B";
     decimal specialOrSvcAmount = isDepositInv ? inv.TotalPayment : (isSpecialInv ? inv.TotalPayment : inv.ServiceAmount);
+    decimal appliedDeposit = inv.InvoiceKind == "POS" ? Math.Min(inv.TotalPayment, Math.Max(0m, inv.VerifiedDepositAmount)) : 0m;
     int displayLineCount = isSpecialInv && !inv.Details.Any() ? 1 : inv.Details.Count;
 
     string statusBadge = inv.Status == "Đã thanh toán"
@@ -105,8 +106,17 @@
                             </div>
 
                             <div class="p-3 bg-black bg-opacity-50 border border-secondary border-opacity-25 my-3" style="border-radius: 2px;">
-                                <div class="small text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">Tổng tiền đơn hàng</div>
-                                <div class="fs-2 fw-bold font-heading lh-1 text-nowrap" style="color: var(--primary-neon);">@inv.TotalPayment.ToString("N0")&nbsp;<small class="fs-5 text-muted fw-normal">đ</small></div>
+                                @if (inv.VerifiedDepositAmount > 0m)
+                                {
+                                    <div class="small text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">@(inv.Status == "Đang chơi" ? "Cần trả thêm tại quầy (sau cọc)" : "Thực thu tại quầy (sau cọc)")</div>
+                                    <div class="fs-2 fw-bold font-heading lh-1 text-nowrap" style="color: var(--primary-neon);">@inv.BalanceDue.ToString("N0")&nbsp;<small class="fs-5 text-muted fw-normal">đ</small></div>
+                                    <div class="small text-muted mt-2">Tổng hóa đơn: <strong class="text-white">@inv.TotalPayment.ToString("N0")&nbsp;đ</strong> • Cọc đã thu: <strong class="text-warning">-@appliedDeposit.ToString("N0")&nbsp;đ</strong></div>
+                                }
+                                else
+                                {
+                                    <div class="small text-uppercase text-muted fw-bold mb-1" style="font-size: 0.7rem;">Tổng tiền đơn hàng@(inv.IsLiveTableEstimate ? " (tạm tính)" : "")</div>
+                                    <div class="fs-2 fw-bold font-heading lh-1 text-nowrap" style="color: var(--primary-neon);">@inv.TotalPayment.ToString("N0")&nbsp;<small class="fs-5 text-muted fw-normal">đ</small></div>
+                                }
                             </div>
 
                             <div class="row g-2">
@@ -224,6 +234,12 @@
                                             <input type="number" name="discountAmount" class="form-control form-control-bolt form-control-sm" value="@inv.DiscountAmount.ToString("0")" min="0" step="1" required />
                                         </div>
                                     </div>
+                                    @if (inv.VerifiedDepositAmount > 0m)
+                                    {
+                                        <div class="alert alert-warning py-2 px-2 small mb-2" style="background: rgba(234,179,8,0.12); border-color: rgba(234,179,8,0.4); color: #fde047; font-size: 0.76rem; border-radius: 2px;">
+                                            <i class="bi bi-shield-check me-1"></i>Đã xác thực cọc giữ bàn <strong>-@inv.VerifiedDepositAmount.ToString("N0")&nbsp;đ</strong> — hệ thống tự khấu trừ khi chốt bill (không nhập vào ô Giảm giá).
+                                        </div>
+                                    }
                                     <div class="mb-2">
                                         <label class="form-label small fw-bold text-uppercase text-muted">Mã Khuyến mãi (nếu có)</label>
                                         <select name="promotionId" class="form-select form-select-bolt form-select-sm">
@@ -275,12 +291,14 @@
                                         const isWallet = opt?.dataset?.isWallet === 'true';
                                         const isOfficial = @(inv.CustomerIsOfficial ? "true" : "false");
                                         const curBal = @inv.CustomerWalletBalance.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-                                        const oldRefund = @((inv.Status == "Đã thanh toán" && inv.PaymentMethodKey == "wallet" ? inv.TotalPayment : 0m).ToString("0", System.Globalization.CultureInfo.InvariantCulture));
+                                        const oldRefund = @((inv.Status == "Đã thanh toán" && inv.PaymentMethodKey == "wallet" ? inv.BalanceDue : 0m).ToString("0", System.Globalization.CultureInfo.InvariantCulture));
                                         const avail = curBal + oldRefund;
                                         const tblInp = document.querySelector('input[name="tableAmount"]');
                                         const discInp = document.querySelector('input[name="discountAmount"]');
                                         const svcAmt = @inv.ServiceAmount.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-                                        const due = Math.max(0, Number(tblInp?.value || 0) + Number(svcAmt) - Number(discInp?.value || 0));
+                                        const depAmt = @inv.VerifiedDepositAmount.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                                        const billTotal = Math.max(0, Number(tblInp?.value || 0) + Number(svcAmt) - Number(discInp?.value || 0));
+                                        const due = Math.max(0, billTotal - Math.min(billTotal, Number(depAmt)));
 
                                         if (isWallet && (!isOfficial || avail < due)) {
                                             if (warn) {
@@ -314,7 +332,7 @@
             <div class="row g-2 mb-3">
                 <div class="col-6 col-md-3">
                     <div class="detail-mini-kpi" style="border-left-color: #38bdf8;">
-                        <div class="detail-info-label text-nowrap"><i class="bi bi-grid-3x3-gap text-info"></i>Tiền giờ bàn</div>
+                        <div class="detail-info-label text-nowrap"><i class="bi bi-grid-3x3-gap text-info"></i>Tiền giờ bàn@(inv.IsLiveTableEstimate ? " (tạm)" : "")</div>
                         <div class="fs-5 fw-bold text-white font-heading lh-1 mt-1 text-nowrap">@inv.TableAmount.ToString("N0")&nbsp;<small class="text-muted fw-normal">đ</small></div>
                     </div>
                 </div>
@@ -458,11 +476,32 @@
                                 <td class="text-end fw-semibold text-success text-nowrap @(canEdit ? "" : "pe-3")">-@inv.DiscountAmount.ToString("N0")&nbsp;đ</td>
                                 @if (canEdit) { <td class="no-print"></td> }
                             </tr>
-                            <tr>
-                                <td colspan="6" class="ps-3 text-end fw-bold text-white fs-6">TỔNG TIỀN THANH TOÁN:</td>
-                                <td class="text-end fw-bold fs-5 text-nowrap @(canEdit ? "" : "pe-3")" style="color: var(--primary-neon);">@inv.TotalPayment.ToString("N0")&nbsp;đ</td>
-                                @if (canEdit) { <td class="no-print"></td> }
-                            </tr>
+                            @if (inv.VerifiedDepositAmount > 0m)
+                            {
+                                <tr>
+                                    <td colspan="6" class="ps-3 text-end text-warning small"><i class="bi bi-shield-check me-1"></i>Tiền cọc giữ bàn đã thu trước:</td>
+                                    <td class="text-end fw-semibold text-warning text-nowrap @(canEdit ? "" : "pe-3")">-@appliedDeposit.ToString("N0")&nbsp;đ</td>
+                                    @if (canEdit) { <td class="no-print"></td> }
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="ps-3 text-end text-muted small">Tổng doanh thu hóa đơn (gồm cọc):</td>
+                                    <td class="text-end fw-semibold text-white text-nowrap @(canEdit ? "" : "pe-3")">@inv.TotalPayment.ToString("N0")&nbsp;đ</td>
+                                    @if (canEdit) { <td class="no-print"></td> }
+                                </tr>
+                                <tr>
+                                    <td colspan="6" class="ps-3 text-end fw-bold text-white fs-6">@(inv.Status == "Đang chơi" ? "CẦN TRẢ THÊM TẠI QUẦY:" : "THỰC THU TẠI QUẦY (SAU CỌC):")</td>
+                                    <td class="text-end fw-bold fs-5 text-nowrap @(canEdit ? "" : "pe-3")" style="color: var(--primary-neon);">@inv.BalanceDue.ToString("N0")&nbsp;đ</td>
+                                    @if (canEdit) { <td class="no-print"></td> }
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="ps-3 text-end fw-bold text-white fs-6">TỔNG TIỀN THANH TOÁN:</td>
+                                    <td class="text-end fw-bold fs-5 text-nowrap @(canEdit ? "" : "pe-3")" style="color: var(--primary-neon);">@inv.TotalPayment.ToString("N0")&nbsp;đ</td>
+                                    @if (canEdit) { <td class="no-print"></td> }
+                                </tr>
+                            }
                         </tfoot>
                     </table>
                 </div>
