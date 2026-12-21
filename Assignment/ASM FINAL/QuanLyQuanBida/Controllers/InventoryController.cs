@@ -486,6 +486,20 @@ namespace QuanLyQuanBida.Controllers
                 TempData["ErrorMessage"] = "Vui lòng nhập tên nhà cung cấp và số điện thoại hợp lệ.";
                 return RedirectToAction(nameof(Index));
             }
+            var normSupName = name.Trim().ToLower();
+            var existingSups = await _context.Suppliers.AsNoTracking()
+                .Select(s => new { s.Name, s.PhoneNumber })
+                .ToListAsync();
+            if (existingSups.Any(s => (s.Name ?? "").Trim().ToLower() == normSupName))
+            {
+                TempData["ErrorMessage"] = $"Nhà cung cấp '{name.Trim()}' đã tồn tại.";
+                return RedirectToAction(nameof(Index));
+            }
+            if (existingSups.Any(s => Utilities.ValidationUtility.NormalizePhone(s.PhoneNumber) == cleanPhone))
+            {
+                TempData["ErrorMessage"] = $"Số điện thoại '{cleanPhone}' đã được đăng ký cho nhà cung cấp khác.";
+                return RedirectToAction(nameof(Index));
+            }
             _context.Suppliers.Add(new Supplier
             {
                 Name = Utilities.ValidationUtility.Truncate(name, 100),

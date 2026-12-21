@@ -343,6 +343,7 @@ namespace QuanLyQuanBida.Controllers
 
             var normUser = (model.Username ?? "").Trim().ToLower();
             var normEmail = (model.Email ?? "").Trim().ToLower();
+            var normPhone = Utilities.ValidationUtility.NormalizePhone(model.PhoneNumber);
 
             if (await _context.Users.AnyAsync(u => u.Username.ToLower() == normUser))
             {
@@ -351,6 +352,17 @@ namespace QuanLyQuanBida.Controllers
             if (!string.IsNullOrEmpty(normEmail) && await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == normEmail))
             {
                 ModelState.AddModelError("Email", $"Email '{model.Email}' đã được sử dụng cho tài khoản khác.");
+            }
+            if (!string.IsNullOrEmpty(normPhone))
+            {
+                var existingPhones = await _context.Users.AsNoTracking()
+                    .Where(u => u.PhoneNumber != null && u.PhoneNumber != "")
+                    .Select(u => u.PhoneNumber)
+                    .ToListAsync();
+                if (existingPhones.Any(ph => Utilities.ValidationUtility.NormalizePhone(ph) == normPhone))
+                {
+                    ModelState.AddModelError("PhoneNumber", $"Số điện thoại '{model.PhoneNumber}' đã được sử dụng cho nhân viên khác.");
+                }
             }
 
             if (ModelState.IsValid)
@@ -435,6 +447,7 @@ namespace QuanLyQuanBida.Controllers
 
             var normUser = (model.Username ?? "").Trim().ToLower();
             var normEmail = (model.Email ?? "").Trim().ToLower();
+            var normPhone = Utilities.ValidationUtility.NormalizePhone(model.PhoneNumber);
 
             if (await _context.Users.AnyAsync(u => u.Username.ToLower() == normUser && u.Id != id))
             {
@@ -443,6 +456,17 @@ namespace QuanLyQuanBida.Controllers
             if (!string.IsNullOrEmpty(normEmail) && await _context.Users.AnyAsync(u => u.Email != null && u.Email.ToLower() == normEmail && u.Id != id))
             {
                 ModelState.AddModelError("Email", $"Email '{model.Email}' đã được đăng ký cho nhân viên khác.");
+            }
+            if (!string.IsNullOrEmpty(normPhone))
+            {
+                var existingPhones = await _context.Users.AsNoTracking()
+                    .Where(u => u.Id != id && u.PhoneNumber != null && u.PhoneNumber != "")
+                    .Select(u => u.PhoneNumber)
+                    .ToListAsync();
+                if (existingPhones.Any(ph => Utilities.ValidationUtility.NormalizePhone(ph) == normPhone))
+                {
+                    ModelState.AddModelError("PhoneNumber", $"Số điện thoại '{model.PhoneNumber}' đã được đăng ký cho nhân viên khác.");
+                }
             }
 
             if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentAdminUid) && currentAdminUid == user.Id)

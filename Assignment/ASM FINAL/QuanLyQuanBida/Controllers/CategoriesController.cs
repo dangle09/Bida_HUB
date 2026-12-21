@@ -114,6 +114,22 @@ namespace QuanLyQuanBida.Controllers
             {
                 ModelState.AddModelError("Name", "Tên danh mục không được để trống.");
             }
+            if (!string.IsNullOrWhiteSpace(category.Code))
+            {
+                var normCode = category.Code.Trim().ToUpper();
+                if (await _context.Categories.AnyAsync(c => c.Code.ToUpper() == normCode))
+                {
+                    ModelState.AddModelError("Code", $"Mã danh mục '{normCode}' đã tồn tại.");
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(category.Name))
+            {
+                var normName = category.Name.Trim().ToLower();
+                if (await _context.Categories.AnyAsync(c => c.Name.ToLower() == normName))
+                {
+                    ModelState.AddModelError("Name", $"Tên danh mục '{category.Name.Trim()}' đã tồn tại.");
+                }
+            }
 
             if (ModelState.IsValid)
             {
@@ -181,6 +197,22 @@ namespace QuanLyQuanBida.Controllers
             if (string.IsNullOrWhiteSpace(category.Name))
             {
                 ModelState.AddModelError("Name", "Tên danh mục không được để trống.");
+            }
+            if (!string.IsNullOrWhiteSpace(category.Code))
+            {
+                var normCode = category.Code.Trim().ToUpper();
+                if (await _context.Categories.AnyAsync(c => c.Id != id && c.Code.ToUpper() == normCode))
+                {
+                    ModelState.AddModelError("Code", $"Mã danh mục '{normCode}' đã thuộc về danh mục khác.");
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(category.Name))
+            {
+                var normName = category.Name.Trim().ToLower();
+                if (await _context.Categories.AnyAsync(c => c.Id != id && c.Name.ToLower() == normName))
+                {
+                    ModelState.AddModelError("Name", $"Tên danh mục '{category.Name.Trim()}' đã tồn tại.");
+                }
             }
 
             if (ModelState.IsValid)
