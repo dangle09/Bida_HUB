@@ -78,6 +78,7 @@
                             <div class="col-md-6">
                                 <label asp-for="PhoneNumber" class="form-label small fw-bold text-uppercase text-muted mb-1">Số điện thoại</label>
                                 <input asp-for="PhoneNumber" id="sPhone" class="form-control form-control-bolt font-monospace" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
                             </div>
                             <div class="col-md-8">
                                 <label asp-for="Email" class="form-label small fw-bold text-uppercase text-muted mb-1">Email nhận mật khẩu <span class="text-danger">*</span></label>
